@@ -133,6 +133,7 @@ export function useActivitySession(activity: ActivityType) {
 
   const markGentle = useCallback(() => {
     if (locked) return;
+    setLocked(true);
     setFeedback('gentle');
     setHint('Bir daha deneyelim!');
     sessionAttempts.current += 1;
@@ -140,9 +141,14 @@ export function useActivitySession(activity: ActivityType) {
       recordAttempt(profile.id, current.id, false);
     }
     if (settings.soundEnabled) playSoftTone('gentle', settings.volume);
-    window.setTimeout(() => {
-      setFeedback('idle');
-    }, settings.simpleMode ? 400 : 900);
+    window.setTimeout(
+      () => {
+        setFeedback('idle');
+        setHint('');
+        setLocked(false);
+      },
+      settings.simpleMode ? 800 : 1600,
+    );
   }, [current, locked, profile, recordAttempt, settings.simpleMode, settings.soundEnabled, settings.volume]);
 
   return {

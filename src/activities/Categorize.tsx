@@ -18,6 +18,7 @@ import { BigButton } from '../components/BigButton';
 import { GrowthPop } from '../components/GrowthPop';
 import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
+import { WrongAnswerPop } from '../components/WrongAnswerPop';
 import { CATEGORY_BY_ID, type CategoryId } from '../data/categories';
 import { pickOpponentCategory } from '../lib/activity';
 import { useActivitySession } from '../hooks/useActivitySession';
@@ -69,14 +70,14 @@ function DropBasket({
   title,
   emoji,
   color,
-  selected,
+  wrong,
   onSelect,
 }: {
   id: CategoryId;
   title: string;
   emoji: string;
   color: string;
-  selected: boolean;
+  wrong: boolean;
   onSelect: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id });
@@ -86,7 +87,8 @@ function DropBasket({
         title={title}
         emoji={emoji}
         color={color}
-        selected={selected || isOver}
+        selected={isOver}
+        wrong={wrong}
         onSelect={onSelect}
         droppable
       />
@@ -146,7 +148,7 @@ export function Categorize() {
   if (!current) {
     return (
       <div className="screen">
-        <ActivityChrome title="Kategorile" index={0} total={0} />
+        <ActivityChrome title="Kategorilere Ayır" index={0} total={0} />
         <div className="placeholder-panel">
           <p>Bu seçim için henüz yeterli kelime yok.</p>
           <BigButton onClick={() => navigate('/play')}>Geri dön</BigButton>
@@ -164,10 +166,13 @@ export function Categorize() {
       setWrongBasket(cat);
       setWilted(true);
       markGentle();
-      window.setTimeout(() => {
-        setWilted(false);
-        setWrongBasket(null);
-      }, 2000);
+      window.setTimeout(
+        () => {
+          setWilted(false);
+          setWrongBasket(null);
+        },
+        settings.simpleMode ? 800 : 1600,
+      );
     }
   };
 
@@ -180,7 +185,7 @@ export function Categorize() {
   return (
     <div className="screen activity-screen activity-screen--immersive">
       <ActivityChrome
-        title="Kategorile"
+        title="Kategorilere Ayır"
         index={session.index}
         total={session.total}
         hint={hint || 'Kartı doğru sepete bırak'}
@@ -226,7 +231,7 @@ export function Categorize() {
                     title={cat.name}
                     emoji={cat.emoji}
                     color={cat.colors.ground}
-                    selected={wrongBasket === id}
+                    wrong={wrongBasket === id}
                     onSelect={() => tryBasket(id)}
                   />
                 );
@@ -239,6 +244,7 @@ export function Categorize() {
           emoji={current.emoji}
           simple={settings.simpleMode}
         />
+        <WrongAnswerPop active={feedback === 'gentle'} simple={settings.simpleMode} />
       </PlayScene>
     </div>
   );

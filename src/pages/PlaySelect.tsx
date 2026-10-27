@@ -15,7 +15,7 @@ const ACTIVITIES: Array<{
   tone: string;
 }> = [
   { id: 'match', title: 'Eşleştir', emoji: '👂', hint: 'Duy ve resmi bul', tone: '#CDE7F7' },
-  { id: 'categorize', title: 'Kategorile', emoji: '🧺', hint: 'Sepete yerleştir', tone: '#FFE4C8' },
+  { id: 'categorize', title: 'Kategorilere Ayır', emoji: '🧺', hint: 'Sepete yerleştir', tone: '#FFE4C8' },
   { id: 'say', title: 'Söyle', emoji: '🗣️', hint: 'Sesini kullan', tone: '#D9F2E2' },
 ];
 
@@ -85,7 +85,7 @@ export function PlaySelect() {
 
       <section aria-labelledby="category-heading">
         <h2 id="category-heading" className="section-title">
-          Kategori
+          Kategorilere Ayır
         </h2>
         <ul className="category-grid">
           <li>

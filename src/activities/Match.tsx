@@ -8,6 +8,7 @@ import { ListenButton } from '../components/ListenButton';
 import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
 import { WordCard } from '../components/WordCard';
+import { WrongAnswerPop } from '../components/WrongAnswerPop';
 import { pickDistractors, shuffle } from '../lib/activity';
 import { prefetchSpeech } from '../lib/speech';
 import { useActivitySession } from '../hooks/useActivitySession';
@@ -30,7 +31,6 @@ export function Match() {
     settings,
   } = session;
 
-  const [dimmed, setDimmed] = useState<string[]>([]);
   const [shakeId, setShakeId] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [showGrowth, setShowGrowth] = useState(false);
@@ -43,7 +43,6 @@ export function Match() {
   }, [current, hardMode, words]);
 
   useEffect(() => {
-    setDimmed([]);
     setShakeId(null);
     setShowGrowth(false);
     setRoundKey((k) => k + 1);
@@ -80,13 +79,12 @@ export function Match() {
   }
 
   const onPick = (word: Word) => {
-    if (locked || dimmed.includes(word.id)) return;
+    if (locked) return;
     if (word.id === current.id) {
       setShowGrowth(true);
       markCorrect(current);
     } else {
       setShakeId(word.id);
-      setDimmed((d) => [...d, word.id]);
       markGentle();
       window.setTimeout(() => setShakeId(null), 500);
     }
@@ -158,11 +156,10 @@ export function Match() {
                     <WordCard
                       emoji={w.emoji}
                       aria-label={`Seçenek ${w.emoji}`}
-                      dimmed={dimmed.includes(w.id)}
                       state={cardState}
                       index={i}
                       simple={settings.simpleMode}
-                      disabled={locked || dimmed.includes(w.id)}
+                      disabled={locked}
                       onClick={() => onPick(w)}
                     />
                     {feedback === 'correct' && isTarget && !settings.simpleMode ? (
@@ -179,6 +176,7 @@ export function Match() {
             emoji={current.emoji}
             simple={settings.simpleMode}
           />
+          <WrongAnswerPop active={feedback === 'gentle'} simple={settings.simpleMode} />
         </div>
       </PlayScene>
     </div>

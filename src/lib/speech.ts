@@ -1,6 +1,7 @@
 /** Türkçe seslendirme: önce ücretsiz Edge nöral TTS (/api/tts), yoksa Web Speech. */
 
 let currentAudio: HTMLAudioElement | null = null;
+let speakToken = 0;
 const urlCache = new Map<string, string>();
 const CACHE_LIMIT = 80;
 
@@ -22,17 +23,20 @@ function rememberUrl(key: string, url: string): void {
   }
 }
 
+/** Kadın sesi tercih et — yedek tarayıcı sesi asla erkek ses olmasın. */
+const FEMALE_VOICE = /emel|filiz|yelda|seda|zeynep|female|kadın|google|neural|natural|online/i;
+const MALE_VOICE = /tolga|ahmet|mehmet|murat|erkek|male|adam/i;
+
 function pickTurkishVoice(): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !window.speechSynthesis) return null;
   const voices = window.speechSynthesis.getVoices();
   const tr = voices.filter((v) => v.lang.toLowerCase().startsWith('tr'));
   if (tr.length === 0) return null;
-  const preferred = tr.find(
-    (v) =>
-      /emel|neural|natural|online|google|premium/i.test(v.name) ||
-      /neural|natural/i.test(v.voiceURI),
+  const female = tr.find(
+    (v) => FEMALE_VOICE.test(v.name) || FEMALE_VOICE.test(v.voiceURI),
   );
-  return preferred ?? tr[0] ?? null;
+  if (female) return female;
+  return tr.find((v) => !MALE_VOICE.test(v.name) && !MALE_VOICE.test(v.voiceURI)) ?? null;
 }
 
 function speakBrowser(
@@ -40,13 +44,16 @@ function speakBrowser(
   options: { volume?: number; rate?: number },
 ): void {
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
+  const voice = pickTurkishVoice();
+  // Uygun kadın ses yoksa hiç konuşma (erkek ses / yabancı ses çıkmasın).
+  if (!voice) return;
+  stopAudio();
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = 'tr-TR';
   utter.rate = options.rate ?? 0.85;
   utter.volume = Math.max(0, Math.min(1, options.volume ?? 0.6));
-  const voice = pickTurkishVoice();
-  if (voice) utter.voice = voice;
+  utter.voice = voice;
   window.speechSynthesis.speak(utter);
 }
 
@@ -69,9 +76,24 @@ async function fetchNeuralUrl(text: string, rate: number): Promise<string> {
   return url;
 }
 
-function playUrl(url: string, volume: number): Promise<void> {
+function stopAudio(): void {
+  if (!currentAudio) return;
+  const audio = currentAudio;
+  currentAudio = null;
+  audio.onended = null;
+  audio.onerror = null;
+  audio.pause();
+  audio.src = '';
+}
+
+function playUrl(url: string, volume: number, token: number): Promise<void> {
   return new Promise((resolve, reject) => {
-    stopSpeaking();
+    // Daha yeni bir konuşma isteği geldiyse bu sesi çalma.
+    if (token !== speakToken) {
+      resolve();
+      return;
+    }
+    stopAudio();
     const audio = new Audio(url);
     currentAudio = audio;
     audio.volume = Math.max(0, Math.min(1, volume));
@@ -98,22 +120,28 @@ export function speak(
   const volume = options.volume ?? 0.6;
   const rate = options.rate ?? 0.85;
 
+  // Yeni cümle: önceki sesi anında kes, bekleyen istekleri geçersiz kıl.
+  const token = ++speakToken;
+  stopAudio();
+  if (typeof window !== 'undefined' && window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+
   void (async () => {
     try {
       const url = await fetchNeuralUrl(trimmed, rate);
-      await playUrl(url, volume);
+      if (token !== speakToken) return;
+      await playUrl(url, volume, token);
     } catch {
+      if (token !== speakToken) return;
       speakBrowser(trimmed, { volume, rate });
     }
   })();
 }
 
 export function stopSpeaking(): void {
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio.src = '';
-    currentAudio = null;
-  }
+  speakToken += 1;
+  stopAudio();
   if (typeof window !== 'undefined' && window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }

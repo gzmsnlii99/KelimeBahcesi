@@ -27,7 +27,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: 'yiyecekler',
-    name: 'Yiyecekler',
+    name: 'Yiyecekler ve İçecekler',
     emoji: '🍎',
     gardenZone: 'Meyve Bahçesi',
     colors: { ground: '#FFD6D6', accent: '#F28B82' },
