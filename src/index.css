@@ -2431,7 +2431,7 @@ ul {
   .farm-needs {
     width: 26px;
     padding: 2px;
-    bottom: calc(100% + 3px);
+    bottom: calc(100% - 3px);
   }
 
   .farm-needs__bar {
