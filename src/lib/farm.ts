@@ -18,10 +18,10 @@ export function getFarmStage(farm: FarmState, allUnlocked: boolean, allPlaced: b
   return 'collect';
 }
 
-export function getAnimalStatuses(farm: FarmState, learned: number): FarmAnimalStatus[] {
+export function getAnimalStatuses(farm: FarmState, progress: number): FarmAnimalStatus[] {
   return FARM_ANIMALS.map((animal) => ({
     ...animal,
-    unlocked: learned >= animal.need,
+    unlocked: progress >= animal.need,
     placed: farm.placed.includes(animal.id),
     fed: farm.fed.includes(animal.id),
     fullness: farm.hunger[animal.id] ?? 100,

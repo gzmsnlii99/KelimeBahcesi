@@ -30,6 +30,14 @@ export function countLearned(stats: WordStat[], profileId: string): number {
   return stats.filter((s) => s.profileId === profileId && s.learned).length;
 }
 
+/**
+ * Oyna'daki toplam doğru cevap sayısı.
+ * Çiftlik ilerlemesi buna bağlı: her doğru cevap sayılır, anında yansır.
+ */
+export function countCorrectAnswers(stats: WordStat[], profileId: string): number {
+  return stats.reduce((total, s) => (s.profileId === profileId ? total + s.correct : total), 0);
+}
+
 export function learnedInCategory(
   words: Word[],
   stats: WordStat[],

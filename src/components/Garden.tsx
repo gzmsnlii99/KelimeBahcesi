@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CATEGORIES } from '../data/categories';
 import { FARM_ANIMAL_COUNT, FARM_ANIMALS } from '../data/farm';
 import { DEFAULT_WORD_COUNT } from '../data/words';
-import { countLearned, learnedInCategory } from '../lib/progress';
+import { countCorrectAnswers, countLearned, learnedInCategory } from '../lib/progress';
 import { selectActiveProfile, useAppStore } from '../store/useAppStore';
 import { BigButton } from './BigButton';
 import { SoundToggle } from './SoundToggle';
@@ -32,7 +32,8 @@ export function Garden() {
 
   const learned = countLearned(wordStats, profile.id);
   const total = words.filter((w) => !w.hidden).length || DEFAULT_WORD_COUNT;
-  const unlockedAnimals = FARM_ANIMALS.filter((a) => learned >= a.need).length;
+  const farmProgress = countCorrectAnswers(wordStats, profile.id);
+  const unlockedAnimals = FARM_ANIMALS.filter((a) => farmProgress >= a.need).length;
   const placedAnimals = farm?.placed.length ?? 0;
 
   const openZone = (id: string) => {

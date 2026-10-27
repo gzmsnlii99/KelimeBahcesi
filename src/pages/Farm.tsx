@@ -3,6 +3,19 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
 import { SoundToggle } from '../components/SoundToggle';
+import { FARM_ANIMAL_ART } from '../components/farm/animalArt';
+import {
+  Barn,
+  Bush,
+  Coop,
+  Fence,
+  HayBale,
+  Hive,
+  HomeSign,
+  Pond,
+  Terrain,
+  Tree,
+} from '../components/farm/FarmDecor';
 import {
   FARM_ANIMALS,
   FARM_ANIMAL_COUNT,
@@ -16,7 +29,7 @@ import {
   isHungry,
   type FarmAnimalStatus,
 } from '../lib/farm';
-import { countLearned } from '../lib/progress';
+import { countCorrectAnswers } from '../lib/progress';
 import { speak } from '../lib/speech';
 import {
   emptyFarm,
@@ -45,8 +58,9 @@ export function Farm() {
   const visitRef = useRef(false);
 
   const farm = storedFarm ?? EMPTY;
-  const learned = profile ? countLearned(wordStats, profile.id) : 0;
-  const animals = useMemo(() => getAnimalStatuses(farm, learned), [farm, learned]);
+  // Çiftlik ilerlemesi = Oyna'da yapılan doğru cevap sayısı.
+  const progress = profile ? countCorrectAnswers(wordStats, profile.id) : 0;
+  const animals = useMemo(() => getAnimalStatuses(farm, progress), [farm, progress]);
 
   const unlocked = animals.filter((a) => a.unlocked);
   const allUnlocked = unlocked.length === FARM_ANIMAL_COUNT;
@@ -138,8 +152,8 @@ export function Farm() {
 
   const onPortrait = (animal: FarmAnimalStatus) => {
     if (!animal.unlocked) {
-      setNote(`🔒 ${animal.name} için ${animal.need} kelime öğren. Şu an ${learned}.`);
-      say(`${animal.name} için ${animal.need} kelime öğren.`);
+      setNote(`🔒 ${animal.name} için ${animal.need} doğru cevap yap. Şu an ${progress}.`);
+      say(`${animal.name} için ${animal.need} doğru cevap yap.`);
       return;
     }
     if (!animal.placed) {
@@ -165,7 +179,7 @@ export function Farm() {
   const bannerHint =
     stage === 'collect'
       ? nextAnimal
-        ? `Oyna'da kelime öğren. Sıradaki: ${nextAnimal.name} (${nextAnimal.need} kelime).`
+        ? `Oyna'da doğru cevap yap. Sıradaki: ${nextAnimal.name} (${nextAnimal.need} doğru cevap).`
         : 'Tüm hayvanlar kazanıldı! Profillerine dokunup çiftliğe yerleştir.'
       : stage === 'feed'
         ? `Oyna'da her doğru cevap 1 yem kazandırır. Aç hayvana dokunup besle.`
@@ -193,107 +207,120 @@ export function Farm() {
             <span className="farm-yem" aria-label={`${farm.yem} yem`}>
               🌾 {farm.yem} yem
             </span>
+          ) : stage === 'collect' ? (
+            <span className="farm-yem" aria-label={`Oyna'da ${progress} doğru cevap`}>
+              ⭐ {progress} doğru
+            </span>
           ) : null}
         </div>
         <p className="farm-banner__hint">{note || bannerHint}</p>
       </section>
 
       <div className="farm-scene" role="region" aria-label="Çiftlik">
-        <div className="farm-decor" aria-hidden="true">
+        <Terrain />
+
+        <div className="farm-sky" aria-hidden="true">
           <span className="farm-sun" />
           <span className="farm-cloud farm-cloud--a" />
           <span className="farm-cloud farm-cloud--b" />
-          <span className="farm-hill farm-hill--a" />
-          <span className="farm-hill farm-hill--b" />
-          <span className="farm-barn">
-            <span className="farm-barn__roof" />
-            <span className="farm-barn__body">
-              <span className="farm-barn__window" />
-              <span className="farm-barn__door" />
-            </span>
-          </span>
-          <span className="farm-coop">
-            <span className="farm-coop__roof" />
-            <span className="farm-coop__body">
-              <span className="farm-coop__door" />
-            </span>
-          </span>
-          <span className="farm-hive" />
-          <span className="farm-pond" />
-          <span className="farm-tree farm-tree--a" />
-          <span className="farm-tree farm-tree--b" />
+        </div>
+
+        <div className="farm-decor" aria-hidden="true">
+          <Tree className="farm-tree--a" />
+          <Tree className="farm-tree--b" flip />
+          <Bush className="farm-bush--a" />
+          <Bush className="farm-bush--b" />
+          <Fence />
+          <Barn />
+          <Coop />
+          <Hive />
+          <HayBale />
+          <Pond />
           <span className="farm-flower farm-flower--a">🌼</span>
           <span className="farm-flower farm-flower--b">🌷</span>
           <span className="farm-flower farm-flower--c">🌼</span>
           <span className="farm-flower farm-flower--d">🌻</span>
+          <span className="farm-flower farm-flower--e">🌸</span>
+
+          <HomeSign label="Ahır" className="farm-sign--ahir" />
+          <HomeSign label="Kümes" className="farm-sign--kumes" />
+          <HomeSign label="Göl" className="farm-sign--gol" tone="#5aa9d6" />
+          <HomeSign label="Çayır" className="farm-sign--cayir" tone="#8ecf6f" />
+          <HomeSign label="Avlu" className="farm-sign--avlu" />
+          <HomeSign label="Kovan" className="farm-sign--kovan" tone="#e8a72f" />
         </div>
 
         {placedAnimals.length === 0 ? (
           <p className="farm-empty-hint">
-            Hayvanlar burada yaşayacak. Oyna'da kelime öğren, ilk hayvanın gelsin! 🐣
+            Hayvanlar burada yaşayacak. Oyna'da doğru cevap yap, ilk hayvanın gelsin! 🐣
           </p>
         ) : null}
 
-        {placedAnimals.map((animal) => (
-          <button
-            key={animal.id}
-            type="button"
-            className={`farm-animal ${stage === 'hunger' && isHungry(animal.fullness) ? 'is-hungry' : ''}`}
-            style={
-              {
-                left: `${animal.x}%`,
-                top: `${animal.y}%`,
-                '--size': animal.size,
-              } as CSSProperties
-            }
-            onClick={() => onSceneAnimal(animal)}
-            aria-label={`${animal.name}, ${FARM_HOME_BY_ID[animal.home].name}${
-              stage === 'hunger' ? `, tokluk ${animal.fullness}` : ''
-            }`}
-          >
-            {stage === 'hunger' ? (
-              <span
-                className={`farm-needs ${isHungry(animal.fullness) ? 'is-hungry' : ''}`}
-                aria-hidden="true"
-              >
-                <span className="farm-needs__bar">
-                  <span
-                    className="farm-needs__fill"
-                    style={{
-                      width: `${animal.fullness}%`,
-                      background: fullnessColor(animal.fullness),
-                    }}
-                  />
-                </span>
-              </span>
-            ) : null}
-
-            {stage === 'feed' && !animal.fed ? (
-              <span className="farm-animal__want" aria-hidden="true">
-                {animal.food}
-              </span>
-            ) : null}
-
-            <span className="farm-animal__emoji" aria-hidden="true">
-              {animal.emoji}
-            </span>
-
-            <AnimatePresence>
-              {eating === animal.id ? (
-                <motion.span
-                  className="farm-animal__food"
+        {placedAnimals.map((animal) => {
+          const AnimalArt = FARM_ANIMAL_ART[animal.id];
+          return (
+            <button
+              key={animal.id}
+              type="button"
+              className={`farm-animal ${
+                stage === 'hunger' && isHungry(animal.fullness) ? 'is-hungry' : ''
+              }`}
+              style={
+                {
+                  '--x': `${animal.x}%`,
+                  '--y': `${animal.y}%`,
+                  '--mx': `${animal.mx ?? animal.x}%`,
+                  '--my': `${animal.my ?? animal.y}%`,
+                  '--size': animal.size,
+                } as CSSProperties
+              }
+              onClick={() => onSceneAnimal(animal)}
+              aria-label={`${animal.name}, ${FARM_HOME_BY_ID[animal.home].name}${
+                stage === 'hunger' ? `, tokluk ${animal.fullness}` : ''
+              }`}
+            >
+              {stage === 'hunger' ? (
+                <span
+                  className={`farm-needs ${isHungry(animal.fullness) ? 'is-hungry' : ''}`}
                   aria-hidden="true"
-                  initial={{ opacity: 0, y: 6, scale: 0.6 }}
-                  animate={{ opacity: 1, y: -14, scale: 1 }}
-                  exit={{ opacity: 0, y: -24, scale: 0.8 }}
-                  transition={{ duration: 0.5, ease: 'easeOut' }}
                 >
-                  {animal.food}
-                </motion.span>
+                  <span className="farm-needs__bar">
+                    <span
+                      className="farm-needs__fill"
+                      style={{
+                        width: `${animal.fullness}%`,
+                        background: fullnessColor(animal.fullness),
+                      }}
+                    />
+                  </span>
+                </span>
               ) : null}
-            </AnimatePresence>
-          </button>
-        ))}
+
+              {stage === 'feed' && !animal.fed ? (
+                <span className="farm-animal__want" aria-hidden="true">
+                  {animal.food}
+                </span>
+              ) : null}
+
+              <AnimalArt className="farm-animal__art" />
+
+              <AnimatePresence>
+                {eating === animal.id ? (
+                  <motion.span
+                    className="farm-animal__food"
+                    aria-hidden="true"
+                    initial={{ opacity: 0, y: 6, scale: 0.6 }}
+                    animate={{ opacity: 1, y: -14, scale: 1 }}
+                    exit={{ opacity: 0, y: -24, scale: 0.8 }}
+                    transition={{ duration: 0.5, ease: 'easeOut' }}
+                  >
+                    {animal.food}
+                  </motion.span>
+                ) : null}
+              </AnimatePresence>
+            </button>
+          );
+        })}
       </div>
 
       <section className="farm-tray" aria-label="Hayvanlarım">
@@ -306,6 +333,7 @@ export function Farm() {
         <div className="farm-tray__grid">
           {animals.map((animal) => {
             const ready = animal.unlocked && !animal.placed;
+            const AnimalArt = FARM_ANIMAL_ART[animal.id];
             return (
               <button
                 key={animal.id}
@@ -316,7 +344,7 @@ export function Farm() {
                 onClick={() => onPortrait(animal)}
                 aria-label={
                   !animal.unlocked
-                    ? `${animal.name} kilitli, ${animal.need} kelime gerekiyor`
+                    ? `${animal.name} kilitli, ${animal.need} doğru cevap gerekiyor`
                     : ready
                       ? `${animal.name} hazır, yerleştir`
                       : `${animal.name} çiftlikte`
@@ -335,11 +363,9 @@ export function Farm() {
                     ✓
                   </span>
                 )}
-                <span className="farm-portrait__emoji" aria-hidden="true">
-                  {animal.emoji}
-                </span>
+                <AnimalArt className="farm-portrait__art" />
                 <span className="farm-portrait__name">
-                  {animal.unlocked ? animal.name : `${animal.need} kelime`}
+                  {animal.unlocked ? animal.name : `${animal.need} doğru`}
                 </span>
               </button>
             );
