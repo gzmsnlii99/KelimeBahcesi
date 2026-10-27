@@ -163,20 +163,34 @@ export function prefetchSpeech(
   }
 }
 
+export type SpeechAlternativeLike = {
+  transcript: string;
+  confidence?: number;
+};
+
+export type SpeechResultLike = {
+  isFinal: boolean;
+  length?: number;
+  [index: number]: SpeechAlternativeLike | undefined;
+};
+
+export type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: ArrayLike<SpeechResultLike>;
+};
+
 export type SpeechRecognitionLike = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  maxAlternatives: number;
   start: () => void;
   stop: () => void;
   abort: () => void;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((event: { error: string }) => void) | null;
+  onerror: ((event: { error: string; message?: string }) => void) | null;
   onend: (() => void) | null;
-};
-
-export type SpeechRecognitionEventLike = {
-  results: ArrayLike<{ 0: { transcript: string }; isFinal: boolean }>;
+  onstart: (() => void) | null;
 };
 
 type RecognitionCtor = new () => SpeechRecognitionLike;
@@ -203,32 +217,99 @@ export function normalizeTr(text: string): string {
     .replace(/\s+/g, ' ');
 }
 
-/** Küçük farkları tolere ederek eşleştirme. */
-export function fuzzyMatchWord(heard: string, target: string): boolean {
-  const a = normalizeTr(heard);
-  const b = normalizeTr(target);
-  if (!a || !b) return false;
-  if (a === b) return true;
-  if (a.includes(b) || b.includes(a)) return true;
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let diffs = 0;
-  const max = Math.max(a.length, b.length);
-  for (let i = 0, j = 0; i < max && j < max; ) {
-    if (a[i] === b[j]) {
-      i++;
-      j++;
-      continue;
-    }
-    diffs++;
-    if (diffs > 1) return false;
-    if (a.length > b.length) i++;
-    else if (b.length > a.length) j++;
-    else {
-      i++;
-      j++;
+/** Noktalama ve fazla boşlukları temizle (tanıma çıktısı sık sık "elma." gibi gelir). */
+export function normalizeSpoken(text: string): string {
+  return normalizeTr(text)
+    .replace(/[.,!?;:"'“”‘’()[\]{}…\-–—/\\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Yaygın Türkçe çekim ekleri — çocuk "elmayı/elmalar" dese de kökü yakalayalım. */
+const TR_SUFFIXES = [
+  'larından', 'lerinden', 'larını', 'lerini', 'larının', 'lerinin',
+  'larında', 'lerinde', 'lardan', 'lerden', 'larla', 'lerle',
+  'ları', 'leri', 'lar', 'ler',
+  'nın', 'nin', 'nun', 'nün', 'ını', 'ini', 'unu', 'ünü',
+  'sını', 'sini', 'suyu', 'süyü',
+  'dan', 'den', 'tan', 'ten', 'da', 'de', 'ta', 'te',
+  'yı', 'yi', 'yu', 'yü', 'ya', 'ye',
+  'ın', 'in', 'un', 'ün', 'ı', 'i', 'u', 'ü', 'a', 'e',
+].sort((a, b) => b.length - a.length);
+
+function stemTr(word: string): string {
+  if (word.length <= 4) return word;
+  for (const suffix of TR_SUFFIXES) {
+    // Kök en az 2 harf kalsın: "atlar" → "at", "sütler" → "süt".
+    if (word.endsWith(suffix) && word.length - suffix.length >= 2) {
+      return word.slice(0, word.length - suffix.length);
     }
   }
-  return diffs <= 1;
+  return word;
+}
+
+function levenshtein(a: string, b: string): number {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+function closeEnough(a: string, b: string): boolean {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const shortest = Math.min(a.length, b.length);
+  if (shortest >= 3 && (a.includes(b) || b.includes(a))) return true;
+  const distance = levenshtein(a, b);
+  if (shortest <= 4) return distance <= 1;
+  if (shortest <= 7) return distance <= 2;
+  return distance <= 3;
+}
+
+/**
+ * Çocuğun söylediği cümle hedef kelimeyle eşleşiyor mu?
+ * "Bu bir elma", "elmayı", "elmalar" gibi farklı söyleyişleri tolere eder.
+ */
+export function spokenMatches(heard: string, target: string): boolean {
+  const said = normalizeSpoken(heard);
+  const want = normalizeSpoken(target);
+  if (!said || !want) return false;
+
+  const wantStem = stemTr(want);
+  const tokens = said.split(' ').filter(Boolean);
+  const chunks = [...tokens];
+  for (let i = 0; i < tokens.length - 1; i += 1) {
+    chunks.push(`${tokens[i]} ${tokens[i + 1]}`);
+  }
+
+  return chunks.some((chunk) => {
+    const candidate = chunk.trim();
+    if (!candidate) return false;
+    const candidateStem = stemTr(candidate);
+    return (
+      closeEnough(candidate, want) ||
+      closeEnough(candidate, wantStem) ||
+      closeEnough(candidateStem, want) ||
+      closeEnough(candidateStem, wantStem)
+    );
+  });
+}
+
+/** Geriye dönük uyumluluk için eski ad. */
+export function fuzzyMatchWord(heard: string, target: string): boolean {
+  return spokenMatches(heard, target);
 }
 
 export function playSoftTone(

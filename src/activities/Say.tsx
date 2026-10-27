@@ -7,12 +7,35 @@ import { GrowthPop } from '../components/GrowthPop';
 import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
 import {
-  fuzzyMatchWord,
   getSpeechRecognitionCtor,
   isSpeechRecognitionSupported,
+  spokenMatches,
+  stopSpeaking,
+  type SpeechRecognitionEventLike,
   type SpeechRecognitionLike,
 } from '../lib/speech';
 import { useActivitySession } from '../hooks/useActivitySession';
+
+/** Tarayıcının tanıma hatalarını çocuğa/danışana anlaşılır Türkçeyle anlat. */
+function describeSpeechError(code: string): string {
+  switch (code) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return 'Mikrofon izni kapalı. Adres çubuğundaki mikrofon simgesinden izin verip tekrar dene.';
+    case 'audio-capture':
+      return 'Mikrofon bulunamadı. Cihazda mikrofon bağlı mı kontrol et.';
+    case 'network':
+      return 'Konuşma tanıma internet istiyor. Bağlantıyı kontrol edip tekrar dene.';
+    case 'no-speech':
+      return 'Seni duyamadım. Mikrofona biraz yaklaşıp tekrar söyle.';
+    case 'language-not-supported':
+      return 'Tarayıcı Türkçe konuşmayı tanımıyor. Terapist butonuyla devam edebilirsin.';
+    case 'aborted':
+      return '';
+    default:
+      return 'Konuşma tanınamadı. Tekrar deneyelim.';
+  }
+}
 
 export function Say() {
   const navigate = useNavigate();
@@ -33,12 +56,18 @@ export function Say() {
   const [listening, setListening] = useState(false);
   const [heard, setHeard] = useState('');
   const [autoFailed, setAutoFailed] = useState(false);
+  const [statusNote, setStatusNote] = useState('');
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
   const [showGrowth, setShowGrowth] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+  /** Bu deneme sonuçlandı mı? (geç/çift gelen olayları yoksay) */
+  const handledRef = useRef(true);
+  const finalTextsRef = useRef<string[]>([]);
+  const lastInterimRef = useRef('');
+  const listenTimeoutRef = useRef<number | null>(null);
 
   const autoSupported = isSpeechRecognitionSupported();
 
@@ -53,11 +82,23 @@ export function Say() {
     }
   }, [playbackUrl]);
 
+  const clearListenTimer = useCallback(() => {
+    if (listenTimeoutRef.current !== null) {
+      window.clearTimeout(listenTimeoutRef.current);
+      listenTimeoutRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     setHeard('');
     setAutoFailed(false);
+    setStatusNote('');
     setListening(false);
     setShowGrowth(false);
+    handledRef.current = true;
+    finalTextsRef.current = [];
+    lastInterimRef.current = '';
+    clearListenTimer();
     recognitionRef.current?.abort();
     if (playbackUrl) {
       URL.revokeObjectURL(playbackUrl);
@@ -69,6 +110,16 @@ export function Say() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current?.id]);
+
+  useEffect(
+    () => () => {
+      handledRef.current = true;
+      clearListenTimer();
+      recognitionRef.current?.abort();
+      recognitionRef.current = null;
+    },
+    [clearListenTimer],
+  );
 
   useEffect(() => () => cleanupRecording(), [cleanupRecording]);
 
@@ -107,61 +158,219 @@ export function Say() {
     markCorrect(current);
   };
 
+  /** Duyulan tüm adayları değerlendir, olumlu/olumsuz tek seferde bitir. */
+  const settleListening = (phrases: string[]) => {
+    if (handledRef.current) return;
+    handledRef.current = true;
+    stopRecordingOptional();
+    clearListenTimer();
+    setListening(false);
+    try {
+      recognitionRef.current?.abort();
+    } catch {
+      /* zaten bitmiş olabilir */
+    }
+
+    const candidates = Array.from(
+      new Set(
+        [...phrases, lastInterimRef.current]
+          .map((p) => p.trim())
+          .filter(Boolean),
+      ),
+    );
+
+    const matched = current
+      ? candidates.find((t) => spokenMatches(t, current.text))
+      : undefined;
+
+    // Eşleşen söyleyişi göster (ilk seçenek yanlış olabilir).
+    const shown = matched ?? candidates[0];
+    if (shown) setHeard(shown);
+
+    if (matched) {
+      setStatusNote('');
+      succeed();
+      return;
+    }
+
+    setAutoFailed(true);
+    markGentle();
+    setStatusNote(
+      candidates.length
+        ? 'Seni tam duyamadım. Biraz daha yüksek sesle tekrar söyle.'
+        : 'Sesini duyamadım. Mikrofona yakın konuşup tekrar dene.',
+    );
+  };
+
   const startListen = async () => {
-    if (locked || listening) return;
+    if (locked || listening || !current) return;
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
       setHint('Mikrofon tanınamadı — terapist butonlarını kullan.');
+      setStatusNote('Bu tarayıcı konuşmayı tanıyamıyor. Terapist butonuyla devam edebilirsin.');
       setAutoFailed(true);
       return;
     }
 
+    // Varsa önceki dinlemeyi kapat, sesli ipucunu kes (mikrofon onu duymasın).
+    handledRef.current = true;
+    clearListenTimer();
+    try {
+      recognitionRef.current?.abort();
+    } catch {
+      /* yoksay */
+    }
+    stopSpeaking();
+
+    handledRef.current = false;
+    finalTextsRef.current = [];
+    lastInterimRef.current = '';
+    setHeard('');
+    setAutoFailed(false);
+    setStatusNote('');
+
     await startRecordingOptional();
-    const rec = new Ctor();
+
+    let rec: SpeechRecognitionLike;
+    try {
+      rec = new Ctor();
+    } catch {
+      setAutoFailed(true);
+      setStatusNote('Mikrofon başlatılamadı. Sayfayı yenileyip tekrar dene.');
+      return;
+    }
+
     recognitionRef.current = rec;
     rec.lang = 'tr-TR';
     rec.continuous = false;
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
+
     setListening(true);
-    setHeard('');
     setHint('Dinliyorum…');
 
-    rec.onresult = (event) => {
-      const transcript = event.results[0]?.[0]?.transcript ?? '';
-      setHeard(transcript);
-      stopRecordingOptional();
-      setListening(false);
-      if (current && fuzzyMatchWord(transcript, current.text)) {
-        succeed();
-      } else {
-        setAutoFailed(true);
-        markGentle();
-      }
+    rec.onstart = () => {
+      setHint('Dinliyorum…');
     };
 
-    rec.onerror = () => {
+    rec.onresult = (event: SpeechRecognitionEventLike) => {
+      if (handledRef.current) return;
+      const finals: string[] = [];
+      let interim = '';
+
+      const results = event.results;
+      for (let i = 0; i < results.length; i += 1) {
+        const result = results[i];
+        if (!result) continue;
+        const count = typeof result.length === 'number' ? result.length : 1;
+        for (let j = 0; j < count; j += 1) {
+          const text = result[j]?.transcript?.trim();
+          if (!text) continue;
+          if (result.isFinal) {
+            finals.push(text);
+          } else if (j === 0) {
+            interim = interim ? `${interim} ${text}` : text;
+          }
+        }
+      }
+
+      if (interim) {
+        lastInterimRef.current = interim;
+        if (!finalTextsRef.current.length) setHeard(interim);
+      }
+
+      if (finals.length) {
+        finalTextsRef.current = Array.from(
+          new Set([...finalTextsRef.current, ...finals]),
+        );
+        setHeard(finalTextsRef.current[0]);
+        // Kesin sonuç hedefe uyuyorsa beklemeden bitir.
+        if (finalTextsRef.current.some((t) => spokenMatches(t, current.text))) {
+          settleListening(finalTextsRef.current);
+          return;
+        }
+      }
+
+      setHint('Dinliyorum…');
+    };
+
+    rec.onerror = (event: { error: string }) => {
+      if (handledRef.current) return;
+      const heardSomething =
+        finalTextsRef.current.length > 0 || Boolean(lastInterimRef.current);
+
+      // Söylenmiş bir şey varsa hatayı değil, söyleneni değerlendir.
+      if (heardSomething) {
+        settleListening(finalTextsRef.current);
+        return;
+      }
+
+      handledRef.current = true;
       stopRecordingOptional();
+      clearListenTimer();
       setListening(false);
       setAutoFailed(true);
-      setHint('Bir daha deneyelim!');
+      const note = describeSpeechError(event.error);
+      if (note) setStatusNote(note);
     };
 
     rec.onend = () => {
       setListening(false);
       stopRecordingOptional();
+      if (handledRef.current) return;
+
+      if (finalTextsRef.current.length || lastInterimRef.current) {
+        settleListening(finalTextsRef.current);
+      } else {
+        handledRef.current = true;
+        clearListenTimer();
+      }
     };
+
+    // 12 sn içinde sonuç gelmezse takılmasın.
+    listenTimeoutRef.current = window.setTimeout(() => {
+      if (handledRef.current) return;
+      if (finalTextsRef.current.length || lastInterimRef.current) {
+        settleListening(finalTextsRef.current);
+        return;
+      }
+      handledRef.current = true;
+      setListening(false);
+      stopRecordingOptional();
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        /* yoksay */
+      }
+      setAutoFailed(true);
+      setStatusNote('Sesini duyamadım. Mikrofona biraz daha yakın konuşup tekrar dene.');
+    }, 12000);
 
     try {
       rec.start();
     } catch {
+      handledRef.current = true;
+      clearListenTimer();
       setListening(false);
       setAutoFailed(true);
-      setHint('Bir daha deneyelim!');
+      setStatusNote('Mikrofon başlatılamadı. İzin verilmiş mi kontrol edip tekrar dene.');
     }
   };
 
   const stopListen = () => {
-    recognitionRef.current?.stop();
+    const heardSomething =
+      finalTextsRef.current.length > 0 || Boolean(lastInterimRef.current);
+    if (!handledRef.current && heardSomething) {
+      settleListening(finalTextsRef.current);
+      return;
+    }
+    handledRef.current = true;
+    clearListenTimer();
+    try {
+      recognitionRef.current?.abort();
+    } catch {
+      /* yoksay */
+    }
     setListening(false);
     stopRecordingOptional();
   };
@@ -222,6 +431,10 @@ export function Say() {
             <p className="say-heard" aria-live="polite">
               Duyulan: <strong>{heard}</strong>
             </p>
+          ) : listening ? (
+            <p className="say-heard" aria-live="polite">
+              Seni dinliyorum…
+            </p>
           ) : null}
         </div>
 
@@ -263,11 +476,13 @@ export function Say() {
             </BigButton>
           </div>
           <p className="ink-soft" style={{ textAlign: 'center', fontSize: '0.95rem' }}>
-            {!autoSupported
-              ? 'Konuşma tanıma yok — terapist onayını kullan.'
-              : autoFailed
-                ? 'Bir daha deneyelim — istersen terapist butonunu kullan.'
-                : 'Mikrofon veya terapist onayı ile devam et.'}
+            {statusNote
+              ? statusNote
+              : !autoSupported
+                ? 'Konuşma tanıma yok — terapist onayını kullan.'
+                : autoFailed
+                  ? 'Bir daha deneyelim — istersen terapist butonunu kullan.'
+                  : 'Mikrofona dokun, kelimeyi söyle. Terapist onayı da geçerli.'}
           </p>
 
           {playbackUrl && settings.playbackOwnVoice ? (
