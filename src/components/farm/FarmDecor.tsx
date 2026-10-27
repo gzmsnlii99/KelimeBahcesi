@@ -1,9 +1,18 @@
 /**
  * Çiftlik sahnesinin çizimleri. Hepsi SVG: emoji'ye bağlı değil,
  * her ekranda aynı görünür ve büyütünce bozulmaz.
+ * Yapılar referanstaki yuvalara benzetildi: ahır, tavla, kümes, ağıl,
+ * keçi evi, köpek kulübesi, tavşan yuvası, göl ve kovan.
  */
 
-const OUTLINE = '#00000000';
+const WOOD = '#c99a63';
+const WOOD_DARK = '#a9744f';
+const WOOD_LIGHT = '#e0bb86';
+const ROOF_RED = '#b5462f';
+const ROOF_DARK = '#7f3a28';
+const ROOF_GREEN = '#4f8a4a';
+const WHITE_TRIM = '#fdf8f2';
+const DIRT = '#d9b98a';
 
 /** Zemin: gökyüzü, tepeler, çayır ve toprak yol. Kutuyu doldurur. */
 export function Terrain() {
@@ -26,9 +35,9 @@ export function Terrain() {
           <stop offset="0.45" stopColor="#9ddc84" />
           <stop offset="1" stopColor="#7bc663" />
         </linearGradient>
-        <linearGradient id="farm-path" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#edd9a8" />
-          <stop offset="1" stopColor="#e0c68c" />
+        <linearGradient id="farm-path" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#eeddaf" />
+          <stop offset="1" stopColor="#ddc189" />
         </linearGradient>
       </defs>
 
@@ -44,41 +53,48 @@ export function Terrain() {
         fill="url(#farm-meadow)"
       />
 
-      {/* toprak yol */}
+      {/* toprak yol: ahırdan aşağıya */}
       <path
-        d="M300 806 C 500 722 640 600 880 548 C 1120 496 1360 392 1578 252 L 1600 336 C 1392 452 1170 542 942 592 C 702 642 562 772 382 850 C 332 872 296 850 300 806 Z"
+        d="M250 470 C 400 520 520 610 600 760 C 650 860 690 940 700 1000 L 840 1000 C 820 930 780 840 730 750 C 650 600 520 500 380 450 Z"
         fill="url(#farm-path)"
       />
       <path
-        d="M300 806 C 500 722 640 600 880 548 C 1120 496 1360 392 1578 252"
+        d="M250 470 C 400 520 520 610 600 760 C 650 860 690 940 700 1000"
         fill="none"
         stroke="#d8bd83"
         strokeWidth="7"
         strokeLinecap="round"
-        opacity="0.55"
+        opacity="0.5"
+      />
+      <path
+        d="M380 450 C 520 500 650 600 730 750"
+        fill="none"
+        stroke="#d8bd83"
+        strokeWidth="6"
+        strokeLinecap="round"
+        opacity="0.45"
       />
 
       {/* çayır dokusu */}
       <g fill="#8ed078" opacity="0.7">
         <ellipse cx="1180" cy="820" rx="260" ry="70" />
-        <ellipse cx="700" cy="920" rx="300" ry="80" />
-        <ellipse cx="300" cy="520" rx="180" ry="46" />
+        <ellipse cx="760" cy="930" rx="300" ry="80" />
+        <ellipse cx="300" cy="590" rx="180" ry="46" />
       </g>
       <g fill="#a7e18e" opacity="0.6">
-        <ellipse cx="1420" cy="640" rx="170" ry="52" />
-        <ellipse cx="880" cy="760" rx="200" ry="46" />
-        <ellipse cx="140" cy="880" rx="190" ry="54" />
+        <ellipse cx="1420" cy="660" rx="170" ry="52" />
+        <ellipse cx="880" cy="770" rx="200" ry="46" />
+        <ellipse cx="140" cy="900" rx="190" ry="54" />
       </g>
-      <rect x="0" y="0" width="1600" height="1000" fill={OUTLINE} />
     </svg>
   );
 }
 
-/** Büyük kırmızı ahır. */
+/** Kırmızı ahır (ineklerin evi). */
 export function Barn() {
   return (
-    <svg className="farm-barn" viewBox="0 0 420 360" aria-hidden="true" focusable="false">
-      <ellipse cx="214" cy="344" rx="196" ry="15" fill="#2b4a22" opacity="0.16" />
+    <svg className="farm-art" viewBox="0 0 420 360" aria-hidden="true" focusable="false">
+      <ellipse cx="214" cy="344" rx="196" ry="15" fill="#2b4a22" opacity="0.18" />
 
       {/* arka kanat */}
       <path d="M28 164 L96 108 L96 312 L28 312 Z" fill="#8f2f24" />
@@ -86,71 +102,307 @@ export function Barn() {
 
       {/* gövde */}
       <rect x="92" y="150" width="262" height="164" rx="3" fill="#c0392b" />
-      <g stroke="#a32c20" strokeWidth="3" opacity="0.55">
+      <g stroke="#a32c20" strokeWidth="3" opacity="0.5">
         <path d="M118 152v160M144 152v160M170 152v160M196 152v160M222 152v160M248 152v160M274 152v160M300 152v160M326 152v160" />
       </g>
 
       {/* çatı */}
-      <path d="M56 156 L124 66 L216 34 L308 66 L376 156 Z" fill="#5b4038" />
-      <path d="M56 156 L124 66 L216 34 L308 66 L376 156 L362 156 L296 74 L216 46 L136 74 L70 156 Z" fill="#7a5a4c" opacity="0.55" />
+      <path d="M56 156 L124 66 L216 34 L308 66 L376 156 Z" fill="#4b4741" />
+      <path d="M56 156 L124 66 L216 34 L308 66 L376 156 L362 156 L296 74 L216 46 L136 74 L70 156 Z" fill="#6b665e" opacity="0.6" />
 
       {/* beyaz süpürgelik ve çatı kenarı */}
-      <rect x="60" y="146" width="312" height="12" rx="4" fill="#fdf8f2" />
+      <rect x="60" y="146" width="312" height="12" rx="4" fill={WHITE_TRIM} />
       <rect x="92" y="302" width="262" height="12" fill="#e4d6c2" />
 
       {/* samanlık kapısı */}
-      <rect x="160" y="92" width="118" height="86" rx="4" fill="#8f2a20" stroke="#fdf8f2" strokeWidth="7" />
-      <g stroke="#fdf8f2" strokeWidth="7" strokeLinecap="round">
+      <rect x="160" y="92" width="118" height="86" rx="4" fill="#8f2a20" stroke={WHITE_TRIM} strokeWidth="7" />
+      <g stroke={WHITE_TRIM} strokeWidth="7" strokeLinecap="round">
         <path d="M168 100l102 70M270 100l-102 70" />
       </g>
 
       {/* pencereler */}
       <g>
-        <rect x="108" y="184" width="40" height="40" rx="4" fill="#ffe9a8" stroke="#fdf8f2" strokeWidth="5" />
+        <rect x="108" y="184" width="40" height="40" rx="4" fill="#ffe9a8" stroke={WHITE_TRIM} strokeWidth="5" />
         <path d="M128 184v40M108 204h40" stroke="#c0392b" strokeWidth="3" />
-        <rect x="300" y="184" width="40" height="40" rx="4" fill="#ffe9a8" stroke="#fdf8f2" strokeWidth="5" />
+        <rect x="300" y="184" width="40" height="40" rx="4" fill="#ffe9a8" stroke={WHITE_TRIM} strokeWidth="5" />
         <path d="M320 184v40M300 204h40" stroke="#c0392b" strokeWidth="3" />
       </g>
 
       {/* büyük kapı */}
-      <rect x="170" y="222" width="100" height="92" rx="6" fill="#7a2418" stroke="#fdf8f2" strokeWidth="6" />
-      <g stroke="#fdf8f2" strokeWidth="6" strokeLinecap="round" opacity="0.9">
+      <rect x="170" y="222" width="100" height="92" rx="6" fill="#7a2418" stroke={WHITE_TRIM} strokeWidth="6" />
+      <g stroke={WHITE_TRIM} strokeWidth="6" strokeLinecap="round" opacity="0.9">
         <path d="M178 232l84 74M262 232l-84 74" />
       </g>
       <circle cx="252" cy="268" r="4" fill="#f2c14e" />
+
+      {/* yandaki saman balyaları */}
+      <g>
+        <rect x="350" y="278" width="58" height="34" rx="12" fill="#e9c46a" />
+        <g stroke="#cfa74e" strokeWidth="3">
+          <path d="M364 280v30M382 280v30M400 280v30" />
+        </g>
+        <rect x="336" y="248" width="56" height="32" rx="12" fill="#f0d489" />
+        <g stroke="#d3ab52" strokeWidth="3">
+          <path d="M350 250v28M368 250v28M386 250v28" />
+        </g>
+      </g>
     </svg>
   );
 }
 
-/** Kümes. */
+/** At tavlası: ahşap duvar, yeşil çatı, açık kapı. */
+export function Stable() {
+  return (
+    <svg className="farm-art" viewBox="0 0 340 290" aria-hidden="true" focusable="false">
+      <ellipse cx="170" cy="278" rx="150" ry="12" fill="#2b4a22" opacity="0.16" />
+
+      {/* gövde */}
+      <rect x="42" y="118" width="256" height="146" rx="4" fill={WOOD} />
+      <g stroke={WOOD_DARK} strokeWidth="3" opacity="0.65">
+        <path d="M74 120v142M106 120v142M138 120v142M170 120v142M202 120v142M234 120v142M266 120v142" />
+      </g>
+      <rect x="42" y="248" width="256" height="16" fill={WOOD_DARK} />
+
+      {/* çatı */}
+      <path d="M18 124 L170 36 L322 124 Z" fill={ROOF_GREEN} />
+      <path d="M18 124 L170 36 L322 124 L306 124 L170 52 L34 124 Z" fill="#3c6f38" opacity="0.65" />
+      <rect x="14" y="118" width="312" height="12" rx="4" fill={WHITE_TRIM} opacity="0.9" />
+      <circle cx="170" cy="62" r="9" fill="#3c6f38" />
+
+      {/* açık kapı */}
+      <rect x="132" y="154" width="86" height="106" rx="5" fill="#4a2f1c" />
+      <path d="M132 154 L218 154 L218 172 L132 172 Z" fill="#3a2415" />
+      <rect x="140" y="244" width="70" height="16" rx="4" fill={WOOD_DARK} />
+
+      {/* pencere */}
+      <rect x="238" y="162" width="42" height="42" rx="4" fill="#ffe9a8" stroke={WHITE_TRIM} strokeWidth="5" />
+      <path d="M259 162v42M238 183h42" stroke={WOOD_DARK} strokeWidth="3" />
+
+      {/* yemlik */}
+      <g>
+        <rect x="66" y="226" width="46" height="28" rx="6" fill={WOOD_LIGHT} stroke={WOOD_DARK} strokeWidth="3" />
+        <path d="M70 232h38" stroke="#e9c46a" strokeWidth="6" strokeLinecap="round" />
+        <path d="M66 254v8M112 254v8" stroke={WOOD_DARK} strokeWidth="5" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
+/** Kümes: kırmızı çatılı ahşap ev, rampa ve tel pencere. */
 export function Coop() {
   return (
-    <svg className="farm-coop" viewBox="0 0 300 260" aria-hidden="true" focusable="false">
-      <ellipse cx="152" cy="246" rx="132" ry="12" fill="#2b4a22" opacity="0.16" />
-      <rect x="44" y="118" width="212" height="106" rx="4" fill="#f3e0b8" />
-      <g stroke="#dcc79c" strokeWidth="3" opacity="0.8">
-        <path d="M72 120v102M100 120v102M128 120v102M156 120v102M184 120v102M212 120v102M240 120v102" />
+    <svg className="farm-art" viewBox="0 0 300 280" aria-hidden="true" focusable="false">
+      <ellipse cx="150" cy="266" rx="132" ry="12" fill="#2b4a22" opacity="0.16" />
+
+      {/* gövde */}
+      <rect x="42" y="112" width="216" height="112" rx="4" fill={WOOD_LIGHT} />
+      <g stroke="#cfa76f" strokeWidth="3" opacity="0.8">
+        <path d="M70 114v108M98 114v108M126 114v108M154 114v108M182 114v108M210 114v108M238 114v108" />
       </g>
-      <path d="M22 122 L150 38 L278 122 Z" fill="#b5462f" />
-      <path d="M22 122 L150 38 L278 122 L266 122 L150 52 L34 122 Z" fill="#8f3324" opacity="0.5" />
-      <rect x="20" y="116" width="260" height="10" rx="4" fill="#fdf8f2" />
-      <rect x="44" y="212" width="212" height="10" fill="#e4d6c2" />
-      <circle cx="94" cy="150" r="15" fill="#ffe9a8" stroke="#fdf8f2" strokeWidth="5" />
-      <rect x="128" y="152" width="58" height="72" rx="6" fill="#7a4a2b" stroke="#fdf8f2" strokeWidth="5" />
-      <path d="M186 224 L244 244 L244 252 L182 232 Z" fill="#e0c68c" />
-      <rect x="212" y="164" width="34" height="7" rx="3" fill="#8a5a2b" />
-      <circle cx="248" cy="146" r="5" fill="#f2c14e" />
+      <rect x="42" y="212" width="216" height="14" fill={WOOD_DARK} />
+
+      {/* çatı */}
+      <path d="M18 118 L150 34 L282 118 Z" fill={ROOF_RED} />
+      <path d="M18 118 L150 34 L282 118 L266 118 L150 50 L34 118 Z" fill={ROOF_DARK} opacity="0.55" />
+      <rect x="14" y="112" width="272" height="11" rx="4" fill={WHITE_TRIM} />
+
+      {/* kapı + rampa */}
+      <rect x="60" y="150" width="58" height="70" rx="6" fill="#5b3a25" />
+      <rect x="68" y="160" width="42" height="52" rx="4" fill="#3f2717" />
+      <path d="M46 224 L96 240 L96 250 L40 232 Z" fill={WOOD} />
+      <g stroke={WOOD_DARK} strokeWidth="3">
+        <path d="M58 228l42 12M52 234l44 12" />
+      </g>
+
+      {/* tel pencere */}
+      <rect x="170" y="152" width="58" height="52" rx="4" fill="#f6ecd8" stroke={WHITE_TRIM} strokeWidth="5" />
+      <g stroke="#b08a5c" strokeWidth="2.4" opacity="0.85">
+        <path d="M180 152v52M190 152v52M200 152v52M210 152v52M220 152v52M170 166h58M170 180h58M170 194h58" />
+      </g>
+
+      {/* tünek */}
+      <rect x="170" y="212" width="66" height="7" rx="3" fill={WOOD_DARK} />
+      <circle cx="248" cy="130" r="5" fill="#f2c14e" />
     </svg>
   );
 }
 
-/** Gölet. */
+/** Koyun ağılı: çitlerle çevrili toprak alan, yemlik ve su yalağı. */
+export function Pen() {
+  return (
+    <svg className="farm-art" viewBox="0 0 440 300" aria-hidden="true" focusable="false">
+      {/* toprak zemin */}
+      <path
+        d="M30 116 C 120 92 320 92 410 116 L 428 214 C 330 246 108 246 12 214 Z"
+        fill={DIRT}
+      />
+      <path
+        d="M30 116 C 120 92 320 92 410 116 L 414 136 C 320 112 120 112 26 136 Z"
+        fill="#c8a474"
+        opacity="0.6"
+      />
+      <g fill="#c2a071" opacity="0.55">
+        <ellipse cx="150" cy="176" rx="42" ry="12" />
+        <ellipse cx="286" cy="196" rx="36" ry="10" />
+        <ellipse cx="246" cy="150" rx="24" ry="8" />
+      </g>
+
+      {/* arka çit */}
+      <g stroke={WOOD_DARK} strokeWidth="3" fill={WOOD}>
+        <rect x="52" y="96" width="16" height="64" rx="3" />
+        <rect x="152" y="92" width="16" height="64" rx="3" />
+        <rect x="252" y="92" width="16" height="64" rx="3" />
+        <rect x="352" y="96" width="16" height="64" rx="3" />
+        <rect x="42" y="106" width="336" height="12" rx="4" />
+        <rect x="42" y="132" width="336" height="12" rx="4" />
+      </g>
+
+      {/* yemlik */}
+      <g>
+        <rect x="168" y="112" width="96" height="26" rx="8" fill={WOOD} stroke={WOOD_DARK} strokeWidth="3" />
+        <path d="M174 120h84" stroke="#e9c46a" strokeWidth="8" strokeLinecap="round" />
+        <path d="M180 138l-6 12M252 138l6 12" stroke={WOOD_DARK} strokeWidth="5" strokeLinecap="round" />
+      </g>
+
+      {/* su yalağı */}
+      <g>
+        <ellipse cx="336" cy="192" rx="38" ry="14" fill="#9c8467" />
+        <ellipse cx="336" cy="188" rx="30" ry="10" fill="#7fc3e8" />
+        <ellipse cx="326" cy="185" rx="9" ry="3.5" fill="#c8ecfb" opacity="0.9" />
+      </g>
+
+      {/* ön çit */}
+      <g stroke={WOOD_DARK} strokeWidth="3" fill={WOOD}>
+        <rect x="20" y="196" width="20" height="76" rx="4" />
+        <rect x="138" y="200" width="20" height="76" rx="4" />
+        <rect x="256" y="200" width="20" height="76" rx="4" />
+        <rect x="382" y="196" width="20" height="76" rx="4" />
+        <rect x="10" y="206" width="404" height="14" rx="5" />
+        <rect x="10" y="240" width="404" height="14" rx="5" />
+      </g>
+      <path d="M10 254 L414 254" stroke={WOOD_DARK} strokeWidth="2" opacity="0.4" />
+    </svg>
+  );
+}
+
+/** Keçi evi: tek eğimli ahşap kulübe. */
+export function GoatShed() {
+  return (
+    <svg className="farm-art" viewBox="0 0 320 280" aria-hidden="true" focusable="false">
+      <ellipse cx="160" cy="268" rx="140" ry="12" fill="#2b4a22" opacity="0.16" />
+
+      {/* gövde */}
+      <path d="M40 120 L250 120 L272 248 L58 248 Z" fill={WOOD} />
+      <g stroke={WOOD_DARK} strokeWidth="3" opacity="0.6">
+        <path d="M72 124v120M104 124v122M136 124v124M168 124v124M200 124v124M232 124v122" />
+      </g>
+
+      {/* eğimli çatı */}
+      <path d="M18 122 L64 74 L292 74 L268 122 Z" fill="#8a5a2b" />
+      <path d="M18 122 L64 74 L292 74 L284 88 L72 88 L34 122 Z" fill="#a9744f" opacity="0.7" />
+      <rect x="20" y="120" width="248" height="9" rx="4" fill={WHITE_TRIM} opacity="0.85" />
+
+      {/* açık ön yüz + saman */}
+      <path d="M96 150 L212 150 L224 248 L84 248 Z" fill="#3f2a1a" />
+      <path d="M96 150 L212 150 L214 168 L94 168 Z" fill="#2f1e12" />
+      <g fill="#e9c46a">
+        <path d="M104 240c8-22 24-34 40-30 4-12 22-14 28 2 12-6 26 4 26 28z" />
+      </g>
+      <g stroke="#cfa74e" strokeWidth="3" fill="none">
+        <path d="M120 240c4-14 12-22 22-22M154 240c2-14 8-22 16-22M186 240c0-12 6-20 14-20" />
+      </g>
+
+      {/* çalı */}
+      <g>
+        <circle cx="276" cy="230" r="22" fill="#5aa85f" />
+        <circle cx="296" cy="222" r="16" fill="#69b96c" />
+      </g>
+      <circle cx="250" cy="216" r="4" fill="#f2c14e" />
+    </svg>
+  );
+}
+
+/** Köpek kulübesi: kırmızı çatılı, kemerli kapı, su kabı. */
+export function Kennel() {
+  return (
+    <svg className="farm-art" viewBox="0 0 260 230" aria-hidden="true" focusable="false">
+      <ellipse cx="128" cy="220" rx="110" ry="10" fill="#2b4a22" opacity="0.16" />
+
+      {/* gövde */}
+      <rect x="40" y="96" width="176" height="118" rx="4" fill={WOOD} />
+      <g stroke={WOOD_DARK} strokeWidth="3" opacity="0.65">
+        <path d="M68 98v114M96 98v114M124 98v114M152 98v114M180 98v114" />
+      </g>
+
+      {/* çatı */}
+      <path d="M18 102 L128 34 L242 102 Z" fill={ROOF_RED} />
+      <path d="M18 102 L128 34 L242 102 L226 102 L128 50 L32 102 Z" fill={ROOF_DARK} opacity="0.55" />
+      <rect x="14" y="96" width="232" height="10" rx="4" fill={WHITE_TRIM} />
+
+      {/* kemerli kapı */}
+      <path d="M92 214 L92 152 A 38 38 0 0 1 168 152 L168 214 Z" fill="#3f2717" />
+      <path d="M104 214 L104 154 A 26 26 0 0 1 156 154 L156 214 Z" fill="#241610" />
+
+      {/* su kabı */}
+      <g>
+        <ellipse cx="212" cy="212" rx="26" ry="9" fill="#9c8467" />
+        <ellipse cx="212" cy="209" rx="19" ry="6.5" fill="#7fc3e8" />
+      </g>
+
+      {/* pati izleri */}
+      <g fill={WOOD_DARK} opacity="0.5">
+        <circle cx="42" cy="196" r="4" />
+        <circle cx="52" cy="194" r="4" />
+        <circle cx="34" cy="208" r="3" />
+      </g>
+    </svg>
+  );
+}
+
+/** Tavşan yuvası: çimenli tümsek, karanlık delik, taşlar ve havuç. */
+export function Burrow() {
+  return (
+    <svg className="farm-art" viewBox="0 0 260 180" aria-hidden="true" focusable="false">
+      {/* tümsek */}
+      <path d="M16 156 C 20 96 74 62 132 62 C 196 62 242 100 246 156 Z" fill="#8fd07a" />
+      <path d="M16 156 C 20 130 44 112 76 108 C 60 132 58 148 56 156 Z" fill="#a7e18e" opacity="0.8" />
+      <path d="M120 156 C 150 120 190 106 216 116 C 232 128 242 142 246 156 Z" fill="#7bc663" opacity="0.7" />
+      <path d="M12 156 H 250" stroke="#6bb055" strokeWidth="6" strokeLinecap="round" opacity="0.5" />
+
+      {/* delik */}
+      <path d="M96 156 C 96 118 116 104 134 104 C 154 104 172 120 172 156 Z" fill="#3b2f24" />
+      <path d="M106 156 C 106 128 120 116 134 116 C 150 116 162 130 162 156 Z" fill="#241b13" />
+
+      {/* taşlar */}
+      <g fill="#b9b2a6">
+        <ellipse cx="80" cy="152" rx="14" ry="8" />
+        <ellipse cx="188" cy="150" rx="11" ry="7" />
+        <ellipse cx="204" cy="158" rx="7" ry="4.5" />
+      </g>
+
+      {/* havuçlar */}
+      <g>
+        <path d="M54 150 L62 150 L58 168 Z" fill="#f08a3c" />
+        <path d="M56 148c-5-6-4-10 2-12 2 5 2 8 2 12z" fill="#4fae63" />
+        <path d="M212 144 L220 144 L216 160 Z" fill="#f08a3c" />
+        <path d="M214 142c-5-6-4-10 2-12 2 5 2 8 2 12z" fill="#4fae63" />
+      </g>
+
+      {/* çimen tutamları */}
+      <g stroke="#5aa85f" strokeWidth="3" strokeLinecap="round" fill="none">
+        <path d="M40 156v-10M46 156v-14M52 156v-8M220 156v-9M226 156v-13" />
+      </g>
+    </svg>
+  );
+}
+
+/** Göl: taşlarla çevrili, nilüferli gölet. */
 export function Pond() {
   return (
-    <svg className="farm-pond" viewBox="0 0 520 300" aria-hidden="true" focusable="false">
+    <svg className="farm-art" viewBox="0 0 520 300" aria-hidden="true" focusable="false">
       <path
         d="M46 158 C 62 82 186 44 306 58 C 428 72 496 124 474 190 C 452 258 320 282 196 266 C 88 252 28 224 46 158 Z"
-        fill="#e9d9a8"
+        fill={DIRT}
       />
       <path
         d="M62 158 C 78 94 190 62 302 74 C 414 86 472 130 452 188 C 432 246 314 266 200 252 C 104 240 50 216 62 158 Z"
@@ -177,13 +429,58 @@ export function Pond() {
         <circle cx="356" cy="210" r="4.5" />
       </g>
 
+      {/* kenar taşları */}
+      <g fill="#b9b2a6">
+        <ellipse cx="72" cy="146" rx="17" ry="10" />
+        <ellipse cx="98" cy="106" rx="15" ry="9" />
+        <ellipse cx="146" cy="76" rx="14" ry="8" />
+        <ellipse cx="214" cy="58" rx="16" ry="9" />
+        <ellipse cx="300" cy="54" rx="15" ry="9" />
+        <ellipse cx="388" cy="72" rx="17" ry="9" />
+        <ellipse cx="442" cy="106" rx="15" ry="9" />
+        <ellipse cx="470" cy="154" rx="17" ry="10" />
+        <ellipse cx="452" cy="210" rx="16" ry="9" />
+        <ellipse cx="386" cy="246" rx="18" ry="10" />
+        <ellipse cx="296" cy="264" rx="16" ry="9" />
+        <ellipse cx="206" cy="268" rx="17" ry="10" />
+        <ellipse cx="118" cy="252" rx="16" ry="9" />
+        <ellipse cx="56" cy="208" rx="15" ry="9" />
+      </g>
+      <g fill="#cfc8bb" opacity="0.7">
+        <ellipse cx="206" cy="264" rx="8" ry="4" />
+        <ellipse cx="388" cy="242" rx="9" ry="4" />
+        <ellipse cx="72" cy="144" rx="8" ry="4" />
+      </g>
+
       {/* sazlar */}
       <g stroke="#3f8f4f" strokeWidth="5" strokeLinecap="round" fill="none">
-        <path d="M84 232c-6-18-4-36 4-52M96 236c-2-22 2-40 10-56M446 236c6-20 4-38-4-54" />
+        <path d="M60 214c-6-18-4-36 4-52M72 218c-2-22 2-40 10-56M462 214c6-20 4-38-4-54" />
       </g>
       <g fill="#8a5a2b">
-        <ellipse cx="87" cy="176" rx="5" ry="10" />
-        <ellipse cx="107" cy="176" rx="5" ry="10" />
+        <ellipse cx="63" cy="158" rx="5" ry="10" />
+        <ellipse cx="83" cy="158" rx="5" ry="10" />
+      </g>
+    </svg>
+  );
+}
+
+/** Arı kovanı: direk üstünde altın renkli kovan. */
+export function Hive() {
+  return (
+    <svg className="farm-art" viewBox="0 0 130 220" aria-hidden="true" focusable="false">
+      <ellipse cx="64" cy="210" rx="34" ry="6" fill="#2b4a22" opacity="0.16" />
+      <rect x="54" y="148" width="18" height="58" fill={WOOD_DARK} />
+      <rect x="26" y="52" width="76" height="25" rx="4" fill="#f4b942" />
+      <rect x="23" y="79" width="82" height="27" rx="4" fill="#e8a72f" />
+      <rect x="26" y="108" width="76" height="27" rx="4" fill="#f4b942" />
+      <rect x="29" y="137" width="70" height="19" rx="4" fill="#e8a72f" />
+      <path d="M14 56 L64 24 L112 56 Z" fill={ROOF_RED} />
+      <path d="M14 56 L64 24 L112 56 L104 56 L64 32 L22 56 Z" fill={ROOF_DARK} opacity="0.5" />
+      <rect x="51" y="120" width="24" height="13" rx="6" fill="#5b3a31" />
+      <circle cx="64" cy="90" r="4" fill="#5b3a31" opacity="0.4" />
+      <g fill="#3b3b3b" opacity="0.75">
+        <ellipse cx="24" cy="70" rx="4" ry="2.6" />
+        <ellipse cx="108" cy="100" rx="4" ry="2.6" />
       </g>
     </svg>
   );
@@ -229,7 +526,7 @@ export function Bush({ className = '' }: { className?: string }) {
 export function Fence() {
   return (
     <svg className="farm-fence" viewBox="0 0 620 150" aria-hidden="true" focusable="false">
-      <g fill="#fdf8f2" stroke="#d9cfc0" strokeWidth="3">
+      <g fill={WHITE_TRIM} stroke="#d9cfc0" strokeWidth="3">
         <path d="M28 62l16-14 16 14v70H28z" />
         <path d="M108 52l16-14 16 14v80h-32z" />
         <path d="M188 42l16-14 16 14v90h-32z" />
@@ -238,27 +535,10 @@ export function Fence() {
         <path d="M428 42l16-14 16 14v90h-32z" />
         <path d="M508 52l16-14 16 14v80h-32z" />
       </g>
-      <g fill="#fdf8f2" stroke="#d9cfc0" strokeWidth="3">
+      <g fill={WHITE_TRIM} stroke="#d9cfc0" strokeWidth="3">
         <path d="M8 78h604v16H8z" />
         <path d="M8 112h604v14H8z" />
       </g>
-    </svg>
-  );
-}
-
-/** Kovan (arı evi). */
-export function Hive() {
-  return (
-    <svg className="farm-hive" viewBox="0 0 120 210" aria-hidden="true" focusable="false">
-      <ellipse cx="60" cy="202" rx="34" ry="6" fill="#2b4a22" opacity="0.16" />
-      <rect x="52" y="150" width="16" height="52" fill="#a9744f" />
-      <rect x="24" y="52" width="72" height="24" rx="4" fill="#f4b942" />
-      <rect x="22" y="78" width="76" height="26" rx="4" fill="#e8a72f" />
-      <rect x="24" y="106" width="72" height="26" rx="4" fill="#f4b942" />
-      <rect x="26" y="134" width="68" height="18" rx="4" fill="#e8a72f" />
-      <path d="M14 54 L60 26 L106 54 Z" fill="#b5462f" />
-      <rect x="50" y="120" width="20" height="12" rx="6" fill="#5b3a31" />
-      <circle cx="60" cy="90" r="4" fill="#5b3a31" opacity="0.5" />
     </svg>
   );
 }
@@ -278,22 +558,5 @@ export function HayBale() {
         <circle cx="46" cy="66" r="8" />
       </g>
     </svg>
-  );
-}
-
-/** "Burada kim yaşıyor?" tabelası. */
-export function HomeSign({
-  label,
-  tone = '#c98f4e',
-  className = '',
-}: {
-  label: string;
-  tone?: string;
-  className?: string;
-}) {
-  return (
-    <span className={`farm-sign ${className}`} style={{ background: tone }} aria-hidden="true">
-      {label}
-    </span>
   );
 }

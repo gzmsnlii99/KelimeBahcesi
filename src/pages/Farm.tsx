@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+} from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
@@ -6,21 +13,27 @@ import { SoundToggle } from '../components/SoundToggle';
 import { FARM_ANIMAL_ART } from '../components/farm/animalArt';
 import {
   Barn,
+  Burrow,
   Bush,
   Coop,
   Fence,
+  GoatShed,
   HayBale,
   Hive,
-  HomeSign,
+  Kennel,
+  Pen,
   Pond,
+  Stable,
   Terrain,
   Tree,
 } from '../components/farm/FarmDecor';
 import {
   FARM_ANIMALS,
   FARM_ANIMAL_COUNT,
+  FARM_HOMES,
   FARM_HOME_BY_ID,
   homeSentence,
+  type FarmHomeArt,
 } from '../data/farm';
 import {
   fullnessColor,
@@ -40,6 +53,19 @@ import {
 
 const EMPTY: FarmState = emptyFarm();
 
+/** Yuvanın çizimi: referanstaki evlerin karşılıkları. */
+const HOME_ART: Record<FarmHomeArt, () => ReactElement> = {
+  barn: Barn,
+  stable: Stable,
+  coop: Coop,
+  pen: Pen,
+  goatshed: GoatShed,
+  kennel: Kennel,
+  burrow: Burrow,
+  pond: Pond,
+  hive: Hive,
+};
+
 export function Farm() {
   const navigate = useNavigate();
   const profile = useAppStore(selectActiveProfile);
@@ -54,7 +80,9 @@ export function Farm() {
 
   const [note, setNote] = useState('');
   const [eating, setEating] = useState<string | null>(null);
+  const [activeHome, setActiveHome] = useState<string | null>(null);
   const eatTimer = useRef<number | null>(null);
+  const homeTimer = useRef<number | null>(null);
   const visitRef = useRef(false);
 
   const farm = storedFarm ?? EMPTY;
@@ -86,6 +114,7 @@ export function Farm() {
   useEffect(
     () => () => {
       if (eatTimer.current) window.clearTimeout(eatTimer.current);
+      if (homeTimer.current) window.clearTimeout(homeTimer.current);
     },
     [],
   );
@@ -109,7 +138,16 @@ export function Farm() {
     eatTimer.current = window.setTimeout(() => setEating(null), 1300);
   };
 
+  /** Yuvanın tabelasını kısa süre parlat: "bak, buraya yerleşti". */
+  const flashHome = (id: string) => {
+    setActiveHome(id);
+    if (homeTimer.current) window.clearTimeout(homeTimer.current);
+    homeTimer.current = window.setTimeout(() => setActiveHome(null), 1400);
+  };
+
   const onSceneAnimal = (animal: FarmAnimalStatus) => {
+    const home = FARM_HOME_BY_ID[animal.home];
+
     if (stage === 'feed') {
       if (animal.fed) {
         setNote(`${animal.name} çoktan tok! 😊`);
@@ -127,7 +165,7 @@ export function Farm() {
         setNote('Tebrikler! Tüm hayvanlar tok. Açlık göstergesi açıldı! 💚');
         say('Tebrikler! Tüm hayvanlar tok.');
       } else {
-        setNote(`${animal.name} karnını doyurdu ${animal.food}`);
+        setNote(`${animal.name} ${home.name.toLocaleLowerCase('tr')} önünde karnını doyurdu ${animal.food}`);
         say(`${animal.name} karnını doyurdu.`);
       }
       return;
@@ -141,16 +179,19 @@ export function Farm() {
       }
       feedFarmAnimal(profile.id, animal.id, true);
       flashEat(animal.id);
+      flashHome(animal.home);
       setNote(`${animal.name} karnını doyurdu! Artık mutlu 💚`);
       say(`${animal.name} karnını doyurdu.`);
       return;
     }
 
-    setNote(`${animal.name} — ${FARM_HOME_BY_ID[animal.home].name}`);
+    flashHome(animal.home);
+    setNote(`${animal.name} — ${home.name} (${home.destination})`);
     say(animal.name);
   };
 
   const onPortrait = (animal: FarmAnimalStatus) => {
+    const home = FARM_HOME_BY_ID[animal.home];
     if (!animal.unlocked) {
       setNote(`🔒 ${animal.name} için ${animal.need} doğru cevap yap. Şu an ${progress}.`);
       say(`${animal.name} için ${animal.need} doğru cevap yap.`);
@@ -159,11 +200,13 @@ export function Farm() {
     if (!animal.placed) {
       placeFarmAnimal(profile.id, animal.id);
       const line = homeSentence(animal);
-      setNote(line);
+      flashHome(animal.home);
+      setNote(`${line} ${home.sign} tarafına bak. 👀`);
       say(line);
       return;
     }
-    setNote(`${animal.name} çiftlikte! ${FARM_HOME_BY_ID[animal.home].name} tarafında.`);
+    flashHome(animal.home);
+    setNote(`${animal.name} ${home.destination} yaşıyor.`);
     say(animal.name);
   };
 
@@ -180,7 +223,7 @@ export function Farm() {
     stage === 'collect'
       ? nextAnimal
         ? `Oyna'da doğru cevap yap. Sıradaki: ${nextAnimal.name} (${nextAnimal.need} doğru cevap).`
-        : 'Tüm hayvanlar kazanıldı! Profillerine dokunup çiftliğe yerleştir.'
+        : 'Tüm hayvanlar kazanıldı! Profillerine dokun; her biri kendi yuvasına yerleşsin.'
       : stage === 'feed'
         ? `Oyna'da her doğru cevap 1 yem kazandırır. Aç hayvana dokunup besle.`
         : 'Her ziyarette acıkırlar. Üzerlerine dokunup karnını doyur.';
@@ -231,33 +274,65 @@ export function Farm() {
           <Bush className="farm-bush--a" />
           <Bush className="farm-bush--b" />
           <Fence />
-          <Barn />
-          <Coop />
-          <Hive />
           <HayBale />
-          <Pond />
+
+          {FARM_HOMES.map((home) => {
+            const Art = HOME_ART[home.art];
+            return (
+              <div
+                key={home.id}
+                className={`farm-home farm-home--${home.id}`}
+                style={
+                  {
+                    '--x': `${home.x}%`,
+                    '--y': `${home.y}%`,
+                    '--w': `${home.w}%`,
+                    '--mx': `${home.mx}%`,
+                    '--my': `${home.my}%`,
+                    '--mw': `${home.mw}%`,
+                  } as CSSProperties
+                }
+              >
+                <Art />
+              </div>
+            );
+          })}
+
           <span className="farm-flower farm-flower--a">🌼</span>
           <span className="farm-flower farm-flower--b">🌷</span>
           <span className="farm-flower farm-flower--c">🌼</span>
           <span className="farm-flower farm-flower--d">🌻</span>
           <span className="farm-flower farm-flower--e">🌸</span>
-
-          <HomeSign label="Ahır" className="farm-sign--ahir" />
-          <HomeSign label="Kümes" className="farm-sign--kumes" />
-          <HomeSign label="Göl" className="farm-sign--gol" tone="#5aa9d6" />
-          <HomeSign label="Çayır" className="farm-sign--cayir" tone="#8ecf6f" />
-          <HomeSign label="Avlu" className="farm-sign--avlu" />
-          <HomeSign label="Kovan" className="farm-sign--kovan" tone="#e8a72f" />
         </div>
+
+        {FARM_HOMES.map((home) => (
+          <span
+            key={home.id}
+            className={`farm-sign ${activeHome === home.id ? 'is-active' : ''}`}
+            style={
+              {
+                background: home.tone,
+                '--sx': `${home.sx}%`,
+                '--sy': `${home.sy}%`,
+                '--msx': `${home.msx}%`,
+                '--msy': `${home.msy}%`,
+              } as CSSProperties
+            }
+            aria-hidden="true"
+          >
+            {home.sign}
+          </span>
+        ))}
 
         {placedAnimals.length === 0 ? (
           <p className="farm-empty-hint">
-            Hayvanlar burada yaşayacak. Oyna'da doğru cevap yap, ilk hayvanın gelsin! 🐣
+            Her hayvanın bir yuvası var. Oyna'da doğru cevap yap, ilk hayvanın gelsin! 🐣
           </p>
         ) : null}
 
         {placedAnimals.map((animal) => {
           const AnimalArt = FARM_ANIMAL_ART[animal.id];
+          const home = FARM_HOME_BY_ID[animal.home];
           return (
             <button
               key={animal.id}
@@ -267,15 +342,15 @@ export function Farm() {
               }`}
               style={
                 {
-                  '--x': `${animal.x}%`,
-                  '--y': `${animal.y}%`,
-                  '--mx': `${animal.mx ?? animal.x}%`,
-                  '--my': `${animal.my ?? animal.y}%`,
+                  '--x': `${home.ax + animal.ox}%`,
+                  '--y': `${home.ay + animal.oy}%`,
+                  '--mx': `${home.max + animal.mox}%`,
+                  '--my': `${home.may + animal.moy}%`,
                   '--size': animal.size,
                 } as CSSProperties
               }
               onClick={() => onSceneAnimal(animal)}
-              aria-label={`${animal.name}, ${FARM_HOME_BY_ID[animal.home].name}${
+              aria-label={`${animal.name}, ${home.name}${
                 stage === 'hunger' ? `, tokluk ${animal.fullness}` : ''
               }`}
             >
@@ -334,6 +409,7 @@ export function Farm() {
           {animals.map((animal) => {
             const ready = animal.unlocked && !animal.placed;
             const AnimalArt = FARM_ANIMAL_ART[animal.id];
+            const home = FARM_HOME_BY_ID[animal.home];
             return (
               <button
                 key={animal.id}
@@ -346,8 +422,8 @@ export function Farm() {
                   !animal.unlocked
                     ? `${animal.name} kilitli, ${animal.need} doğru cevap gerekiyor`
                     : ready
-                      ? `${animal.name} hazır, yerleştir`
-                      : `${animal.name} çiftlikte`
+                      ? `${animal.name} hazır, ${home.name} yuvasına yerleştir`
+                      : `${animal.name} ${home.name} yuvasında`
                 }
               >
                 {!animal.unlocked ? (
@@ -367,6 +443,7 @@ export function Farm() {
                 <span className="farm-portrait__name">
                   {animal.unlocked ? animal.name : `${animal.need} doğru`}
                 </span>
+                <span className="farm-portrait__home">{home.sign}</span>
               </button>
             );
           })}
