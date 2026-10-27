@@ -5,10 +5,16 @@ import type { ReactNode, SVGProps } from 'react';
  * Emoji'lerin çoğu yalnızca kafa gösterdiği için hepsi SVG ile çizildi.
  */
 
-function Art({ children, ...props }: SVGProps<SVGSVGElement> & { children: ReactNode }) {
+function Art({
+  children,
+  noShadow = false,
+  ...props
+}: SVGProps<SVGSVGElement> & { children: ReactNode; noShadow?: boolean }) {
   return (
     <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false" {...props}>
-      <ellipse cx="60" cy="93" rx="31" ry="5.5" fill="#2b4a22" opacity="0.14" />
+      {noShadow ? null : (
+        <ellipse cx="60" cy="93" rx="31" ry="5.5" fill="#2b4a22" opacity="0.14" />
+      )}
       {children}
     </svg>
   );
@@ -285,7 +291,7 @@ export function Rabbit(props: SVGProps<SVGSVGElement>) {
 
 export function Fish(props: SVGProps<SVGSVGElement>) {
   return (
-    <Art {...props}>
+    <Art {...props} noShadow>
       <path d="M34 60c8-13 22-21 40-21 14 0 25 5 31 12-6 10-18 16-33 16-15 0-28-3-38-7z" fill="#f28b30" />
       <path d="M36 60c-8-6-14-13-17-21 9 0 17 5 23 13z" fill="#e2762a" />
       <path d="M62 45c-3-8-2-14 3-19 5 6 6 13 4 18z" fill="#ffb45c" />
@@ -303,7 +309,7 @@ export function Fish(props: SVGProps<SVGSVGElement>) {
 
 export function Bee(props: SVGProps<SVGSVGElement>) {
   return (
-    <Art {...props}>
+    <Art {...props} noShadow>
       <ellipse cx="52" cy="40" rx="16" ry="11" fill="#ffffff" opacity="0.75" transform="rotate(-24 52 40)" />
       <ellipse cx="70" cy="38" rx="14" ry="10" fill="#ffffff" opacity="0.6" transform="rotate(18 70 38)" />
       <ellipse cx="58" cy="62" rx="25" ry="17" fill="#ffd23f" />

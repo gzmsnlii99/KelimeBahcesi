@@ -11,11 +11,13 @@ import { useNavigate } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
 import { SoundToggle } from '../components/SoundToggle';
 import { FARM_ANIMAL_ART } from '../components/farm/animalArt';
+import { FARM_FOOD_ART } from '../components/farm/foodArt';
 import {
-  Barn,
   Burrow,
   Bush,
   Coop,
+  CowPasture,
+  CowYardFence,
   Fence,
   GoatShed,
   HayBale,
@@ -30,9 +32,11 @@ import {
 import {
   FARM_ANIMALS,
   FARM_ANIMAL_COUNT,
+  FARM_FOOD_BY_ID,
   FARM_HOMES,
   FARM_HOME_BY_ID,
   homeSentence,
+  type FarmHome,
   type FarmHomeArt,
 } from '../data/farm';
 import {
@@ -55,7 +59,7 @@ const EMPTY: FarmState = emptyFarm();
 
 /** Yuvanın çizimi: referanstaki evlerin karşılıkları. */
 const HOME_ART: Record<FarmHomeArt, () => ReactElement> = {
-  barn: Barn,
+  cowyard: CowPasture,
   stable: Stable,
   coop: Coop,
   pen: Pen,
@@ -65,6 +69,18 @@ const HOME_ART: Record<FarmHomeArt, () => ReactElement> = {
   pond: Pond,
   hive: Hive,
 };
+
+/** Bir yuvanın kutunun sahne yüzdeleri. */
+function homeVars(home: FarmHome): CSSProperties {
+  return {
+    '--x': `${home.x}%`,
+    '--y': `${home.y}%`,
+    '--w': `${home.w}%`,
+    '--mx': `${home.mx}%`,
+    '--my': `${home.my}%`,
+    '--mw': `${home.mw}%`,
+  } as CSSProperties;
+}
 
 export function Farm() {
   const navigate = useNavigate();
@@ -94,6 +110,7 @@ export function Farm() {
   const allUnlocked = unlocked.length === FARM_ANIMAL_COUNT;
   const allPlaced = animals.every((a) => a.placed);
   const stage = getFarmStage(farm, allUnlocked, allPlaced);
+  const feeding = stage === 'feed' || stage === 'hunger';
   const placedAnimals = animals.filter((a) => a.placed);
   const hungryCount = placedAnimals.filter((a) => isHungry(a.fullness)).length;
   const nextAnimal = animals.find((a) => !a.unlocked);
@@ -145,49 +162,61 @@ export function Farm() {
     homeTimer.current = window.setTimeout(() => setActiveHome(null), 1400);
   };
 
-  const onSceneAnimal = (animal: FarmAnimalStatus) => {
-    const home = FARM_HOME_BY_ID[animal.home];
+  /** Hayvanı yiyeceğiyle besle (sahneden veya yiyecek panelinden). */
+  const feedAnimal = (animal: FarmAnimalStatus) => {
+    const food = FARM_FOOD_BY_ID[animal.food];
 
     if (stage === 'feed') {
       if (animal.fed) {
         setNote(`${animal.name} çoktan tok! 😊`);
-        say(`${animal.name} tok.`);
+        say(`${food.name}. ${animal.name} tok.`);
         return;
       }
       if (!feedFarmAnimal(profile.id, animal.id)) {
         setNote('Yem bitti! Oyna bölümünde oyun oynayıp yem kazan. 🌾');
-        say('Yem bitti. Oyun oynayıp yem kazan.');
+        say(`${food.name}. Yem bitti. Oyun oynayıp yem kazan.`);
         return;
       }
       flashEat(animal.id);
+      flashHome(animal.home);
       const remaining = animals.filter((a) => !a.fed && a.id !== animal.id).length;
       if (remaining === 0) {
         setNote('Tebrikler! Tüm hayvanlar tok. Açlık göstergesi açıldı! 💚');
         say('Tebrikler! Tüm hayvanlar tok.');
       } else {
-        setNote(`${animal.name} ${home.name.toLocaleLowerCase('tr')} önünde karnını doyurdu ${animal.food}`);
-        say(`${animal.name} karnını doyurdu.`);
+        setNote(`${animal.name} ${food.name.toLocaleLowerCase('tr')} yedi! 🌾`);
+        say(`${food.name}. ${animal.name} yiyor!`);
       }
       return;
     }
 
-    if (stage === 'hunger') {
-      if (animal.fullness >= 90) {
-        setNote(`${animal.name} tok ve mutlu 😊 Karnı daha sonra acıkacak.`);
-        say(`${animal.name} tok ve mutlu.`);
-        return;
-      }
-      feedFarmAnimal(profile.id, animal.id, true);
-      flashEat(animal.id);
-      flashHome(animal.home);
-      setNote(`${animal.name} karnını doyurdu! Artık mutlu 💚`);
-      say(`${animal.name} karnını doyurdu.`);
+    if (animal.fullness >= 90) {
+      setNote(`${animal.name} tok ve mutlu 😊 Karnı daha sonra acıkacak.`);
+      say(`${food.name}. ${animal.name} tok ve mutlu.`);
+      return;
+    }
+    feedFarmAnimal(profile.id, animal.id, true);
+    flashEat(animal.id);
+    flashHome(animal.home);
+    setNote(`${animal.name} ${food.name.toLocaleLowerCase('tr')} yedi! Artık mutlu 💚`);
+    say(`${food.name}. ${animal.name} yiyor!`);
+  };
+
+  const onSceneAnimal = (animal: FarmAnimalStatus) => {
+    if (feeding) {
+      feedAnimal(animal);
       return;
     }
 
+    const home = FARM_HOME_BY_ID[animal.home];
     flashHome(animal.home);
     setNote(`${animal.name} — ${home.name} (${home.destination})`);
     say(animal.name);
+  };
+
+  /** Yiyecek paneline dokununca: adını söyle, hayvanı doyur. */
+  const onFood = (animal: FarmAnimalStatus) => {
+    feedAnimal(animal);
   };
 
   const onPortrait = (animal: FarmAnimalStatus) => {
@@ -201,7 +230,7 @@ export function Farm() {
       placeFarmAnimal(profile.id, animal.id);
       const line = homeSentence(animal);
       flashHome(animal.home);
-      setNote(`${line} ${home.sign} tarafına bak. 👀`);
+      setNote(`${line} ${home.name} tarafına bak. 👀`);
       say(line);
       return;
     }
@@ -225,8 +254,8 @@ export function Farm() {
         ? `Oyna'da doğru cevap yap. Sıradaki: ${nextAnimal.name} (${nextAnimal.need} doğru cevap).`
         : 'Tüm hayvanlar kazanıldı! Profillerine dokun; her biri kendi yuvasına yerleşsin.'
       : stage === 'feed'
-        ? `Oyna'da her doğru cevap 1 yem kazandırır. Aç hayvana dokunup besle.`
-        : 'Her ziyarette acıkırlar. Üzerlerine dokunup karnını doyur.';
+        ? 'Yiyecek paneline dokun; hayvan yiyeceğini yesin. Her besleme 1 yem.'
+        : 'Her ziyarette acıkırlar. Yiyecek paneline ya da hayvana dokunup doyur.';
 
   return (
     <div className="screen farm-screen">
@@ -259,143 +288,185 @@ export function Farm() {
         <p className="farm-banner__hint">{note || bannerHint}</p>
       </section>
 
-      <div className="farm-scene" role="region" aria-label="Çiftlik">
-        <Terrain />
+      <div className={`farm-main ${feeding ? 'farm-main--feeding' : ''}`}>
+        <div className="farm-scene" role="region" aria-label="Çiftlik">
+          <Terrain />
 
-        <div className="farm-sky" aria-hidden="true">
-          <span className="farm-sun" />
-          <span className="farm-cloud farm-cloud--a" />
-          <span className="farm-cloud farm-cloud--b" />
-        </div>
+          <div className="farm-sky" aria-hidden="true">
+            <span className="farm-sun" />
+            <span className="farm-cloud farm-cloud--a" />
+            <span className="farm-cloud farm-cloud--b" />
+          </div>
 
-        <div className="farm-decor" aria-hidden="true">
-          <Tree className="farm-tree--a" />
-          <Tree className="farm-tree--b" flip />
-          <Bush className="farm-bush--a" />
-          <Bush className="farm-bush--b" />
-          <Fence />
-          <HayBale />
+          <div className="farm-decor" aria-hidden="true">
+            <Tree className="farm-tree--a" />
+            <Tree className="farm-tree--b" flip />
+            <Bush className="farm-bush--a" />
+            <Bush className="farm-bush--b" />
+            <Fence />
+            <HayBale />
 
-          {FARM_HOMES.map((home) => {
-            const Art = HOME_ART[home.art];
+            {FARM_HOMES.map((home) => {
+              const Art = HOME_ART[home.art];
+              return (
+                <div
+                  key={home.id}
+                  className={`farm-home farm-home--${home.id}`}
+                  style={homeVars(home)}
+                >
+                  <Art />
+                </div>
+              );
+            })}
+
+            <span className="farm-flower farm-flower--a">🌼</span>
+            <span className="farm-flower farm-flower--b">🌷</span>
+            <span className="farm-flower farm-flower--c">🌼</span>
+            <span className="farm-flower farm-flower--d">🌻</span>
+            <span className="farm-flower farm-flower--e">🌸</span>
+          </div>
+
+          {FARM_HOMES.filter((home) => home.sign).map((home) => (
+            <span
+              key={home.id}
+              className={`farm-sign ${activeHome === home.id ? 'is-active' : ''}`}
+              style={
+                {
+                  background: home.tone,
+                  '--sx': `${home.sx}%`,
+                  '--sy': `${home.sy}%`,
+                  '--msx': `${home.msx}%`,
+                  '--msy': `${home.msy}%`,
+                } as CSSProperties
+              }
+              aria-hidden="true"
+            >
+              {home.sign}
+            </span>
+          ))}
+
+          {placedAnimals.length === 0 ? (
+            <p className="farm-empty-hint">
+              Her hayvanın bir yuvası var. Oyna'da doğru cevap yap, ilk hayvanın gelsin! 🐣
+            </p>
+          ) : null}
+
+          {placedAnimals.map((animal) => {
+            const AnimalArt = FARM_ANIMAL_ART[animal.id];
+            const FoodArt = FARM_FOOD_ART[animal.food];
+            const home = FARM_HOME_BY_ID[animal.home];
             return (
-              <div
-                key={home.id}
-                className={`farm-home farm-home--${home.id}`}
+              <button
+                key={animal.id}
+                type="button"
+                data-animal={animal.id}
+                className={`farm-animal ${
+                  stage === 'hunger' && isHungry(animal.fullness) ? 'is-hungry' : ''
+                }`}
                 style={
                   {
-                    '--x': `${home.x}%`,
-                    '--y': `${home.y}%`,
-                    '--w': `${home.w}%`,
-                    '--mx': `${home.mx}%`,
-                    '--my': `${home.my}%`,
-                    '--mw': `${home.mw}%`,
+                    '--x': `${home.ax + animal.ox}%`,
+                    '--y': `${home.ay + animal.oy}%`,
+                    '--mx': `${home.max + animal.mox}%`,
+                    '--my': `${home.may + animal.moy}%`,
+                    '--size': animal.size,
                   } as CSSProperties
                 }
+                onClick={() => onSceneAnimal(animal)}
+                aria-label={`${animal.name}, ${home.name}${
+                  stage === 'hunger' ? `, tokluk ${animal.fullness}` : ''
+                }`}
               >
-                <Art />
-              </div>
+                {stage === 'hunger' ? (
+                  <span
+                    className={`farm-needs ${isHungry(animal.fullness) ? 'is-hungry' : ''}`}
+                    aria-hidden="true"
+                  >
+                    <span className="farm-needs__bar">
+                      <span
+                        className="farm-needs__fill"
+                        style={{
+                          width: `${animal.fullness}%`,
+                          background: fullnessColor(animal.fullness),
+                        }}
+                      />
+                    </span>
+                  </span>
+                ) : null}
+
+                {stage === 'feed' && !animal.fed ? (
+                  <span className="farm-animal__want" aria-hidden="true">
+                    <FoodArt />
+                  </span>
+                ) : null}
+
+                <AnimalArt className="farm-animal__art" />
+
+                <AnimatePresence>
+                  {eating === animal.id ? (
+                    <motion.span
+                      className="farm-animal__food"
+                      aria-hidden="true"
+                      initial={{ opacity: 0, y: 6, scale: 0.6 }}
+                      animate={{ opacity: 1, y: -14, scale: 1 }}
+                      exit={{ opacity: 0, y: -24, scale: 0.8 }}
+                      transition={{ duration: 0.5, ease: 'easeOut' }}
+                    >
+                      <FoodArt />
+                    </motion.span>
+                  ) : null}
+                </AnimatePresence>
+              </button>
             );
           })}
 
-          <span className="farm-flower farm-flower--a">🌼</span>
-          <span className="farm-flower farm-flower--b">🌷</span>
-          <span className="farm-flower farm-flower--c">🌼</span>
-          <span className="farm-flower farm-flower--d">🌻</span>
-          <span className="farm-flower farm-flower--e">🌸</span>
+          {/* İnek çayırının ön çiti: hayvanların üstünde, tıklamayı engellemez. */}
+          <div className="farm-foreground" aria-hidden="true">
+            <div className="farm-front" style={homeVars(FARM_HOME_BY_ID.ahir)}>
+              <CowYardFence />
+            </div>
+          </div>
         </div>
 
-        {FARM_HOMES.map((home) => (
-          <span
-            key={home.id}
-            className={`farm-sign ${activeHome === home.id ? 'is-active' : ''}`}
-            style={
-              {
-                background: home.tone,
-                '--sx': `${home.sx}%`,
-                '--sy': `${home.sy}%`,
-                '--msx': `${home.msx}%`,
-                '--msy': `${home.msy}%`,
-              } as CSSProperties
-            }
-            aria-hidden="true"
-          >
-            {home.sign}
-          </span>
-        ))}
-
-        {placedAnimals.length === 0 ? (
-          <p className="farm-empty-hint">
-            Her hayvanın bir yuvası var. Oyna'da doğru cevap yap, ilk hayvanın gelsin! 🐣
-          </p>
-        ) : null}
-
-        {placedAnimals.map((animal) => {
-          const AnimalArt = FARM_ANIMAL_ART[animal.id];
-          const home = FARM_HOME_BY_ID[animal.home];
-          return (
-            <button
-              key={animal.id}
-              type="button"
-              className={`farm-animal ${
-                stage === 'hunger' && isHungry(animal.fullness) ? 'is-hungry' : ''
-              }`}
-              style={
-                {
-                  '--x': `${home.ax + animal.ox}%`,
-                  '--y': `${home.ay + animal.oy}%`,
-                  '--mx': `${home.max + animal.mox}%`,
-                  '--my': `${home.may + animal.moy}%`,
-                  '--size': animal.size,
-                } as CSSProperties
-              }
-              onClick={() => onSceneAnimal(animal)}
-              aria-label={`${animal.name}, ${home.name}${
-                stage === 'hunger' ? `, tokluk ${animal.fullness}` : ''
-              }`}
-            >
-              {stage === 'hunger' ? (
-                <span
-                  className={`farm-needs ${isHungry(animal.fullness) ? 'is-hungry' : ''}`}
-                  aria-hidden="true"
-                >
-                  <span className="farm-needs__bar">
-                    <span
-                      className="farm-needs__fill"
-                      style={{
-                        width: `${animal.fullness}%`,
-                        background: fullnessColor(animal.fullness),
-                      }}
-                    />
-                  </span>
-                </span>
-              ) : null}
-
-              {stage === 'feed' && !animal.fed ? (
-                <span className="farm-animal__want" aria-hidden="true">
-                  {animal.food}
-                </span>
-              ) : null}
-
-              <AnimalArt className="farm-animal__art" />
-
-              <AnimatePresence>
-                {eating === animal.id ? (
-                  <motion.span
-                    className="farm-animal__food"
-                    aria-hidden="true"
-                    initial={{ opacity: 0, y: 6, scale: 0.6 }}
-                    animate={{ opacity: 1, y: -14, scale: 1 }}
-                    exit={{ opacity: 0, y: -24, scale: 0.8 }}
-                    transition={{ duration: 0.5, ease: 'easeOut' }}
+        {feeding ? (
+          <aside className="farm-food-panel" aria-label="Yiyecekler">
+            <div className="farm-food-panel__head">
+              <h2>Yiyecekler</h2>
+              <span className="farm-food-panel__hint">Dokun, adını duy</span>
+            </div>
+            <div className="farm-food-panel__grid">
+              {animals.map((animal) => {
+                const food = FARM_FOOD_BY_ID[animal.food];
+                const FoodArt = FARM_FOOD_ART[animal.food];
+                const done =
+                  stage === 'feed' ? animal.fed : animal.fullness >= 90;
+                return (
+                  <button
+                    key={animal.id}
+                    type="button"
+                    data-animal={animal.id}
+                    className={`farm-food ${done ? 'is-done' : ''}`}
+                    onClick={() => onFood(animal)}
+                    aria-label={`${food.name}, ${animal.name} yiyeceği`}
                   >
-                    {animal.food}
-                  </motion.span>
-                ) : null}
-              </AnimatePresence>
-            </button>
-          );
-        })}
+                    <span className="farm-food__art">
+                      <FoodArt />
+                    </span>
+                    <span className="farm-food__text">
+                      <span className="farm-food__name">{food.name}</span>
+                      <span className="farm-food__animal">{animal.name}</span>
+                    </span>
+                    {done ? (
+                      <span className="farm-food__check" aria-hidden="true">
+                        ✓
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+        ) : null}
       </div>
 
       <section className="farm-tray" aria-label="Hayvanlarım">
@@ -443,7 +514,7 @@ export function Farm() {
                 <span className="farm-portrait__name">
                   {animal.unlocked ? animal.name : `${animal.need} doğru`}
                 </span>
-                <span className="farm-portrait__home">{home.sign}</span>
+                <span className="farm-portrait__home">{home.sign || home.name}</span>
               </button>
             );
           })}

@@ -1,4 +1,4 @@
-/** Çiftlik: hayvanlar, yuvaları ve sahne yerleşimleri. */
+/** Çiftlik: hayvanlar, yuvaları, yiyecekleri ve sahne yerleşimleri. */
 
 export type FarmHomeId =
   | 'ahir'
@@ -12,7 +12,7 @@ export type FarmHomeId =
   | 'kovan';
 
 export type FarmHomeArt =
-  | 'barn'
+  | 'cowyard'
   | 'stable'
   | 'coop'
   | 'pen'
@@ -26,7 +26,7 @@ export interface FarmHome {
   id: FarmHomeId;
   /** Uzun ad: "Keçi Kulübesi". */
   name: string;
-  /** Tabelada yazan kısa ad. */
+  /** Tabelada yazan kısa ad. Boşsa sahnede tabela çizilmez. */
   sign: string;
   emoji: string;
   /** "ahıra", "kümesine" — cümle içinde kullanılır. */
@@ -45,7 +45,7 @@ export interface FarmHome {
   sy: number;
   msx: number;
   msy: number;
-  /** Hayvanların toplandığı nokta (yuvanın önü). */
+  /** Hayvanların toplandığı nokta (yuvanın önü / içi). */
   ax: number;
   ay: number;
   max: number;
@@ -56,48 +56,48 @@ export interface FarmHome {
 export const FARM_HOMES: FarmHome[] = [
   {
     id: 'ahir',
-    name: 'Ahır',
-    sign: 'Ahır',
-    emoji: '🛖',
-    destination: 'ahıra',
-    art: 'barn',
-    x: 1.5,
-    y: 18,
-    w: 23,
-    mx: 1.5,
-    my: 20,
-    mw: 28,
-    sx: 13,
-    sy: 18.6,
-    msx: 15.5,
-    msy: 19.6,
-    ax: 12,
-    ay: 55,
+    name: 'İnek Çayırı',
+    sign: 'İnek Çayırı',
+    emoji: '🐄',
+    destination: 'çayırına',
+    art: 'cowyard',
+    x: 1,
+    y: 16,
+    w: 26.5,
+    mx: 0.5,
+    my: 17,
+    mw: 30,
+    sx: 14,
+    sy: 17.2,
+    msx: 15,
+    msy: 18.2,
+    ax: 13.5,
+    ay: 48,
     max: 13.5,
-    may: 47,
+    may: 33.7,
     tone: '#c98f4e',
   },
   {
     id: 'tavla',
     name: 'At Tavlası',
-    sign: 'Tavla',
+    sign: '',
     emoji: '🐴',
     destination: 'tavlasına',
     art: 'stable',
-    x: 27.5,
-    y: 26,
-    w: 15.5,
-    mx: 31,
-    my: 23,
-    mw: 19,
-    sx: 35.2,
-    sy: 26.2,
+    x: 29.5,
+    y: 27,
+    w: 15,
+    mx: 31.5,
+    my: 22.5,
+    mw: 18.5,
+    sx: 36.5,
+    sy: 24.5,
     msx: 40.5,
-    msy: 22.4,
-    ax: 35,
-    ay: 52,
-    max: 40,
-    may: 45,
+    msy: 20.5,
+    ax: 36.5,
+    ay: 41.4,
+    max: 37.5,
+    may: 31,
     tone: '#b07a45',
   },
   {
@@ -107,20 +107,20 @@ export const FARM_HOMES: FarmHome[] = [
     emoji: '🐔',
     destination: 'kümesine',
     art: 'coop',
-    x: 45.5,
-    y: 27,
+    x: 46.5,
+    y: 27.5,
     w: 13,
-    mx: 51,
-    my: 21,
-    mw: 16.5,
-    sx: 52,
-    sy: 27,
-    msx: 59.3,
+    mx: 51.5,
+    my: 20.5,
+    mw: 16,
+    sx: 53,
+    sy: 27.5,
+    msx: 60.5,
     msy: 20.3,
-    ax: 51,
-    ay: 51,
-    max: 58,
-    may: 40,
+    ax: 50,
+    ay: 42,
+    max: 53,
+    may: 31.5,
     tone: '#c98f4e',
   },
   {
@@ -130,20 +130,20 @@ export const FARM_HOMES: FarmHome[] = [
     emoji: '🐐',
     destination: 'kulübesine',
     art: 'goatshed',
-    x: 61.5,
+    x: 62.5,
     y: 21,
     w: 14,
-    mx: 69,
+    mx: 70,
     my: 21.5,
-    mw: 16,
-    sx: 68.5,
-    sy: 24,
+    mw: 15.5,
+    sx: 69.5,
+    sy: 22.4,
     msx: 77,
-    msy: 22.3,
-    ax: 67.5,
-    ay: 47,
-    max: 76,
-    may: 44,
+    msy: 22.5,
+    ax: 69,
+    ay: 35.3,
+    max: 71,
+    may: 32,
     tone: '#9c7b4e',
   },
   {
@@ -154,19 +154,19 @@ export const FARM_HOMES: FarmHome[] = [
     destination: 'kovanına',
     art: 'hive',
     x: 88.5,
-    y: 16,
-    w: 6.5,
-    mx: 88,
+    y: 15,
+    w: 6.8,
+    mx: 87.5,
     my: 39,
     mw: 7,
-    sx: 85.5,
-    sy: 31,
-    msx: 91.5,
-    msy: 36.5,
-    ax: 91,
-    ay: 37,
-    max: 92,
-    may: 39,
+    sx: 85,
+    sy: 36.5,
+    msx: 85,
+    msy: 52.5,
+    ax: 91.5,
+    ay: 26.5,
+    max: 91.5,
+    may: 44.5,
     tone: '#e8a72f',
   },
   {
@@ -176,20 +176,20 @@ export const FARM_HOMES: FarmHome[] = [
     emoji: '🐑',
     destination: 'ağılına',
     art: 'pen',
-    x: 3.5,
-    y: 59,
-    w: 23,
-    mx: 3,
+    x: 3,
+    y: 59.5,
+    w: 23.5,
+    mx: 2,
     my: 51,
-    mw: 27,
-    sx: 14,
-    sy: 56.5,
-    msx: 23,
-    msy: 49,
-    ax: 16,
-    ay: 76,
+    mw: 28,
+    sx: 14.5,
+    sy: 58,
+    msx: 16.5,
+    msy: 47.3,
+    ax: 16.5,
+    ay: 71.5,
     max: 16,
-    may: 70,
+    may: 58,
     tone: '#8ecf6f',
   },
   {
@@ -200,19 +200,19 @@ export const FARM_HOMES: FarmHome[] = [
     destination: 'kulübesine',
     art: 'kennel',
     x: 33,
-    y: 61,
+    y: 61.5,
     w: 10.5,
     mx: 33,
     my: 62,
-    mw: 13,
+    mw: 13.5,
     sx: 38,
-    sy: 58.8,
+    sy: 59.8,
     msx: 39.5,
-    msy: 60,
-    ax: 38,
-    ay: 77,
+    msy: 56.5,
+    ax: 38.5,
+    ay: 71.5,
     max: 39,
-    may: 66,
+    may: 67.5,
     tone: '#d98a5b',
   },
   {
@@ -223,19 +223,19 @@ export const FARM_HOMES: FarmHome[] = [
     destination: 'yuvasına',
     art: 'burrow',
     x: 53.5,
-    y: 69,
+    y: 69.5,
     w: 11,
-    mx: 49,
+    mx: 50,
     my: 55,
-    mw: 12.5,
+    mw: 12,
     sx: 59,
-    sy: 66.8,
-    msx: 55.3,
-    msy: 52.5,
-    ax: 59,
-    ay: 81,
-    max: 55,
-    may: 66,
+    sy: 67.5,
+    msx: 55,
+    msy: 49.2,
+    ax: 60.5,
+    ay: 78,
+    max: 59,
+    may: 58.5,
     tone: '#b98f6a',
   },
   {
@@ -249,19 +249,58 @@ export const FARM_HOMES: FarmHome[] = [
     y: 59.5,
     w: 26.5,
     mx: 58,
-    my: 72,
-    mw: 31,
+    my: 71,
+    mw: 32,
     sx: 90,
     sy: 57,
     msx: 72,
     msy: 69.5,
-    ax: 73,
-    ay: 75,
-    max: 70,
-    may: 79,
+    ax: 73.5,
+    ay: 71.5,
+    max: 68.5,
+    may: 78.5,
     tone: '#5aa9d6',
   },
 ];
+
+/** Yiyecek çizimleri. Her hayvanın kendi yiyeceği var. */
+export type FarmFoodId =
+  | 'yem'
+  | 'ot'
+  | 'cimen'
+  | 'havuc'
+  | 'ekmek'
+  | 'misir'
+  | 'yaprak'
+  | 'kemik'
+  | 'misirTanesi'
+  | 'yosun'
+  | 'bugday'
+  | 'cicek';
+
+export interface FarmFood {
+  id: FarmFoodId;
+  name: string;
+}
+
+export const FARM_FOODS: FarmFood[] = [
+  { id: 'yem', name: 'Yem' },
+  { id: 'ot', name: 'Ot' },
+  { id: 'cimen', name: 'Çimen' },
+  { id: 'havuc', name: 'Havuç' },
+  { id: 'ekmek', name: 'Ekmek' },
+  { id: 'misir', name: 'Mısır' },
+  { id: 'yaprak', name: 'Yaprak' },
+  { id: 'kemik', name: 'Kemik' },
+  { id: 'misirTanesi', name: 'Mısır tanesi' },
+  { id: 'yosun', name: 'Yosun' },
+  { id: 'bugday', name: 'Buğday' },
+  { id: 'cicek', name: 'Çiçek' },
+];
+
+export const FARM_FOOD_BY_ID: Record<FarmFoodId, FarmFood> = Object.fromEntries(
+  FARM_FOODS.map((f) => [f.id, f]),
+) as Record<FarmFoodId, FarmFood>;
 
 /**
  * Çocukların tanıdığı çiftlik hayvanları.
@@ -269,19 +308,19 @@ export const FARM_HOMES: FarmHome[] = [
  * `ox/oy`: yuvanın toplanma noktasına göre kayma (yüzde).
  */
 export const FARM_ANIMALS: FarmAnimal[] = [
-  { id: 'tavuk', name: 'Tavuk', emoji: '🐔', home: 'kumes', need: 1, size: 0.92, food: '🌽', ox: -4.5, oy: 1.5, mox: -4, moy: 3.5 },
-  { id: 'inek', name: 'İnek', emoji: '🐄', home: 'ahir', need: 3, size: 1.15, food: '🌿', ox: 0.5, oy: 1, mox: -4.5, moy: 1 },
-  { id: 'koyun', name: 'Koyun', emoji: '🐑', home: 'agil', need: 5, size: 1.02, food: '🌿', ox: 1, oy: 0.5, mox: 1, moy: 1 },
-  { id: 'at', name: 'At', emoji: '🐴', home: 'tavla', need: 7, size: 1.12, food: '🥕', ox: -6, oy: 0.5, mox: -6, moy: 0.5 },
-  { id: 'ordek', name: 'Ördek', emoji: '🦆', home: 'gol', need: 9, size: 0.85, food: '🍞', ox: -3, oy: 0.5, mox: -2, moy: 1 },
-  { id: 'horoz', name: 'Horoz', emoji: '🐓', home: 'kumes', need: 11, size: 0.95, food: '🌾', ox: 1.5, oy: -1.5, mox: 1, moy: 0.5 },
-  { id: 'keci', name: 'Keçi', emoji: '🐐', home: 'kecievi', need: 13, size: 0.98, food: '🍃', ox: -1, oy: 0.5, mox: -1, moy: 1 },
-  { id: 'kopek', name: 'Köpek', emoji: '🐕', home: 'kulube', need: 15, size: 0.88, food: '🦴', ox: 0.5, oy: 0.5, mox: 0.5, moy: 1.5 },
-  { id: 'civciv', name: 'Civciv', emoji: '🐤', home: 'kumes', need: 17, size: 0.66, food: '🌽', ox: -5.5, oy: 4.5, mox: -5, moy: 4.5 },
-  { id: 'balik', name: 'Balık', emoji: '🐟', home: 'gol', need: 19, size: 0.64, food: '🍞', ox: 13, oy: 7, mox: 10, moy: 5 },
-  { id: 'hindi', name: 'Hindi', emoji: '🦃', home: 'kumes', need: 21, size: 0.9, food: '🌾', ox: 5, oy: 2.5, mox: 4, moy: 3 },
-  { id: 'tavsan', name: 'Tavşan', emoji: '🐰', home: 'yuva', need: 23, size: 0.7, food: '🥕', ox: 0.5, oy: 2, mox: -1, moy: 1.5 },
-  { id: 'ari', name: 'Arı', emoji: '🐝', home: 'kovan', need: 25, size: 0.62, food: '🌸', ox: 0, oy: 1.5, mox: 0, moy: 13 },
+  { id: 'tavuk', name: 'Tavuk', emoji: '🐔', home: 'kumes', need: 1, size: 0.92, food: 'yem', ox: -4.5, oy: 0, mox: -2.5, moy: 0 },
+  { id: 'inek', name: 'İnek', emoji: '🐄', home: 'ahir', need: 3, size: 1.15, food: 'ot', ox: 0, oy: 0, mox: 0, moy: 0 },
+  { id: 'koyun', name: 'Koyun', emoji: '🐑', home: 'agil', need: 5, size: 1.02, food: 'cimen', ox: 0, oy: 0, mox: 0, moy: 0 },
+  { id: 'at', name: 'At', emoji: '🐴', home: 'tavla', need: 7, size: 1.12, food: 'havuc', ox: 0, oy: 0, mox: 0, moy: 0 },
+  { id: 'ordek', name: 'Ördek', emoji: '🦆', home: 'gol', need: 9, size: 0.85, food: 'ekmek', ox: 0, oy: 0, mox: 0, moy: 0 },
+  { id: 'horoz', name: 'Horoz', emoji: '🐓', home: 'kumes', need: 11, size: 0.95, food: 'misir', ox: 2.5, oy: -1, mox: 2.5, moy: -1 },
+  { id: 'keci', name: 'Keçi', emoji: '🐐', home: 'kecievi', need: 13, size: 0.98, food: 'yaprak', ox: 0, oy: 0, mox: 0, moy: 0 },
+  { id: 'kopek', name: 'Köpek', emoji: '🐕', home: 'kulube', need: 15, size: 0.88, food: 'kemik', ox: 0, oy: 0, mox: 0, moy: 0 },
+  { id: 'civciv', name: 'Civciv', emoji: '🐤', home: 'kumes', need: 17, size: 0.66, food: 'misirTanesi', ox: -1, oy: 4.5, mox: -2, moy: 4 },
+  { id: 'balik', name: 'Balık', emoji: '🐟', home: 'gol', need: 19, size: 0.64, food: 'yosun', ox: 9.5, oy: -0.5, mox: 7.5, moy: 0 },
+  { id: 'hindi', name: 'Hindi', emoji: '🦃', home: 'kumes', need: 21, size: 0.9, food: 'bugday', ox: 7.5, oy: 1.5, mox: 6.5, moy: 2 },
+  { id: 'tavsan', name: 'Tavşan', emoji: '🐰', home: 'yuva', need: 23, size: 0.7, food: 'havuc', ox: 0, oy: 0, mox: 0, moy: 0 },
+  { id: 'ari', name: 'Arı', emoji: '🐝', home: 'kovan', need: 25, size: 0.62, food: 'cicek', ox: 0, oy: 0, mox: -7, moy: 0 },
 ];
 
 export interface FarmAnimal {
@@ -293,8 +332,8 @@ export interface FarmAnimal {
   need: number;
   /** Boyut çarpanı. */
   size: number;
-  /** Beslerken gösterilen yiyecek. */
-  food: string;
+  /** Beslerken verilecek yiyecek. */
+  food: FarmFoodId;
   /** Yuvanın toplanma noktasına göre yatay kayma (%). */
   ox: number;
   oy: number;
