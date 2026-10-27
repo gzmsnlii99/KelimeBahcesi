@@ -323,38 +323,50 @@ export function playSoftTone(
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return;
     const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
     const now = ctx.currentTime;
-    const vol = Math.max(0, Math.min(1, volume)) * 0.15;
+    const vol = Math.max(0, Math.min(1, volume));
+
+    /** Tek bir yumuşak ton üret (attack + üstel sönüm). */
+    const tone = (
+      type: OscillatorType,
+      freq: number,
+      level: number,
+      duration: number,
+      glideTo?: number,
+      detune = 0,
+    ) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.detune.value = detune;
+      osc.frequency.setValueAtTime(freq, now);
+      if (glideTo) {
+        osc.frequency.exponentialRampToValueAtTime(glideTo, now + duration * 0.85);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, level), now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+      return osc;
+    };
 
     if (kind === 'click') {
-      osc.frequency.value = 520;
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.start(now);
-      osc.stop(now + 0.09);
+      tone('sine', 520, vol * 0.15, 0.08);
+      window.setTimeout(() => void ctx.close(), 400);
     } else if (kind === 'success') {
-      osc.frequency.value = 660;
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-      osc.start(now);
-      osc.stop(now + 0.23);
+      tone('sine', 660, vol * 0.15, 0.22);
+      tone('sine', 990, vol * 0.09, 0.18, 1040);
+      window.setTimeout(() => void ctx.close(), 500);
     } else {
-      osc.frequency.value = 280;
-      osc.type = 'sine';
-      gain.gain.setValueAtTime(vol * 0.7, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-      osc.start(now);
-      osc.stop(now + 0.16);
+      // Yanlış cevap: iki katmanlı, alçalan "buzz" — dikkat çekici ama kulak tırmalamıyor.
+      const loud = vol * 0.26;
+      tone('square', 415, loud, 0.38, 300);
+      tone('sine', 208, loud * 0.75, 0.44, 150, 8);
+      window.setTimeout(() => void ctx.close(), 600);
     }
-
-    osc.onended = () => {
-      void ctx.close();
-    };
   } catch {
     // Ses yoksa sessizce yoksay
   }

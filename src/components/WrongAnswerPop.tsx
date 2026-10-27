@@ -30,8 +30,10 @@ export function WrongAnswerPop({ active, simple = false }: WrongAnswerPopProps) 
           >
             ✗
           </motion.span>
-          <p className="wrong-pop__text">Yanlış cevap</p>
-          <p className="wrong-pop__hint">Tekrar dene 💛</p>
+          <span className="wrong-pop__body">
+            <p className="wrong-pop__text">Yanlış cevap</p>
+            <p className="wrong-pop__hint">Tekrar dene 💛</p>
+          </span>
         </motion.div>
       )}
     </AnimatePresence>
