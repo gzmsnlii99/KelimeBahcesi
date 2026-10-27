@@ -1,17 +1,15 @@
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { CATEGORIES } from '../data/categories';
+import { FARM_ANIMAL_COUNT, FARM_ANIMALS } from '../data/farm';
 import { DEFAULT_WORD_COUNT } from '../data/words';
-import {
-  countLearned,
-  getGrowthStage,
-  learnedInCategory,
-  stageEmoji,
-} from '../lib/progress';
-import { speak } from '../lib/speech';
+import { countLearned, learnedInCategory } from '../lib/progress';
 import { selectActiveProfile, useAppStore } from '../store/useAppStore';
 import { BigButton } from './BigButton';
 import { SoundToggle } from './SoundToggle';
+
+/** Zustand seçicisi her çağrıda yeni dizi döndürmemeli (sonsuz render). */
+const EMPTY_BADGES: string[] = [];
 
 export function Garden() {
   const navigate = useNavigate();
@@ -19,7 +17,9 @@ export function Garden() {
   const words = useAppStore((s) => s.words);
   const wordStats = useAppStore((s) => s.wordStats);
   const settings = useAppStore((s) => s.settings);
-  const badges = useAppStore((s) => (profile ? s.badges[profile.id] ?? [] : []));
+  const farm = useAppStore((s) => (s.activeProfileId ? s.farms[s.activeProfileId] : undefined));
+  const storedBadges = useAppStore((s) => (profile ? s.badges[profile.id] : undefined));
+  const badges = storedBadges ?? EMPTY_BADGES;
 
   if (!profile) {
     return (
@@ -32,9 +32,11 @@ export function Garden() {
 
   const learned = countLearned(wordStats, profile.id);
   const total = words.filter((w) => !w.hidden).length || DEFAULT_WORD_COUNT;
+  const unlockedAnimals = FARM_ANIMALS.filter((a) => learned >= a.need).length;
+  const placedAnimals = farm?.placed.length ?? 0;
 
-  const onPlantClick = (text: string) => {
-    speak(text, { volume: settings.volume, enabled: settings.soundEnabled });
+  const openZone = (id: string) => {
+    navigate(id === 'hayvanlar' ? '/garden/farm' : `/garden/zone/${id}`);
   };
 
   return (
@@ -62,22 +64,42 @@ export function Garden() {
         </p>
       ) : null}
 
-      <div className="garden-scroll" role="region" aria-label="Bahçe bölgeleri">
-        {CATEGORIES.map((cat) => {
+      <div className="garden-zones" role="list">
+        {CATEGORIES.map((cat, i) => {
           const prog = learnedInCategory(words, wordStats, profile.id, cat.id);
-          const pct = prog.total === 0 ? 0 : Math.round((prog.learned / prog.total) * 100);
-          const zoneWords = words.filter((w) => w.category === cat.id && !w.hidden);
+          const isFarm = cat.id === 'hayvanlar';
+          const pct = isFarm
+            ? Math.round((unlockedAnimals / FARM_ANIMAL_COUNT) * 100)
+            : prog.total === 0
+              ? 0
+              : Math.round((prog.learned / prog.total) * 100);
+
+          const subtitle = isFarm
+            ? `${unlockedAnimals} / ${FARM_ANIMAL_COUNT} hayvan · ${placedAnimals}\u00A0yerleşti`
+            : `${prog.learned} / ${prog.total} kelime`;
 
           return (
-            <section
+            <motion.button
               key={cat.id}
+              type="button"
+              role="listitem"
               className={`garden-zone garden-zone--${cat.id}`}
               style={{ backgroundColor: cat.colors.ground }}
-              aria-label={`${cat.gardenZone}: ${prog.learned} / ${prog.total}`}
+              onClick={() => openZone(cat.id)}
+              aria-label={`${cat.gardenZone}: ${subtitle}`}
+              initial={settings.simpleMode ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.05, duration: 0.3, ease: 'easeOut' }}
+              whileTap={settings.simpleMode ? undefined : { scale: 0.98 }}
             >
               <div className="garden-zone__head">
-                <span aria-hidden="true">{cat.emoji}</span>
-                <h2>{cat.gardenZone}</h2>
+                <span className="garden-zone__emoji" aria-hidden="true">
+                  {cat.emoji}
+                </span>
+                <div className="garden-zone__text">
+                  <h2>{cat.gardenZone}</h2>
+                  <span>{subtitle}</span>
+                </div>
                 <div
                   className="progress-ring"
                   style={{
@@ -88,42 +110,10 @@ export function Garden() {
                   <span>{pct}%</span>
                 </div>
               </div>
-
-              <div className="garden-plants">
-                {zoneWords.map((w) => {
-                  const st = wordStats.find(
-                    (s) => s.profileId === profile.id && s.wordId === w.id,
-                  );
-                  const stage = getGrowthStage(st);
-                  const display = stage === 3 ? w.emoji : stageEmoji(stage);
-                  const label =
-                    stage === 0
-                      ? `${w.text} — boş toprak`
-                      : stage === 1
-                        ? `${w.text} — tohum`
-                        : stage === 2
-                          ? `${w.text} — filiz`
-                          : `${w.text} — öğrenildi`;
-
-                  return (
-                    <motion.button
-                      key={w.id}
-                      type="button"
-                      className={`garden-plant stage-${stage}`}
-                      aria-label={label}
-                      onClick={() => {
-                        if (stage === 0) return;
-                        onPlantClick(w.text);
-                      }}
-                      whileTap={settings.simpleMode || stage === 0 ? undefined : { scale: 1.2, y: -6 }}
-                      transition={{ duration: 0.25, ease: 'easeOut' }}
-                    >
-                      <span aria-hidden="true">{display}</span>
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </section>
+              <span className="garden-zone__cta" aria-hidden="true">
+                {isFarm ? 'Çiftliğe git →' : 'Bahçeye git →'}
+              </span>
+            </motion.button>
           );
         })}
       </div>

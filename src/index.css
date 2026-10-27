@@ -737,37 +737,71 @@ ul {
   font-size: 1.35rem;
 }
 
-.garden-scroll {
-  display: flex;
+.garden-zones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 1rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 1rem;
-  -webkit-overflow-scrolling: touch;
 }
 
 .garden-zone {
-  flex: 0 0 min(280px, 80vw);
-  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
   border-radius: var(--radius-card);
-  padding: 1.1rem;
-  min-height: 220px;
+  padding: 1rem 1.1rem;
+  min-height: 138px;
   box-shadow: var(--shadow);
+  text-align: left;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .garden-zone__head {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+  gap: 0.65rem;
+}
+
+.garden-zone__emoji {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.garden-zone__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
 }
 
 .garden-zone__head h2 {
-  flex: 1;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
+}
+
+.garden-zone__text span {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.garden-zone__cta {
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--primary-dark);
+}
+
+.garden-zone--large {
+  min-height: 0;
+}
+
+.garden-zone__note {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  text-align: center;
 }
 
 .progress-ring {
+  flex: 0 0 auto;
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -1544,6 +1578,26 @@ ul {
   min-height: 120px;
 }
 
+.garden-plants--large {
+  min-height: 200px;
+  padding: 0.6rem;
+  border-radius: 20px;
+  background: color-mix(in srgb, white 25%, transparent);
+}
+
+.garden-plants--large .garden-plant {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  font-size: 2rem;
+}
+
+.garden-plants--large .garden-plant.stage-3 {
+  width: 76px;
+  height: 76px;
+  font-size: 2.35rem;
+}
+
 .garden-plant {
   width: 48px;
   height: 48px;
@@ -1605,5 +1659,602 @@ ul {
   .match-choices {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     max-width: none;
+  }
+}
+
+/* ——— Çiftlik ——— */
+.farm-screen {
+  gap: 0.9rem;
+}
+
+.farm-banner {
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 0.75rem 1rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.farm-banner__row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.farm-banner h2 {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+}
+
+.farm-banner__hint {
+  font-size: 0.93rem;
+  color: var(--ink-soft);
+}
+
+.farm-banner--feed {
+  box-shadow: 0 0 0 3px #ffe4b0, var(--shadow);
+}
+
+.farm-banner--hunger {
+  box-shadow: 0 0 0 3px #c9ecd2, var(--shadow);
+}
+
+.farm-yem {
+  flex: 0 0 auto;
+  background: #fff3d6;
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.farm-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  container-type: inline-size;
+  user-select: none;
+  background: linear-gradient(
+    180deg,
+    #cfeafd 0%,
+    #e9f6ff 32%,
+    #d3ecd0 44%,
+    #a9dd9f 76%,
+    #93d18a 100%
+  );
+}
+
+@media (max-width: 700px) {
+  .farm-scene {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+.farm-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.farm-sun {
+  position: absolute;
+  left: 4%;
+  top: 6%;
+  width: 12cqw;
+  height: 12cqw;
+  max-width: 84px;
+  max-height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #ffe9a3 0%, #ffd25e 60%, #fdc233 100%);
+  box-shadow:
+    0 0 0 6px rgba(255, 226, 140, 0.35),
+    0 0 40px rgba(255, 210, 94, 0.5);
+}
+
+.farm-cloud {
+  position: absolute;
+  width: 15cqw;
+  height: 5cqw;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.35),
+    0.6cqw -0.9cqw 0 -0.3cqw rgba(255, 255, 255, 0.85);
+}
+
+.farm-cloud--a {
+  left: 33%;
+  top: 13%;
+}
+
+.farm-cloud--b {
+  left: 54%;
+  top: 21%;
+  width: 11cqw;
+  height: 3.8cqw;
+  opacity: 0.85;
+}
+
+.farm-hill {
+  position: absolute;
+  bottom: 30%;
+  width: 68cqw;
+  height: 26cqw;
+  border-radius: 50% 50% 0 0;
+  background: #b9e2b1;
+}
+
+.farm-hill--a {
+  left: -16%;
+}
+
+.farm-hill--b {
+  right: -20%;
+  bottom: 26%;
+  background: #a8d89f;
+}
+
+/* Ahır */
+.farm-barn {
+  position: absolute;
+  left: 4%;
+  top: 21%;
+  width: 26%;
+  height: 38%;
+}
+
+.farm-barn__roof {
+  position: absolute;
+  left: -7%;
+  right: -7%;
+  top: 0;
+  height: 44%;
+  background: linear-gradient(180deg, #e2685f 0%, #c94f47 100%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.12));
+}
+
+.farm-barn__body {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 40%;
+  bottom: 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #e4786d 0%, #c8564c 100%);
+  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.12);
+}
+
+.farm-barn__window {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  width: 24%;
+  height: 24%;
+  transform: translateX(-50%);
+  border-radius: 4px;
+  border: 2px solid #fff;
+  background: #ffe9a8;
+}
+
+.farm-barn__door {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 44%;
+  height: 58%;
+  transform: translateX(-50%);
+  border-radius: 8px 8px 2px 2px;
+  background: #8f3b34;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18);
+}
+
+/* Kümes */
+.farm-coop {
+  position: absolute;
+  left: 66%;
+  top: 24%;
+  width: 21%;
+  height: 26%;
+}
+
+.farm-coop__roof {
+  position: absolute;
+  left: -9%;
+  right: -9%;
+  top: 0;
+  height: 48%;
+  background: linear-gradient(180deg, #a488e6 0%, #7f5fd0 100%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.farm-coop__body {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 44%;
+  bottom: 0;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #f4ddb0 0%, #e0c188 100%);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.1);
+}
+
+.farm-coop__door {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 34%;
+  height: 58%;
+  transform: translateX(-50%);
+  border-radius: 10px 10px 2px 2px;
+  background: #8a5a2b;
+}
+
+/* Kovan */
+.farm-hive {
+  position: absolute;
+  left: 92.5%;
+  top: 25%;
+  width: 6.5%;
+  height: 12%;
+  border-radius: 6px;
+  background: repeating-linear-gradient(
+    180deg,
+    #f0b84c 0 22%,
+    #e0a235 22% 44%
+  );
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+}
+
+/* Göl */
+.farm-pond {
+  position: absolute;
+  left: 8%;
+  top: 69%;
+  width: 46%;
+  height: 23%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 38%, #b3e2f9 0%, #87cbef 55%, #6fb9e3 100%);
+  box-shadow:
+    inset 0 6px 0 rgba(255, 255, 255, 0.35),
+    0 0 0 5px rgba(255, 255, 255, 0.28);
+}
+
+/* Ağaçlar */
+.farm-tree {
+  position: absolute;
+  width: 10%;
+  height: 18%;
+}
+
+.farm-tree--a {
+  left: 32%;
+  top: 38%;
+}
+
+.farm-tree--b {
+  left: 95%;
+  top: 58%;
+  width: 7%;
+  height: 13%;
+}
+
+.farm-tree::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 16%;
+  height: 46%;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: #a9744f;
+}
+
+.farm-tree::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 100%;
+  height: 72%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #9ad793 0%, #63b268 70%);
+}
+
+.farm-flower {
+  position: absolute;
+  font-size: 2.2cqw;
+  opacity: 0.9;
+}
+
+.farm-flower--a {
+  left: 33%;
+  top: 76%;
+}
+
+.farm-flower--b {
+  left: 63%;
+  top: 84%;
+}
+
+.farm-flower--c {
+  left: 76%;
+  top: 78%;
+}
+
+.farm-flower--d {
+  left: 16%;
+  top: 56%;
+}
+
+.farm-empty-hint {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  transform: translateX(-50%);
+  width: min(70%, 320px);
+  z-index: 2;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: var(--primary-dark);
+  background: color-mix(in srgb, white 88%, transparent);
+  border-radius: 18px;
+  padding: 0.6rem 0.9rem;
+  box-shadow: var(--shadow);
+}
+
+/* Hayvanlar */
+.farm-animal {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  background: none;
+  border: 0;
+  line-height: 1;
+  cursor: pointer;
+  font-size: calc(clamp(20px, 4.2cqw, 46px) * var(--size, 1));
+  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.16));
+  transition: transform 0.15s ease;
+}
+
+.farm-animal:active {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+.farm-animal__emoji {
+  display: block;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.farm-animal.is-hungry .farm-animal__emoji {
+  filter: grayscale(0.45) saturate(0.75) brightness(0.96);
+  transform: translateY(2px) rotate(-4deg);
+}
+
+.farm-animal__want {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  font-size: 0.5em;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
+  animation: farm-want 1.8s ease-in-out infinite;
+}
+
+@keyframes farm-want {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-3px);
+  }
+}
+
+.farm-animal__food {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  font-size: 0.5em;
+  filter: none;
+  pointer-events: none;
+}
+
+/* Sims tarzı tokluk paneli */
+.farm-needs {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 3px);
+  transform: translateX(-50%);
+  display: block;
+  width: 44px;
+  padding: 3px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  filter: none;
+  pointer-events: none;
+}
+
+.farm-needs__bar {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: #e8e8e8;
+  overflow: hidden;
+}
+
+.farm-needs__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease, background 0.35s ease;
+}
+
+.farm-needs.is-hungry {
+  box-shadow:
+    0 0 0 2px rgba(232, 106, 106, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Hayvan profilleri */
+.farm-tray {
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 0.85rem 1rem 1rem;
+  box-shadow: var(--shadow);
+}
+
+.farm-tray__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.farm-tray__head h2 {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.farm-tray__count {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.farm-tray__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 0.6rem;
+}
+
+.farm-portrait {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 92px;
+  padding: 0.6rem 0.3rem 0.45rem;
+  border-radius: 20px;
+  background: color-mix(in srgb, white 62%, var(--surface));
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.farm-portrait:active {
+  transform: scale(0.96);
+}
+
+.farm-portrait__emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.farm-portrait__name {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.farm-portrait.is-locked {
+  opacity: 0.66;
+}
+
+.farm-portrait.is-locked .farm-portrait__emoji {
+  filter: grayscale(1) contrast(0.85);
+}
+
+.farm-portrait.is-placed {
+  background: color-mix(in srgb, var(--primary) 14%, white);
+}
+
+.farm-portrait.is-ready {
+  box-shadow:
+    0 0 0 3px var(--primary),
+    0 6px 0 rgba(0, 0, 0, 0.06);
+  animation: farm-ready 1.8s ease-in-out infinite;
+}
+
+@keyframes farm-ready {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.farm-portrait__badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.farm-portrait__badge--check {
+  background: var(--success);
+  color: #fff;
+}
+
+.farm-portrait__badge--plus {
+  background: var(--primary);
+  color: #fff;
+  font-size: 1rem;
+  font-family: var(--font-display);
+}
+
+@media (max-width: 700px) {
+  .farm-animal {
+    font-size: calc(clamp(28px, 7.4cqw, 44px) * var(--size, 1));
+  }
+
+  .farm-needs {
+    width: 34px;
+    padding: 2px;
+  }
+
+  .farm-needs__bar {
+    height: 6px;
+  }
+
+  .farm-tray__grid {
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .farm-portrait {
+    min-height: 84px;
+  }
+
+  .farm-portrait__emoji {
+    font-size: 1.75rem;
   }
 }

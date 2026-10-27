@@ -5,6 +5,8 @@ import { Say } from './activities/Say';
 import { Garden } from './components/Garden';
 import { ProfilePicker } from './components/ProfilePicker';
 import { TherapistPanel } from './components/TherapistPanel';
+import { Farm } from './pages/Farm';
+import { GardenZone } from './pages/GardenZone';
 import { MainMenu } from './pages/MainMenu';
 import { PlaySelect } from './pages/PlaySelect';
 import { SessionEnd } from './pages/SessionEnd';
@@ -25,6 +27,8 @@ function AppShell() {
         <Route path="/play/say" element={<Say />} />
         <Route path="/session-end" element={<SessionEnd />} />
         <Route path="/garden" element={<Garden />} />
+        <Route path="/garden/farm" element={<Farm />} />
+        <Route path="/garden/zone/:category" element={<GardenZone />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/therapist" element={<TherapistPanel />} />
         <Route path="*" element={<Navigate to="/" replace />} />

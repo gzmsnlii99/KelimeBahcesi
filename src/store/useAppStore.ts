@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CategoryId } from '../data/categories';
 import { DEFAULT_WORDS, type Word, type WordLevel } from '../data/words';
+import { FARM_ANIMALS } from '../data/farm';
 import { theme } from '../data/theme';
 
 export type ActivityType = 'match' | 'categorize' | 'say';
@@ -35,6 +36,24 @@ export interface Session {
   note: string;
 }
 
+/** Çiftlik ilerlemesi (profil başına). */
+export interface FarmState {
+  /** Çiftliğe yerleştirilmiş hayvanlar. */
+  placed: string[];
+  /** Bu turda beslenmiş hayvanlar. */
+  fed: string[];
+  /** Tokluk: 0 (aç) – 100 (tok). */
+  hunger: Record<string, number>;
+  /** Oyunlardan kazanılan yem. */
+  yem: number;
+  /** Açlık göstergesi aşamasına geçildi mi (bir kez açılır). */
+  hungerStage: boolean;
+}
+
+export function emptyFarm(): FarmState {
+  return { placed: [], fed: [], hunger: {}, yem: 0, hungerStage: false };
+}
+
 export interface Settings {
   volume: number;
   soundEnabled: boolean;
@@ -56,6 +75,7 @@ export interface AppState {
   settings: Settings;
   badges: Record<string, string[]>;
   playStreak: Record<string, { lastPlayDate: string; days: number }>;
+  farms: Record<string, FarmState>;
   therapistUnlocked: boolean;
 
   // Profil
@@ -85,6 +105,13 @@ export interface AppState {
   /** Rozet + üst üste gün; yeni kazanılan rozet id'lerini döner. */
   awardProgressRewards: (profileId: string) => string[];
 
+  // Çiftlik
+  placeFarmAnimal: (profileId: string, animalId: string) => void;
+  /** Yem harcayarak (veya ücretsiz) hayvanı doyurur. Yem yoksa false. */
+  feedFarmAnimal: (profileId: string, animalId: string, free?: boolean) => boolean;
+  /** Açlık aşamasında her ziyarette hayvanları acıktırır. */
+  resetFarmHunger: (profileId: string, animalIds: string[]) => void;
+
   // Toplu veri
   replaceAllData: (data: PersistedSlice) => void;
   clearAllData: () => void;
@@ -108,9 +135,10 @@ export type PersistedSlice = Pick<
   | 'settings'
   | 'badges'
   | 'playStreak'
+  | 'farms'
 >;
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -137,6 +165,7 @@ function emptyPersisted(): PersistedSlice {
     settings: defaultSettings(),
     badges: {},
     playStreak: {},
+    farms: {},
   };
 }
 
@@ -176,6 +205,7 @@ export const useAppStore = create<AppState>()(
           sessions: s.sessions.filter((sess) => sess.profileId !== id),
           badges: Object.fromEntries(Object.entries(s.badges).filter(([k]) => k !== id)),
           playStreak: Object.fromEntries(Object.entries(s.playStreak).filter(([k]) => k !== id)),
+          farms: Object.fromEntries(Object.entries(s.farms).filter(([k]) => k !== id)),
         }));
       },
 
@@ -202,6 +232,17 @@ export const useAppStore = create<AppState>()(
 
       recordAttempt: (profileId, wordId, correct) => {
         set((s) => {
+          // Her doğru cevap çiftlik için 1 yem kazandırır.
+          const farms = correct
+            ? {
+                ...s.farms,
+                [profileId]: {
+                  ...(s.farms[profileId] ?? emptyFarm()),
+                  yem: (s.farms[profileId] ?? emptyFarm()).yem + 1,
+                },
+              }
+            : s.farms;
+
           const existing = s.wordStats.find(
             (w) => w.profileId === profileId && w.wordId === wordId,
           );
@@ -215,7 +256,7 @@ export const useAppStore = create<AppState>()(
               learned: correctCount >= 3,
               lastSeen: new Date().toISOString(),
             };
-            return { wordStats: [...s.wordStats, created] };
+            return { wordStats: [...s.wordStats, created], farms };
           }
           const correctCount = existing.correct + (correct ? 1 : 0);
           const updated: WordStat = {
@@ -229,6 +270,7 @@ export const useAppStore = create<AppState>()(
             wordStats: s.wordStats.map((w) =>
               w.profileId === profileId && w.wordId === wordId ? updated : w,
             ),
+            farms,
           };
         });
       },
@@ -313,6 +355,61 @@ export const useAppStore = create<AppState>()(
         return earned;
       },
 
+      placeFarmAnimal: (profileId, animalId) => {
+        set((s) => {
+          const farm = s.farms[profileId] ?? emptyFarm();
+          if (farm.placed.includes(animalId)) return s;
+          return {
+            farms: {
+              ...s.farms,
+              [profileId]: { ...farm, placed: [...farm.placed, animalId] },
+            },
+          };
+        });
+      },
+
+      feedFarmAnimal: (profileId, animalId, free = false) => {
+        const current = get().farms[profileId] ?? emptyFarm();
+        if (!free && current.yem <= 0) return false;
+        set((s) => {
+          const farm = s.farms[profileId] ?? emptyFarm();
+          const fed = farm.fed.includes(animalId) ? farm.fed : [...farm.fed, animalId];
+          const allFed = FARM_ANIMALS.every((a) => fed.includes(a.id));
+          return {
+            farms: {
+              ...s.farms,
+              [profileId]: {
+                ...farm,
+                yem: free ? farm.yem : Math.max(0, farm.yem - 1),
+                fed,
+                hunger: { ...farm.hunger, [animalId]: 100 },
+                hungerStage: farm.hungerStage || allFed,
+              },
+            },
+          };
+        });
+        return true;
+      },
+
+      resetFarmHunger: (profileId, animalIds) => {
+        set((s) => {
+          const farm = s.farms[profileId] ?? emptyFarm();
+          if (!farm.hungerStage) return s;
+          const hunger = { ...farm.hunger };
+          for (const id of animalIds) {
+            if (!farm.placed.includes(id)) continue;
+            // Her ziyarette biraz aç: panel sarı-kırmızı başlar, besleyince yeşil olur.
+            hunger[id] = 18 + Math.round(Math.random() * 27);
+          }
+          return {
+            farms: {
+              ...s.farms,
+              [profileId]: { ...farm, fed: [], hunger },
+            },
+          };
+        });
+      },
+
       replaceAllData: (data) => {
         set({
           ...data,
@@ -337,6 +434,7 @@ export const useAppStore = create<AppState>()(
         settings: state.settings,
         badges: state.badges,
         playStreak: state.playStreak,
+        farms: state.farms,
       }),
       migrate: (persisted) => {
         const data = (persisted ?? {}) as Partial<PersistedSlice>;
