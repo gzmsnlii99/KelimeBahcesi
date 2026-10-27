@@ -112,9 +112,6 @@ export type PersistedSlice = Pick<
 
 const SCHEMA_VERSION = 1;
 
-const AVATAR_OPTIONS = ['🐻', '🐰', '🦊', '🐼', '🐸'] as const;
-export { AVATAR_OPTIONS };
-
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
   soundEnabled: true,

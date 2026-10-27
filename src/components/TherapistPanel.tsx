@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../store/useAppStore';
+import { Avatar } from './Avatar';
 import { BigButton } from './BigButton';
 
 /** Terapist paneli iskeleti — adım 5'te doldurulacak. */
@@ -63,7 +64,7 @@ export function TherapistPanel() {
         <ul className="therapist-profile-list">
           {profiles.map((p) => (
             <li key={p.id}>
-              <span aria-hidden="true">{p.avatar}</span> {p.name}
+              <span aria-hidden="true"><Avatar value={p.avatar} /></span> {p.name}
             </li>
           ))}
         </ul>

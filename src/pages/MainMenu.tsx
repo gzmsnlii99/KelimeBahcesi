@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { SoundToggle } from '../components/SoundToggle';
+import { Avatar } from '../components/Avatar';
 import { countLearned } from '../lib/progress';
 import { selectActiveProfile, useAppStore } from '../store/useAppStore';
 
@@ -62,7 +63,7 @@ export function MainMenu() {
           onClick={() => navigate('/')}
           aria-label="Profil değiştir"
         >
-          {profile.avatar}
+          <Avatar value={profile.avatar} />
         </button>
         <div className="topbar__center">
           <p className="menu-brand">🌱 Kelime Bahçesi</p>

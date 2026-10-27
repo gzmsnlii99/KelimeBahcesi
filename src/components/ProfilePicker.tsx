@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CATEGORIES, type CategoryId } from '../data/categories';
-import { AVATAR_OPTIONS, useAppStore } from '../store/useAppStore';
+import { AVATAR_OPTIONS, DEFAULT_AVATAR } from '../data/avatars';
+import { useAppStore } from '../store/useAppStore';
+import { Avatar } from './Avatar';
 import { BigButton } from './BigButton';
 
 export function ProfilePicker() {
@@ -14,7 +16,7 @@ export function ProfilePicker() {
 
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
-  const [avatar, setAvatar] = useState<string>(AVATAR_OPTIONS[0]);
+  const [avatar, setAvatar] = useState<string>(DEFAULT_AVATAR);
   const [pinOpen, setPinOpen] = useState(false);
   const [pin, setPin] = useState('');
   const [pinError, setPinError] = useState(false);
@@ -37,7 +39,7 @@ export function ProfilePicker() {
       maxLevel: 3,
     });
     setName('');
-    setAvatar(AVATAR_OPTIONS[0]);
+    setAvatar(DEFAULT_AVATAR);
     setCreating(false);
     selectProfile(id);
   };
@@ -76,8 +78,8 @@ export function ProfilePicker() {
                   onClick={() => selectProfile(p.id)}
                   aria-label={`${p.name} profilini seç`}
                 >
-                  <span className="profile-card__avatar" aria-hidden="true">
-                    {p.avatar}
+                  <span className="profile-card__avatar">
+                    <Avatar value={p.avatar} />
                   </span>
                   <span className="profile-card__name">{p.name}</span>
                 </button>
@@ -118,15 +120,16 @@ export function ProfilePicker() {
             <div className="avatar-picker__row" role="radiogroup" aria-label="Avatar seç">
               {AVATAR_OPTIONS.map((a) => (
                 <button
-                  key={a}
+                  key={a.id}
                   type="button"
                   role="radio"
-                  aria-checked={avatar === a}
-                  className={`avatar-chip ${avatar === a ? 'is-selected' : ''}`}
-                  onClick={() => setAvatar(a)}
-                  aria-label={`Avatar ${a}`}
+                  aria-checked={avatar === a.src}
+                  className={`avatar-chip ${avatar === a.src ? 'is-selected' : ''}`}
+                  onClick={() => setAvatar(a.src)}
+                  aria-label={`Avatar: ${a.label}`}
+                  title={a.label}
                 >
-                  {a}
+                  <img src={a.src} alt="" aria-hidden="true" draggable={false} />
                 </button>
               ))}
             </div>
