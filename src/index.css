@@ -1664,6 +1664,7 @@ ul {
 
 /* ——— Çiftlik ——— */
 .farm-screen {
+  width: min(1180px, 100%);
   gap: 0.9rem;
 }
 
@@ -1754,44 +1755,37 @@ ul {
   z-index: 0;
 }
 
-.farm-sun {
-  position: absolute;
-  left: 65.5%;
-  top: 2.5%;
-  width: 8cqw;
-  height: 8cqw;
-  max-width: 68px;
-  max-height: 68px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #ffe9a3 0%, #ffd25e 60%, #fdc233 100%);
-  box-shadow:
-    0 0 0 5px rgba(255, 226, 140, 0.35),
-    0 0 34px rgba(255, 210, 94, 0.55);
-}
-
 .farm-cloud {
   position: absolute;
-  height: 2.4cqw;
+  height: 3cqw;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   box-shadow:
     0 0 0 2px rgba(255, 255, 255, 0.4),
-    0.9cqw -1cqw 0 -0.2cqw rgba(255, 255, 255, 0.9),
-    -1.1cqw 0.35cqw 0 -0.35cqw rgba(255, 255, 255, 0.9);
+    1.15cqw -1.3cqw 0 -0.2cqw rgba(255, 255, 255, 0.92),
+    -1.35cqw 0.45cqw 0 -0.4cqw rgba(255, 255, 255, 0.92);
 }
 
 .farm-cloud--a {
-  left: 28%;
-  top: 7%;
-  width: 9cqw;
+  left: 20%;
+  top: 6.5%;
+  width: 11.5cqw;
 }
 
 .farm-cloud--b {
-  left: 74%;
-  top: 13%;
-  width: 7cqw;
-  height: 2cqw;
-  opacity: 0.85;
+  left: 46%;
+  top: 3.5%;
+  width: 8cqw;
+  height: 2.4cqw;
+  opacity: 0.88;
+}
+
+.farm-cloud--c {
+  left: 72%;
+  top: 10%;
+  width: 10cqw;
+  height: 2.7cqw;
+  opacity: 0.94;
 }
 
 .farm-decor {
@@ -1842,23 +1836,7 @@ ul {
   display: block;
 }
 
-/* ——— Ağaçlar, çalılar, çit ——— */
-.farm-tree {
-  position: absolute;
-}
-
-.farm-tree--a {
-  left: -7%;
-  top: -7%;
-  width: 15%;
-}
-
-.farm-tree--b {
-  left: 81%;
-  top: -5%;
-  width: 13%;
-}
-
+/* ——— Çalılar ——— */
 .farm-bush {
   position: absolute;
 }
@@ -1873,20 +1851,6 @@ ul {
   left: 84%;
   top: 41%;
   width: 10%;
-}
-
-.farm-fence {
-  position: absolute;
-  left: 27%;
-  top: 6.5%;
-  width: 34%;
-}
-
-.farm-hay {
-  position: absolute;
-  left: 23.5%;
-  top: 48%;
-  width: 6.5%;
 }
 
 .farm-flower {
@@ -1934,7 +1898,7 @@ ul {
   border: 2px solid rgba(92, 58, 28, 0.3);
   color: #4a2c18;
   font-family: var(--font-display);
-  font-size: clamp(10px, 1.45cqw, 15px);
+  font-size: clamp(11px, 1.65cqw, 18px);
   line-height: 1.25;
   white-space: nowrap;
   box-shadow:
@@ -1997,7 +1961,7 @@ ul {
   left: var(--x);
   top: var(--y);
   transform: translate(-50%, -50%);
-  width: calc(clamp(46px, 8.6cqw, 96px) * var(--size, 1));
+  width: calc(clamp(52px, 9.6cqw, 112px) * var(--size, 1));
   padding: 0;
   background: none;
   border: 0;
@@ -2040,7 +2004,7 @@ ul {
   left: 50%;
   bottom: calc(100% - 6px);
   transform: translateX(-50%);
-  width: clamp(18px, 3cqw, 33px);
+  width: clamp(20px, 3.3cqw, 36px);
   line-height: 0;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
   animation: farm-want 1.8s ease-in-out infinite;
@@ -2067,7 +2031,7 @@ ul {
   left: 50%;
   bottom: 70%;
   transform: translateX(-50%);
-  width: clamp(20px, 3.4cqw, 36px);
+  width: clamp(22px, 3.7cqw, 40px);
   line-height: 0;
   filter: none;
   pointer-events: none;
@@ -2403,10 +2367,6 @@ ul {
     border-radius: 22px;
   }
 
-  .farm-decor > .farm-fence {
-    display: none;
-  }
-
   .farm-home {
     left: var(--mx);
     top: var(--my);
@@ -2417,24 +2377,6 @@ ul {
     left: var(--mx);
     top: var(--my);
     width: var(--mw);
-  }
-
-  .farm-hay {
-    left: 29.5%;
-    top: 40%;
-    width: 7%;
-  }
-
-  .farm-tree--a {
-    left: -9%;
-    top: -3%;
-    width: 24%;
-  }
-
-  .farm-tree--b {
-    left: 79%;
-    top: -2%;
-    width: 18%;
   }
 
   .farm-bush--a {
@@ -2449,36 +2391,37 @@ ul {
     width: 14%;
   }
 
-  .farm-sun {
-    left: 74%;
-    top: 2.5%;
-    width: 11cqw;
-    height: 11cqw;
-  }
-
   .farm-cloud--a {
-    left: 30%;
-    top: 6%;
-    width: 14cqw;
+    left: 12%;
+    top: 5%;
+    width: 17cqw;
   }
 
   .farm-cloud--b {
     left: 44%;
-    top: 12%;
-    width: 10cqw;
+    top: 11.5%;
+    width: 12cqw;
+    height: 3.4cqw;
+  }
+
+  .farm-cloud--c {
+    left: 69%;
+    top: 2.5%;
+    width: 15cqw;
+    height: 3.6cqw;
   }
 
   .farm-sign {
     left: var(--msx);
     top: var(--msy);
-    font-size: 9.5px;
+    font-size: 10.5px;
     padding: 0.08em 0.38em 0.16em;
   }
 
   .farm-animal {
     left: var(--mx);
     top: var(--my);
-    width: calc(clamp(42px, 12.5cqw, 82px) * var(--size, 1));
+    width: calc(clamp(44px, 13.6cqw, 92px) * var(--size, 1));
   }
 
   .farm-animal__want {

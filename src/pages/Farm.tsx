@@ -16,18 +16,15 @@ import {
   Burrow,
   Bush,
   Coop,
-  CowPasture,
-  CowYardFence,
-  Fence,
+  CowField,
+  CowFieldFence,
   GoatShed,
-  HayBale,
   Hive,
+  HorseBarn,
   Kennel,
   Pen,
   Pond,
-  Stable,
   Terrain,
-  Tree,
 } from '../components/farm/FarmDecor';
 import {
   FARM_ANIMALS,
@@ -59,8 +56,8 @@ const EMPTY: FarmState = emptyFarm();
 
 /** Yuvanın çizimi: referanstaki evlerin karşılıkları. */
 const HOME_ART: Record<FarmHomeArt, () => ReactElement> = {
-  cowyard: CowPasture,
-  stable: Stable,
+  cowfield: CowField,
+  horsebarn: HorseBarn,
   coop: Coop,
   pen: Pen,
   goatshed: GoatShed,
@@ -293,18 +290,14 @@ export function Farm() {
           <Terrain />
 
           <div className="farm-sky" aria-hidden="true">
-            <span className="farm-sun" />
             <span className="farm-cloud farm-cloud--a" />
             <span className="farm-cloud farm-cloud--b" />
+            <span className="farm-cloud farm-cloud--c" />
           </div>
 
           <div className="farm-decor" aria-hidden="true">
-            <Tree className="farm-tree--a" />
-            <Tree className="farm-tree--b" flip />
             <Bush className="farm-bush--a" />
             <Bush className="farm-bush--b" />
-            <Fence />
-            <HayBale />
 
             {FARM_HOMES.map((home) => {
               const Art = HOME_ART[home.art];
@@ -423,7 +416,7 @@ export function Farm() {
           {/* İnek çayırının ön çiti: hayvanların üstünde, tıklamayı engellemez. */}
           <div className="farm-foreground" aria-hidden="true">
             <div className="farm-front" style={homeVars(FARM_HOME_BY_ID.ahir)}>
-              <CowYardFence />
+              <CowFieldFence />
             </div>
           </div>
         </div>
