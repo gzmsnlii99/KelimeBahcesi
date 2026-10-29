@@ -1961,7 +1961,7 @@ ul {
   left: var(--x);
   top: var(--y);
   transform: translate(-50%, -50%);
-  width: calc(clamp(56px, 10.2cqw, 124px) * var(--size, 1));
+  width: calc(clamp(62px, 11.6cqw, 144px) * var(--size, 1));
   padding: 0;
   background: none;
   border: 0;
@@ -2004,7 +2004,7 @@ ul {
   left: 50%;
   bottom: calc(100% - 6px);
   transform: translateX(-50%);
-  width: clamp(22px, 3.5cqw, 38px);
+  width: clamp(24px, 4cqw, 44px);
   line-height: 0;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
   animation: farm-want 1.8s ease-in-out infinite;
@@ -2031,7 +2031,7 @@ ul {
   left: 50%;
   bottom: 70%;
   transform: translateX(-50%);
-  width: clamp(24px, 3.9cqw, 44px);
+  width: clamp(26px, 4.5cqw, 50px);
   line-height: 0;
   filter: none;
   pointer-events: none;
@@ -2047,7 +2047,7 @@ ul {
 .farm-needs {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 1px);
+  bottom: calc(100% - 3px);
   transform: translateX(-50%);
   display: block;
   width: 46px;
@@ -2082,7 +2082,7 @@ ul {
 
 /* Kümes kalabalık: horozun çubuğu tavukla çakışmasın diye biraz yukarıda. */
 .farm-animal[data-animal='horoz'] .farm-needs {
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 4px);
 }
 
 /* ——— Hayvan profilleri ——— */
@@ -2125,7 +2125,7 @@ ul {
   align-items: center;
   justify-content: flex-end;
   gap: 0.05rem;
-  min-height: 114px;
+  min-height: 124px;
   padding: 0.5rem 0.25rem 0.4rem;
   border-radius: 20px;
   background: color-mix(in srgb, white 62%, var(--surface));
@@ -2138,7 +2138,7 @@ ul {
 }
 
 .farm-portrait__art {
-  width: 80%;
+  width: 88%;
   height: auto;
   display: block;
 }
@@ -2251,7 +2251,7 @@ ul {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 46px;
+  min-height: 54px;
   padding: 0.25rem 0.35rem;
   border-radius: 13px;
   background: color-mix(in srgb, white 55%, var(--surface));
@@ -2266,7 +2266,7 @@ ul {
 
 .farm-food__art {
   flex: 0 0 auto;
-  width: 32px;
+  width: 38px;
 }
 
 .farm-food__art svg {
@@ -2341,7 +2341,7 @@ ul {
   }
 
   .farm-food__art {
-    width: 32px;
+    width: 38px;
   }
 
   .farm-food__name {
@@ -2421,7 +2421,7 @@ ul {
   .farm-animal {
     left: var(--mx);
     top: var(--my);
-    width: calc(clamp(48px, 14.4cqw, 98px) * var(--size, 1));
+    width: calc(clamp(52px, 16.2cqw, 112px) * var(--size, 1));
   }
 
   .farm-animal__want {
@@ -2431,7 +2431,7 @@ ul {
   .farm-needs {
     width: 28px;
     padding: 2px;
-    bottom: calc(100% - 3px);
+    bottom: calc(100% - 6px);
   }
 
   .farm-needs__bar {
@@ -2444,7 +2444,7 @@ ul {
   }
 
   .farm-portrait {
-    min-height: 102px;
+    min-height: 112px;
   }
 
   .farm-portrait__home {
