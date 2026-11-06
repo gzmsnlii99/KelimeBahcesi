@@ -24,6 +24,7 @@ import {
   HorseBarn,
   Kennel,
   Pen,
+  PenFence,
   Pond,
   Terrain,
 } from '../components/farm/FarmDecor';
@@ -451,10 +452,13 @@ export function Farm() {
             );
           })}
 
-          {/* İnek çayırının ön çiti: hayvanların üstünde, tıklamayı engellemez. */}
+          {/* Çitler hayvanların önünde: inek ve koyun çitin içinde görünür. */}
           <div className="farm-foreground" aria-hidden="true">
             <div className="farm-front" style={homeVars(FARM_HOME_BY_ID.ahir)}>
               <CowFieldFence />
+            </div>
+            <div className="farm-front" style={homeVars(FARM_HOME_BY_ID.agil)}>
+              <PenFence />
             </div>
           </div>
         </div>

@@ -57,25 +57,35 @@ export function Cow(props: SVGProps<SVGSVGElement>) {
 export function Horse(props: SVGProps<SVGSVGElement>) {
   return (
     <Art {...props}>
-      <rect x="35" y="68" width="7" height="20" rx="3" fill="#9c5a30" />
-      <rect x="47" y="69" width="7" height="19" rx="3" fill="#9c5a30" />
-      <rect x="60" y="69" width="7" height="19" rx="3" fill="#9c5a30" />
-      <rect x="72" y="68" width="7" height="20" rx="3" fill="#9c5a30" />
-      <rect x="35" y="83" width="7" height="6" rx="2" fill="#4a2c18" />
-      <rect x="47" y="83" width="7" height="6" rx="2" fill="#4a2c18" />
-      <rect x="60" y="83" width="7" height="6" rx="2" fill="#4a2c18" />
-      <rect x="72" y="83" width="7" height="6" rx="2" fill="#4a2c18" />
-      <path d="M27 46c-8 6-10 18-8 30" stroke="#6e3f22" strokeWidth="7" fill="none" strokeLinecap="round" />
-      <ellipse cx="53" cy="59" rx="27" ry="16" fill="#b06a3b" />
-      <path d="M68 52c5-9 9-16 11-24l18 6c-4 9-9 17-15 24z" fill="#b06a3b" />
-      <path d="M70 50c4-9 8-15 10-22l-6-2c-3 8-7 15-11 22z" fill="#6e3f22" />
-      <ellipse cx="88" cy="27" rx="10" ry="12.5" fill="#b06a3b" transform="rotate(18 88 27)" />
-      <ellipse cx="97" cy="34" rx="7.5" ry="6" fill="#c98a5e" transform="rotate(18 97 34)" />
-      <path d="M82 16l4-7 4 8" fill="#b06a3b" />
-      <path d="M92 15l5-6 3 8" fill="#b06a3b" />
-      <circle cx="86" cy="24" r="2.1" fill="#3b2f2a" />
-      <circle cx="99" cy="33" r="1.2" fill="#8a5533" />
-      <path d="M89 22c2-1 4-1 6 0" stroke="#6e3f22" strokeWidth="2" strokeLinecap="round" fill="none" />
+      <path d="M33 46c-10-2-18 3-22 13-3 8-3 18 0 26 1 3 5 2 5-1-1-9 1-16 5-21 2-7 6-12 12-17z" fill="#6e3f22" />
+      <path d="M30 54c-6 2-10 7-12 13" stroke="#8a4f28" strokeWidth="3" fill="none" strokeLinecap="round" />
+
+      <rect x="36" y="64" width="8" height="22" rx="3.5" fill="#a9622f" />
+      <rect x="47" y="66" width="8" height="20" rx="3.5" fill="#a9622f" />
+      <rect x="63" y="66" width="8" height="20" rx="3.5" fill="#a9622f" />
+      <rect x="74" y="64" width="8" height="22" rx="3.5" fill="#a9622f" />
+      <rect x="36" y="84" width="8" height="6" rx="2" fill="#4a2c18" />
+      <rect x="47" y="84" width="8" height="6" rx="2" fill="#4a2c18" />
+      <rect x="63" y="84" width="8" height="6" rx="2" fill="#4a2c18" />
+      <rect x="74" y="84" width="8" height="6" rx="2" fill="#4a2c18" />
+
+      <ellipse cx="56" cy="58" rx="26" ry="16" fill="#a9622f" />
+      <ellipse cx="56" cy="64" rx="20" ry="8" fill="#c07c46" />
+      <path d="M68 46c5-12 10-21 18-27l15 8c-8 9-14 20-18 31z" fill="#a9622f" />
+
+      <ellipse cx="95" cy="19" rx="10" ry="13" fill="#a9622f" transform="rotate(26 95 19)" />
+      <ellipse cx="105" cy="26" rx="7" ry="5.5" fill="#c07c46" transform="rotate(26 105 26)" />
+      <path d="M86 8l2-8 5 9z" fill="#a9622f" />
+      <path d="M94 6l3-8 4 9z" fill="#a9622f" />
+      <path d="M84 12c3-7 9-9 14-6 3 2 4 6 3 10l-6-3z" fill="#6e3f22" />
+      <path d="M78 18c-2 10-6 20-12 28l7 4c6-9 10-19 12-28z" fill="#6e3f22" />
+      <path d="M74 20c-5 11-8 20-10 28" stroke="#4f2c14" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.7" />
+
+      <circle cx="98" cy="16" r="2" fill="#3b2f2a" />
+      <circle cx="98.6" cy="15.3" r="0.7" fill="#fff" />
+      <circle cx="108" cy="25" r="1.3" fill="#8a5533" />
+      <path d="M105 30c2 1 4 1 6-1" stroke="#7a4a26" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <path d="M92 8c2-1 4-1 6 1" stroke="#4f2c14" strokeWidth="2" fill="none" strokeLinecap="round" />
     </Art>
   );
 }
@@ -268,23 +278,32 @@ export function Turkey(props: SVGProps<SVGSVGElement>) {
 export function Rabbit(props: SVGProps<SVGSVGElement>) {
   return (
     <Art {...props}>
-      <circle cx="34" cy="58" r="9" fill="#fffaf5" />
-      <ellipse cx="56" cy="66" rx="25" ry="18" fill="#fdf7f2" />
-      <ellipse cx="52" cy="68" rx="12" ry="9" fill="#f2e9e0" />
-      <ellipse cx="74" cy="62" rx="11" ry="8" fill="#fdf7f2" />
-      <ellipse cx="82" cy="55" rx="8" ry="6" fill="#fdf7f2" />
-      <circle cx="84" cy="46" r="13" fill="#fdf7f2" />
-      <ellipse cx="79" cy="25" rx="6" ry="15" fill="#fdf7f2" transform="rotate(-8 79 25)" />
-      <ellipse cx="92" cy="24" rx="6" ry="15" fill="#fdf7f2" transform="rotate(10 92 24)" />
-      <ellipse cx="79" cy="25" rx="3" ry="10" fill="#f7bcc4" transform="rotate(-8 79 25)" />
-      <ellipse cx="92" cy="24" rx="3" ry="10" fill="#f7bcc4" transform="rotate(10 92 24)" />
-      <circle cx="80" cy="44" r="2.1" fill="#3b2f2a" />
-      <circle cx="89" cy="44" r="2.1" fill="#3b2f2a" />
-      <path d="M84 50l3 2 3-2" fill="#f2919e" />
-      <path d="M85 52v2M88 52v2" stroke="#d97f8c" strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M74 56l-9-3M74 59l-9 2" stroke="#e6d8cc" strokeWidth="1.4" strokeLinecap="round" />
-      <ellipse cx="50" cy="84" rx="9" ry="5" fill="#f2e9e0" />
-      <ellipse cx="68" cy="84" rx="9" ry="5" fill="#f2e9e0" />
+      <circle cx="29" cy="62" r="9" fill="#fffaf5" />
+      <circle cx="30" cy="61" r="5" fill="#f0e5d8" />
+
+      <ellipse cx="54" cy="66" rx="26" ry="17" fill="#fdf7f2" />
+      <ellipse cx="56" cy="70" rx="18" ry="10" fill="#f2e9e0" opacity="0.85" />
+      <ellipse cx="45" cy="84" rx="12" ry="6" fill="#f2e9e0" />
+      <ellipse cx="66" cy="84" rx="11" ry="5.5" fill="#f2e9e0" />
+
+      <ellipse cx="72" cy="58" rx="14" ry="12" fill="#fdf7f2" />
+      <circle cx="84" cy="44" r="13" fill="#fdf7f2" />
+      <circle cx="73" cy="50" r="4.5" fill="#fdf7f2" />
+
+      <ellipse cx="78" cy="24" rx="6" ry="16" fill="#fdf7f2" transform="rotate(-10 78 24)" />
+      <ellipse cx="93" cy="23" rx="6" ry="16" fill="#fdf7f2" transform="rotate(12 93 23)" />
+      <ellipse cx="78" cy="24" rx="3" ry="11" fill="#f7bcc4" transform="rotate(-10 78 24)" />
+      <ellipse cx="93" cy="23" rx="3" ry="11" fill="#f7bcc4" transform="rotate(12 93 23)" />
+
+      <circle cx="80" cy="43" r="2.2" fill="#3b2f2a" />
+      <circle cx="90" cy="43" r="2.2" fill="#3b2f2a" />
+      <circle cx="80.7" cy="42.3" r="0.7" fill="#fff" />
+      <circle cx="90.7" cy="42.3" r="0.7" fill="#fff" />
+      <path d="M84 49l2.5 2 2.5-2" fill="#f2919e" />
+      <path d="M86.5 51v2.5" stroke="#d97f8c" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M75 55l-9-3M75 58l-9 2" stroke="#e0d1c2" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M86 58c2 2 5 2 7 0" stroke="#d97f8c" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+      <ellipse cx="72" cy="83" rx="7" ry="4" fill="#f2e9e0" />
     </Art>
   );
 }
@@ -292,17 +311,26 @@ export function Rabbit(props: SVGProps<SVGSVGElement>) {
 export function Fish(props: SVGProps<SVGSVGElement>) {
   return (
     <Art {...props} noShadow>
-      <path d="M34 60c8-13 22-21 40-21 14 0 25 5 31 12-6 10-18 16-33 16-15 0-28-3-38-7z" fill="#f28b30" />
-      <path d="M36 60c-8-6-14-13-17-21 9 0 17 5 23 13z" fill="#e2762a" />
-      <path d="M62 45c-3-8-2-14 3-19 5 6 6 13 4 18z" fill="#ffb45c" />
-      <path d="M63 68c-3 7-2 13 3 18 5-6 6-13 4-18z" fill="#ffb45c" />
-      <path d="M78 59c8 1 14 5 17 11-7 3-15 1-20-3z" fill="#ffcf94" />
-      <circle cx="88" cy="54" r="4.6" fill="#fff8ee" />
-      <circle cx="89" cy="54" r="2.4" fill="#3b2f2a" />
-      <path d="M97 62c2 1 4 2 5 3" stroke="#b85a1c" strokeWidth="2" strokeLinecap="round" fill="none" />
-      <g stroke="#ffd9a8" strokeWidth="1.6" fill="none" opacity="0.8">
-        <path d="M56 56c4-3 8-3 12 0M52 63c4-3 8-3 12 0M60 48c4-3 8-3 11 0" />
+      <path d="M35 54C27 46 19 42 10 42c3 7 3 17 0 24 8 0 17-5 25-10z" fill="#e2762a" />
+      <path d="M32 54c-5-3-10-5-15-6M32 56c-5 3-10 5-15 6" stroke="#c35e17" strokeWidth="2" fill="none" strokeLinecap="round" />
+
+      <path d="M52 40c6-10 16-13 24-8-6 3-10 7-12 11z" fill="#ffb45c" />
+      <path d="M32 54c8-14 24-20 42-18 14 2 24 10 26 18-2 9-12 16-26 18-18 2-34-4-42-18z" fill="#f28b30" />
+      <path d="M40 62c12 8 30 10 44 5-10 6-28 7-42 1z" fill="#ffcf94" opacity="0.85" />
+
+      <g stroke="#d9691f" strokeWidth="1.6" fill="none" opacity="0.55">
+        <path d="M48 48c3-2 6-2 9 0M44 55c3-2 6-2 9 0M48 62c3-2 6-2 9 0M58 42c3-2 6-2 9 0M56 50c3-2 6-2 9 0M52 58c3-2 6-2 9 0M62 66c3-2 6-2 9 0" />
       </g>
+      <path d="M80 40c-4 6-4 20 1 28" stroke="#d9691f" strokeWidth="2.4" fill="none" />
+      <path d="M62 62c3 6 8 9 13 9-4-4-6-7-7-11z" fill="#ffb45c" />
+
+      <circle cx="88" cy="48" r="4.5" fill="#fff8ee" />
+      <circle cx="89" cy="48" r="2.4" fill="#3b2f2a" />
+      <circle cx="90" cy="47" r="0.9" fill="#fff" />
+      <path d="M99 57c1 1 2 2 2 3" stroke="#b85a1c" strokeWidth="2" strokeLinecap="round" fill="none" />
+
+      <circle cx="108" cy="40" r="3" fill="none" stroke="#bfe8fa" strokeWidth="1.6" opacity="0.9" />
+      <circle cx="114" cy="33" r="2" fill="none" stroke="#bfe8fa" strokeWidth="1.4" opacity="0.8" />
     </Art>
   );
 }
