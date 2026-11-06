@@ -34,10 +34,6 @@ export function Terrain() {
           <stop offset="0.45" stopColor="#9ddc84" />
           <stop offset="1" stopColor="#7bc663" />
         </linearGradient>
-        <linearGradient id="farm-path" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#eeddaf" />
-          <stop offset="1" stopColor="#ddc189" />
-        </linearGradient>
       </defs>
 
       <rect width="1600" height="1000" fill="url(#farm-sky)" />
@@ -50,28 +46,6 @@ export function Terrain() {
       <path
         d="M0 296 Q 340 246 660 284 T 1200 280 Q 1440 252 1600 292 V 1000 H 0 Z"
         fill="url(#farm-meadow)"
-      />
-
-      {/* toprak yol: ahırdan aşağıya */}
-      <path
-        d="M250 470 C 400 520 520 610 600 760 C 650 860 690 940 700 1000 L 840 1000 C 820 930 780 840 730 750 C 650 600 520 500 380 450 Z"
-        fill="url(#farm-path)"
-      />
-      <path
-        d="M250 470 C 400 520 520 610 600 760 C 650 860 690 940 700 1000"
-        fill="none"
-        stroke="#d8bd83"
-        strokeWidth="7"
-        strokeLinecap="round"
-        opacity="0.5"
-      />
-      <path
-        d="M380 450 C 520 500 650 600 730 750"
-        fill="none"
-        stroke="#d8bd83"
-        strokeWidth="6"
-        strokeLinecap="round"
-        opacity="0.45"
       />
 
       {/* çayır dokusu */}
@@ -528,23 +502,78 @@ export function Pond() {
   );
 }
 
-/** Arı kovanı: direk üstünde altın renkli kovan. */
+/** Arı kovanı: daldan sarkan, altın halkalı kovan. */
 export function Hive() {
   return (
-    <svg className="farm-art" viewBox="0 0 130 220" aria-hidden="true" focusable="false">
-      <ellipse cx="64" cy="210" rx="34" ry="6" fill="#2b4a22" opacity="0.16" />
-      <rect x="54" y="148" width="18" height="58" fill={WOOD_DARK} />
-      <rect x="26" y="52" width="76" height="25" rx="4" fill="#f4b942" />
-      <rect x="23" y="79" width="82" height="27" rx="4" fill="#e8a72f" />
-      <rect x="26" y="108" width="76" height="27" rx="4" fill="#f4b942" />
-      <rect x="29" y="137" width="70" height="19" rx="4" fill="#e8a72f" />
-      <path d="M14 56 L64 24 L112 56 Z" fill={ROOF_RED} />
-      <path d="M14 56 L64 24 L112 56 L104 56 L64 32 L22 56 Z" fill={ROOF_DARK} opacity="0.5" />
-      <rect x="51" y="120" width="24" height="13" rx="6" fill="#5b3a31" />
-      <circle cx="64" cy="90" r="4" fill="#5b3a31" opacity="0.4" />
-      <g fill="#3b3b3b" opacity="0.75">
-        <ellipse cx="24" cy="70" rx="4" ry="2.6" />
-        <ellipse cx="108" cy="100" rx="4" ry="2.6" />
+    <svg className="farm-art" viewBox="0 0 240 300" aria-hidden="true" focusable="false">
+      {/* gölge */}
+      <ellipse cx="146" cy="288" rx="56" ry="8" fill="#2b4a22" opacity="0.16" />
+
+      {/* dal */}
+      <path
+        d="M-12 58 C 30 44 62 52 96 46 C 128 40 158 46 188 38 C 210 32 228 34 252 42"
+        fill="none"
+        stroke="#7a4a26"
+        strokeWidth="13"
+        strokeLinecap="round"
+      />
+      <path
+        d="M-8 52 C 32 40 62 47 96 41 C 128 35 158 41 188 33 C 210 27 228 29 250 37"
+        fill="none"
+        stroke="#9a6234"
+        strokeWidth="4"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+
+      {/* yapraklar */}
+      <g fill="#6fb344" stroke="#4e8a2f" strokeWidth="2">
+        <path d="M42 46 C 20 24 22 4 44 16 C 58 24 58 38 52 50 Z" />
+        <path d="M74 42 C 58 18 64 2 84 14 C 96 22 94 36 86 46 Z" />
+        <path d="M108 38 C 96 12 108 0 124 12 C 134 20 130 34 120 42 Z" />
+        <path d="M154 40 C 146 14 160 2 176 14 C 186 22 180 36 168 44 Z" />
+        <path d="M190 34 C 184 8 198 -2 214 10 C 224 18 218 32 206 40 Z" />
+        <path d="M22 54 C 4 68 2 86 20 82 C 34 76 38 62 32 52 Z" />
+        <path d="M60 54 C 46 72 48 90 66 84 C 78 78 80 64 72 52 Z" />
+        <path d="M140 50 C 132 70 138 86 154 78 C 164 72 162 58 152 48 Z" />
+        <path d="M208 46 C 202 66 210 80 224 72 C 234 66 230 52 220 44 Z" />
+      </g>
+      <g fill="none" stroke="#4e8a2f" strokeWidth="1.6" opacity="0.65">
+        <path d="M42 46 C 40 34 42 24 46 18" />
+        <path d="M74 42 C 74 30 78 20 82 16" />
+        <path d="M108 38 C 110 26 116 16 121 13" />
+        <path d="M154 40 C 156 28 162 18 172 15" />
+        <path d="M190 34 C 194 22 202 14 210 11" />
+      </g>
+
+      {/* askı */}
+      <path d="M150 48 C 151 62 150 76 149 90" fill="none" stroke="#7a4a26" strokeWidth="6" strokeLinecap="round" />
+
+      {/* kovan gövdesi: alttan üste halkalar */}
+      <g stroke="#7a3f1d" strokeWidth="4.5">
+        <ellipse cx="146" cy="252" rx="48" ry="20" fill="#f2b02a" />
+        <ellipse cx="146" cy="233" rx="57" ry="21" fill="#ffc733" />
+        <ellipse cx="146" cy="214" rx="63" ry="22" fill="#f7b622" />
+        <ellipse cx="146" cy="195" rx="67" ry="22" fill="#ffcd3a" />
+        <ellipse cx="146" cy="176" rx="68" ry="22" fill="#f7b622" />
+        <ellipse cx="146" cy="157" rx="65" ry="22" fill="#ffcd3a" />
+        <ellipse cx="146" cy="138" rx="60" ry="21" fill="#f7b622" />
+        <ellipse cx="146" cy="120" rx="53" ry="20" fill="#ffd24a" />
+        <ellipse cx="146" cy="104" rx="45" ry="18" fill="#f7b52a" />
+      </g>
+
+      {/* giriş deliği */}
+      <ellipse cx="146" cy="207" rx="30" ry="36" fill="#211a16" stroke="#5a2f18" strokeWidth="5" />
+      <ellipse cx="137" cy="196" rx="6" ry="10" fill="#4a3a30" opacity="0.55" />
+
+      {/* parıltılar */}
+      <g fill="#fff2b0">
+        <ellipse cx="118" cy="118" rx="12" ry="5" opacity="0.7" />
+        <ellipse cx="108" cy="156" rx="10" ry="4" opacity="0.6" />
+        <ellipse cx="100" cy="194" rx="8" ry="3.5" opacity="0.5" />
+        <ellipse cx="120" cy="230" rx="9" ry="4" opacity="0.45" />
+        <circle cx="132" cy="142" r="3" opacity="0.55" />
+        <circle cx="164" cy="182" r="2.5" opacity="0.5" />
       </g>
     </svg>
   );

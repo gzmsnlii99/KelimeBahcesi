@@ -382,12 +382,6 @@ export function Farm() {
             </span>
           ))}
 
-          {placedAnimals.length === 0 ? (
-            <p className="farm-empty-hint">
-              Her hayvanın bir yuvası var. Oyna'da doğru cevap yap, ilk hayvanın gelsin! 🐣
-            </p>
-          ) : null}
-
           {placedAnimals.map((animal) => {
             const AnimalArt = FARM_ANIMAL_ART[animal.id];
             const FoodArt = FARM_FOOD_ART[animal.food];
