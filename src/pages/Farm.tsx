@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -97,6 +98,8 @@ export function Farm() {
   const eatTimer = useRef<number | null>(null);
   const homeTimer = useRef<number | null>(null);
   const visitRef = useRef(false);
+  const fitInner = useRef<HTMLDivElement | null>(null);
+  const [fit, setFit] = useState({ active: false, scale: 1, height: 0 });
 
   const farm = storedFarm ?? EMPTY;
   // Çiftlik ilerlemesi = Oyna'da yapılan doğru cevap sayısı.
@@ -132,6 +135,38 @@ export function Farm() {
     },
     [],
   );
+
+  // Çiftlik tek ekrana sığsın: masaüstünde tüm sayfayı görünür yüksekliğe ölçekle.
+  useLayoutEffect(() => {
+    const el = fitInner.current;
+    if (!el) return;
+
+    const update = () => {
+      if (window.innerWidth < 821) {
+        setFit((prev) => (prev.active ? { active: false, scale: 1, height: 0 } : prev));
+        return;
+      }
+      const natural = el.offsetHeight;
+      if (!natural) return;
+      const available = window.innerHeight - 2;
+      const scale = Math.min(1, available / natural);
+      const height = Math.min(available, Math.floor(natural * scale));
+      setFit((prev) =>
+        prev.active && Math.abs(prev.scale - scale) < 0.002 && prev.height === height
+          ? prev
+          : { active: true, scale, height },
+      );
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
 
   if (!profile) {
     return (
@@ -255,7 +290,16 @@ export function Farm() {
         : 'Her ziyarette acıkırlar. Yiyecek paneline ya da hayvana dokunup doyur.';
 
   return (
-    <div className="screen farm-screen">
+    <div
+      className={`farm-fit ${fit.active ? 'is-fit' : ''}`}
+      style={fit.active ? { height: `${fit.height}px` } : undefined}
+    >
+      <div
+        className="farm-fit__inner"
+        ref={fitInner}
+        style={fit.active ? { transform: `scale(${fit.scale})` } : undefined}
+      >
+        <div className="screen farm-screen">
       <header className="topbar">
         <button
           type="button"
@@ -513,6 +557,8 @@ export function Farm() {
           })}
         </div>
       </section>
+      </div>
+      </div>
     </div>
   );
 }

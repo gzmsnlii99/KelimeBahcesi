@@ -1663,6 +1663,30 @@ ul {
 }
 
 /* ——— Çiftlik ——— */
+.farm-fit {
+  width: 100%;
+}
+
+.farm-fit.is-fit {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.farm-fit__inner {
+  width: 100%;
+}
+
+.farm-fit.is-fit .farm-fit__inner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: 100%;
+  transform-origin: top center;
+}
+
 .farm-screen {
   width: min(1320px, 100%);
   gap: 0.9rem;
