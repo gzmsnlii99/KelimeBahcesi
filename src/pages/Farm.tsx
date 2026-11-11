@@ -342,7 +342,6 @@ export function Farm() {
 
           <div className="farm-decor" aria-hidden="true">
             <Bush className="farm-bush--a" />
-            <Bush className="farm-bush--b" />
 
             {FARM_HOMES.map((home) => {
               const Art = HOME_ART[home.art];

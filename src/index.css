@@ -1878,12 +1878,6 @@ ul {
   width: 11%;
 }
 
-.farm-bush--b {
-  left: 84%;
-  top: 41%;
-  width: 10%;
-}
-
 .farm-flower {
   position: absolute;
   font-size: 1.9cqw;
@@ -1974,7 +1968,7 @@ ul {
   left: var(--x);
   top: var(--y);
   transform: translate(-50%, -50%);
-  width: calc(clamp(64px, 12.2cqw, 158px) * var(--size, 1));
+  width: calc(clamp(64px, 11.3cqw, 158px) * var(--size, 1));
   padding: 0;
   background: none;
   border: 0;
@@ -2561,12 +2555,6 @@ ul {
     width: 15%;
   }
 
-  .farm-bush--b {
-    left: 85%;
-    top: 62%;
-    width: 14%;
-  }
-
   .farm-cloud--a {
     left: 12%;
     top: 5%;
@@ -2597,7 +2585,7 @@ ul {
   .farm-animal {
     left: var(--mx);
     top: var(--my);
-    width: calc(clamp(54px, 16.8cqw, 118px) * var(--size, 1));
+    width: calc(clamp(54px, 15.6cqw, 118px) * var(--size, 1));
   }
 
   .farm-animal__want {

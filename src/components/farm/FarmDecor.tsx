@@ -570,91 +570,112 @@ export function Pond() {
   );
 }
 
-/** Arı kovanı: daldan sarkan, ahşap kapaklı, altın halkalı kovan. */
+/** Arı kovanı: gövdesi, tacı ve dalıyla bir ağaç; kovan dalından sarkar. */
 export function Hive() {
   return (
-    <svg className="farm-art" viewBox="0 0 300 340" aria-hidden="true" focusable="false">
-      <ellipse cx="154" cy="330" rx="58" ry="6" fill="#2b4a22" opacity="0.12" />
+    <svg className="farm-art" viewBox="0 0 300 400" aria-hidden="true" focusable="false">
+      {/* gölge */}
+      <ellipse cx="196" cy="390" rx="106" ry="10" fill="#2b4a22" opacity="0.14" />
 
-      {/* dal */}
+      {/* gövde */}
       <path
-        d="M-8 48 C 42 34 92 46 152 36 C 210 26 252 34 310 26"
-        fill="none"
-        stroke="#7a4a26"
-        strokeWidth="16"
-        strokeLinecap="round"
+        d="M198 388 C 193 330 196 262 202 208 L 205 130 L 229 130 L 232 210 C 238 264 240 332 236 388 Z"
+        fill="#8a5a2b"
+        stroke="#6b431f"
+        strokeWidth="4"
       />
       <path
-        d="M-6 42 C 44 29 92 41 152 31 C 210 21 252 29 308 21"
-        fill="none"
-        stroke="#a9744f"
-        strokeWidth="4.5"
-        strokeLinecap="round"
-        opacity="0.85"
+        d="M206 384 C 202 328 205 262 210 210 L 212 138 L 220 138 L 222 212 C 227 264 229 330 225 384 Z"
+        fill="#a9744f"
+        opacity="0.5"
       />
-      <g stroke="#5a3418" strokeWidth="2.2" strokeLinecap="round" opacity="0.35">
-        <path d="M18 39v11M54 36v9M96 38v8M186 27v10M232 27v9M274 23v10" />
+      <g stroke="#6b431f" strokeWidth="3" strokeLinecap="round" opacity="0.4">
+        <path d="M214 168c4 24 3 48 1 70M222 244c3 20 3 42 1 58M212 316c2 14 2 30 1 44" />
       </g>
 
-      {/* yapraklar */}
+      {/* kökler */}
+      <path d="M198 372c-16 8-32 14-44 20 16 5 34 2 48-4z" fill="#8a5a2b" stroke="#6b431f" strokeWidth="3" />
+      <path d="M236 372c16 8 30 14 40 20-14 5-30 2-42-4z" fill="#8a5a2b" stroke="#6b431f" strokeWidth="3" />
+
+      {/* taç */}
+      <g fill="#4f9b4b">
+        <circle cx="96" cy="66" r="34" />
+        <circle cx="138" cy="44" r="31" />
+        <circle cx="182" cy="44" r="33" />
+        <circle cx="220" cy="66" r="32" />
+        <circle cx="252" cy="92" r="26" />
+        <circle cx="66" cy="100" r="25" />
+      </g>
       <g fill="#5aa85f">
-        <circle cx="30" cy="58" r="17" />
-        <circle cx="52" cy="45" r="13" />
-        <circle cx="66" cy="61" r="14" />
-        <circle cx="106" cy="52" r="12" />
-        <circle cx="122" cy="38" r="10" />
-        <circle cx="214" cy="46" r="13" />
-        <circle cx="238" cy="57" r="15" />
-        <circle cx="262" cy="45" r="12" />
+        <circle cx="112" cy="74" r="19" />
+        <circle cx="158" cy="60" r="18" />
+        <circle cx="200" cy="82" r="17" />
+        <circle cx="240" cy="100" r="15" />
+        <circle cx="78" cy="92" r="14" />
       </g>
       <g fill="#69b96c">
-        <circle cx="42" cy="50" r="8" />
-        <circle cx="226" cy="54" r="8" />
-        <circle cx="114" cy="46" r="7" />
+        <circle cx="124" cy="52" r="11" />
+        <circle cx="176" cy="74" r="10" />
+        <circle cx="214" cy="98" r="9" />
       </g>
-      <g fill="#3f7a2e" opacity="0.85">
-        <circle cx="30" cy="66" r="4" />
-        <circle cx="240" cy="66" r="4" />
+      <g fill="#356523" opacity="0.75">
+        <circle cx="100" cy="112" r="7" />
+        <circle cx="150" cy="116" r="6" />
+        <circle cx="200" cy="116" r="6" />
+        <circle cx="240" cy="120" r="5" />
+      </g>
+
+      {/* dal */}
+      <path d="M210 158 C 180 148 142 136 104 124" fill="none" stroke="#7a4a26" strokeWidth="13" strokeLinecap="round" />
+      <path d="M208 152 C 180 142 142 130 106 118" fill="none" stroke="#a9744f" strokeWidth="3.5" strokeLinecap="round" opacity="0.8" />
+      <g fill="#5aa85f">
+        <circle cx="150" cy="134" r="9" />
+        <circle cx="132" cy="152" r="7" />
+        <circle cx="178" cy="143" r="7" />
       </g>
 
       {/* askı kayışları */}
-      <path d="M128 40 C 129 58 130 70 132 88" stroke="#7a4a26" strokeWidth="6" fill="none" strokeLinecap="round" />
-      <path d="M182 30 C 182 50 181 68 180 86" stroke="#7a4a26" strokeWidth="6" fill="none" strokeLinecap="round" />
+      <path d="M112 128 C 112 144 112 156 113 168" stroke="#7a4a26" strokeWidth="6" fill="none" strokeLinecap="round" />
+      <path d="M166 140 C 166 152 165 162 164 174" stroke="#7a4a26" strokeWidth="6" fill="none" strokeLinecap="round" />
 
       {/* üst tahta */}
-      <rect x="104" y="80" width="100" height="15" rx="6" fill={WOOD} stroke="#7a4a26" strokeWidth="4" />
-      <circle cx="115" cy="87" r="2" fill="#7a4a26" opacity="0.45" />
-      <circle cx="193" cy="87" r="2" fill="#7a4a26" opacity="0.45" />
+      <rect x="88" y="166" width="96" height="15" rx="6" fill={WOOD} stroke="#7a4a26" strokeWidth="4" />
+      <circle cx="99" cy="173" r="2" fill="#7a4a26" opacity="0.45" />
+      <circle cx="173" cy="173" r="2" fill="#7a4a26" opacity="0.45" />
 
       {/* kovan halkaları */}
       <g stroke="#7a4a26" strokeWidth="5">
-        <ellipse cx="154" cy="280" rx="48" ry="17" fill="#e8a62c" />
-        <ellipse cx="154" cy="262" rx="60" ry="19" fill="#f2b53a" />
-        <ellipse cx="154" cy="243" rx="70" ry="20" fill="#ffc94a" />
-        <ellipse cx="154" cy="223" rx="76" ry="21" fill="#f2b53a" />
-        <ellipse cx="154" cy="202" rx="78" ry="21" fill="#ffc94a" />
-        <ellipse cx="154" cy="181" rx="75" ry="21" fill="#f2b53a" />
-        <ellipse cx="154" cy="160" rx="69" ry="20" fill="#ffc94a" />
-        <ellipse cx="154" cy="140" rx="60" ry="19" fill="#f2b53a" />
-        <ellipse cx="154" cy="121" rx="50" ry="18" fill="#ffc94a" />
-        <ellipse cx="154" cy="104" rx="42" ry="15" fill="#e8a62c" />
+        <ellipse cx="136" cy="345" rx="44" ry="14" fill="#e8a62c" />
+        <ellipse cx="136" cy="329" rx="56" ry="17" fill="#f2b53a" />
+        <ellipse cx="136" cy="311" rx="66" ry="18" fill="#ffc94a" />
+        <ellipse cx="136" cy="293" rx="73" ry="19" fill="#f2b53a" />
+        <ellipse cx="136" cy="274" rx="76" ry="19" fill="#ffc94a" />
+        <ellipse cx="136" cy="255" rx="74" ry="19" fill="#f2b53a" />
+        <ellipse cx="136" cy="236" rx="69" ry="18" fill="#ffc94a" />
+        <ellipse cx="136" cy="219" rx="62" ry="17" fill="#f2b53a" />
+        <ellipse cx="136" cy="202" rx="52" ry="16" fill="#ffc94a" />
+        <ellipse cx="136" cy="186" rx="43" ry="13" fill="#e8a62c" />
       </g>
 
       {/* giriş deliği + tünek */}
-      <ellipse cx="154" cy="210" rx="27" ry="30" fill="#241a14" stroke="#5a3418" strokeWidth="6" />
-      <path d="M152 184c8 4 13 13 13 23" stroke="#5a3a2c" strokeWidth="3" fill="none" opacity="0.55" />
-      <rect x="124" y="238" width="60" height="11" rx="4" fill={WOOD} stroke="#7a4a26" strokeWidth="4" />
+      <ellipse cx="136" cy="278" rx="26" ry="28" fill="#241a14" stroke="#5a3418" strokeWidth="6" />
+      <path d="M134 252c8 4 13 13 13 23" stroke="#5a3a2c" strokeWidth="3" fill="none" opacity="0.5" />
+      <rect x="106" y="300" width="60" height="10" rx="4" fill={WOOD} stroke="#7a4a26" strokeWidth="4" />
 
       {/* alt tahta */}
-      <ellipse cx="154" cy="298" rx="48" ry="12" fill={WOOD_LIGHT} stroke="#7a4a26" strokeWidth="5" />
-      <ellipse cx="154" cy="296" rx="38" ry="7" fill="#e0bb86" opacity="0.6" />
+      <ellipse cx="136" cy="360" rx="42" ry="11" fill={WOOD_LIGHT} stroke="#7a4a26" strokeWidth="5" />
 
       {/* parıltılar */}
       <g fill="#fff2b0" opacity="0.5">
-        <ellipse cx="116" cy="138" rx="11" ry="4" />
-        <ellipse cx="104" cy="182" rx="9" ry="3.5" />
-        <ellipse cx="114" cy="244" rx="8" ry="3" />
-        <circle cx="130" cy="160" r="2.5" />
+        <ellipse cx="100" cy="232" rx="10" ry="4" />
+        <ellipse cx="92" cy="272" rx="8" ry="3.5" />
+        <ellipse cx="100" cy="310" rx="7" ry="3" />
+        <circle cx="112" cy="250" r="2.5" />
+      </g>
+
+      {/* çimen */}
+      <g stroke="#5aa85f" strokeWidth="3.5" strokeLinecap="round" fill="none">
+        <path d="M60 388v-12M67 388v-17M74 388v-9M270 386v-11M277 386v-15" />
       </g>
     </svg>
   );
