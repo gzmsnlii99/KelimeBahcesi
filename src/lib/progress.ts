@@ -52,6 +52,21 @@ export function learnedInCategory(
 }
 
 /**
+ * Vahşi hayvan ilerlemesi. Çiftlikte besleme açılması buna bağlıdır.
+ */
+export function learnedWildAnimals(
+  words: Word[],
+  stats: WordStat[],
+  profileId: string,
+): { learned: number; total: number } {
+  const wild = words.filter((w) => w.wild && !w.hidden);
+  const learned = wild.filter((w) =>
+    stats.some((s) => s.profileId === profileId && s.wordId === w.id && s.learned),
+  ).length;
+  return { learned, total: wild.length };
+}
+
+/**
  * Seviye 1'in %80'i öğrenilince seviye 2, sonra seviye 3 açılır.
  * Profil maxLevel üst sınırı da uygulanır.
  */
@@ -61,7 +76,7 @@ export function getUnlockedLevel(
   profileId: string,
   profileMaxLevel: WordLevel,
 ): WordLevel {
-  const level1 = words.filter((w) => w.level === 1 && !w.hidden);
+  const level1 = words.filter((w) => w.level === 1 && !w.hidden && !w.wild);
   const learned1 = level1.filter((w) =>
     stats.some((s) => s.profileId === profileId && s.wordId === w.id && s.learned),
   ).length;
@@ -70,7 +85,7 @@ export function getUnlockedLevel(
   let unlocked: WordLevel = 1;
   if (ratio1 >= 0.8) {
     unlocked = 2;
-    const level2 = words.filter((w) => w.level === 2 && !w.hidden);
+    const level2 = words.filter((w) => w.level === 2 && !w.hidden && !w.wild);
     const learned2 = level2.filter((w) =>
       stats.some((s) => s.profileId === profileId && s.wordId === w.id && s.learned),
     ).length;

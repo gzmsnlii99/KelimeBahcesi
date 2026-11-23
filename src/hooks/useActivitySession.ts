@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { parseCategoryParam } from '../lib/activity';
+import { isFarmComplete } from '../lib/farm';
 import { getGrowthStage, pickWeightedWords } from '../lib/progress';
 import {
   selectActiveProfile,
@@ -31,7 +32,11 @@ export function useActivitySession(activity: ActivityType) {
   const questions = useMemo(() => {
     if (!profile) return [] as Word[];
     const { wordStats } = useAppStore.getState();
-    return pickWeightedWords(words, wordStats, profile.id, settings.questionsPerSession, {
+    // Vahşi hayvanlar, tüm çiftlik hayvanları bahçeye yerleşince sorulmaya başlar.
+    const pool = isFarmComplete(useAppStore.getState().farms[profile.id])
+      ? words
+      : words.filter((w) => !w.wild);
+    return pickWeightedWords(pool, wordStats, profile.id, settings.questionsPerSession, {
       categories,
       maxLevel: profile.maxLevel,
     });

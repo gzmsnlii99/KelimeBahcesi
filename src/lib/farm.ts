@@ -12,10 +12,22 @@ export interface FarmAnimalStatus extends FarmAnimal {
 }
 
 /** Oyunun aşaması: hayvan toplama → besleme → açlık göstergesi. */
-export function getFarmStage(farm: FarmState, allUnlocked: boolean, allPlaced: boolean): FarmStage {
+export function getFarmStage(
+  farm: FarmState,
+  allUnlocked: boolean,
+  allPlaced: boolean,
+  wildLearned: boolean,
+): FarmStage {
   if (farm.hungerStage) return 'hunger';
-  if (allUnlocked && allPlaced) return 'feed';
+  // Besleme, vahşi hayvanlar Oyna'da öğrenildikten sonra açılır.
+  if (allUnlocked && allPlaced && wildLearned) return 'feed';
   return 'collect';
+}
+
+/** Tüm çiftlik hayvanları bahçeye yerleşti mi? */
+export function isFarmComplete(farm: FarmState | undefined): boolean {
+  if (!farm) return false;
+  return FARM_ANIMALS.every((animal) => farm.placed.includes(animal.id));
 }
 
 export function getAnimalStatuses(farm: FarmState, progress: number): FarmAnimalStatus[] {

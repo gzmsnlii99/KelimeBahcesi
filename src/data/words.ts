@@ -11,6 +11,8 @@ export interface Word {
   /** Varsayılan kelimeler gizlenebilir, silinmez. */
   isCustom?: boolean;
   hidden?: boolean;
+  /** Vahşi hayvan: Oyna'da yalnızca çiftlik tamamlanınca sorulur. */
+  wild?: boolean;
 }
 
 /** Türkçe karakterleri ASCII id için sadeleştirir. */
@@ -28,7 +30,15 @@ export function toWordId(text: string): string {
     .replace(/^-|-$/g, '');
 }
 
-const RAW: Array<[string, string, CategoryId, WordLevel]> = [
+type RawWord = [
+  text: string,
+  emoji: string,
+  category: CategoryId,
+  level: WordLevel,
+  wild?: boolean,
+];
+
+const RAW: RawWord[] = [
   // hayvanlar
   ['kedi', '🐱', 'hayvanlar', 1],
   ['köpek', '🐶', 'hayvanlar', 1],
@@ -40,6 +50,31 @@ const RAW: Array<[string, string, CategoryId, WordLevel]> = [
   ['kurbağa', '🐸', 'hayvanlar', 2],
   ['arı', '🐝', 'hayvanlar', 2],
   ['kaplumbağa', '🐢', 'hayvanlar', 3],
+  // bahçemdeki çiftlik hayvanları — Oyna'da hayvan sorularına eklenir
+  ['tavuk', '🐔', 'hayvanlar', 1],
+  ['koyun', '🐑', 'hayvanlar', 1],
+  ['ördek', '🦆', 'hayvanlar', 1],
+  ['horoz', '🐓', 'hayvanlar', 1],
+  ['keçi', '🐐', 'hayvanlar', 2],
+  ['civciv', '🐤', 'hayvanlar', 1],
+  ['hindi', '🦃', 'hayvanlar', 2],
+  // vahşi hayvanlar — tüm çiftlik hayvanları bahçeye yerleşince açılır
+  ['aslan', '🦁', 'hayvanlar', 1, true],
+  ['fil', '🐘', 'hayvanlar', 1, true],
+  ['zürafa', '🦒', 'hayvanlar', 1, true],
+  ['maymun', '🐒', 'hayvanlar', 1, true],
+  ['kaplan', '🐯', 'hayvanlar', 1, true],
+  ['su aygırı', '🦛', 'hayvanlar', 1, true],
+  ['timsah', '🐊', 'hayvanlar', 1, true],
+  ['kutup ayısı', '🐻‍❄️', 'hayvanlar', 1, true],
+  ['panda', '🐼', 'hayvanlar', 1, true],
+  ['kanguru', '🦘', 'hayvanlar', 1, true],
+  ['zebra', '🦓', 'hayvanlar', 1, true],
+  ['koala', '🐨', 'hayvanlar', 1, true],
+  ['deve', '🐫', 'hayvanlar', 1, true],
+  ['gergedan', '🦏', 'hayvanlar', 1, true],
+  ['yunus', '🐬', 'hayvanlar', 1, true],
+  ['penguen', '🐧', 'hayvanlar', 1, true],
   // yiyecekler
   ['elma', '🍎', 'yiyecekler', 1],
   ['muz', '🍌', 'yiyecekler', 1],
@@ -97,7 +132,7 @@ const RAW: Array<[string, string, CategoryId, WordLevel]> = [
   ['yaprak', '🍃', 'doga', 3],
 ];
 
-export const DEFAULT_WORDS: Word[] = RAW.map(([text, emoji, category, level]) => ({
+export const DEFAULT_WORDS: Word[] = RAW.map(([text, emoji, category, level, wild]) => ({
   id: toWordId(text),
   text,
   emoji,
@@ -105,6 +140,10 @@ export const DEFAULT_WORDS: Word[] = RAW.map(([text, emoji, category, level]) =>
   level,
   isCustom: false,
   hidden: false,
+  ...(wild ? { wild: true } : {}),
 }));
+
+/** Vahşi hayvan kelimeleri (çiftlik tamamlanınca Oyna'da açılır). */
+export const WILD_WORDS: Word[] = DEFAULT_WORDS.filter((w) => w.wild);
 
 export const DEFAULT_WORD_COUNT = DEFAULT_WORDS.length;

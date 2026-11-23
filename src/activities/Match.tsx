@@ -38,6 +38,14 @@ export function Match() {
 
   const choices: Word[] = useMemo(() => {
     if (!current) return [];
+    // Hayvan sorularında iki hayvan göster: doğru cevap + bir çeldirici hayvan.
+    if (current.category === 'hayvanlar') {
+      const animals = words.filter((w) => w.category === 'hayvanlar');
+      const distractor =
+        pickDistractors(current, animals, 1, true)[0] ??
+        pickDistractors(current, words, 1, false)[0];
+      return distractor ? shuffle([current, distractor]) : [current];
+    }
     const distractors = pickDistractors(current, words, 2, hardMode);
     return shuffle([current, ...distractors]);
   }, [current, hardMode, words]);
@@ -120,7 +128,7 @@ export function Match() {
           <AnimatePresence mode="wait">
             <motion.div
               key={roundKey}
-              className="match-choices"
+              className={`match-choices ${choices.length === 2 ? 'match-choices--pair' : ''}`}
               role="group"
               aria-label="Seçenekler"
               initial={settings.simpleMode ? false : { opacity: 0 }}

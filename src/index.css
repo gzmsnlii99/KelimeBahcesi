@@ -1662,6 +1662,16 @@ ul {
   }
 }
 
+/* Hayvan eşleştirmede iki seçenek: doğru hayvan + çeldirici hayvan. */
+.match-choices.match-choices--pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 520px;
+}
+
+.match-choices.match-choices--pair .word-card {
+  min-height: 190px;
+}
+
 /* ——— Çiftlik ——— */
 .farm-fit {
   width: 100%;
@@ -1748,7 +1758,7 @@ ul {
 
 @media (min-width: 821px) {
   .farm-main--feeding {
-    grid-template-columns: minmax(0, 1fr) 236px;
+    grid-template-columns: minmax(0, 1fr) 300px;
   }
 
   /* Yiyecek paneli yokken sahne tüm genişliği kullanır. */
@@ -1914,10 +1924,11 @@ ul {
 /* ——— Yuva tabelaları ——— */
 .farm-sign {
   position: absolute;
-  left: var(--sx);
-  top: var(--sy);
-  transform: translate(-50%, -50%);
+  left: 50%;
+  top: calc(var(--sign-top, 0) * 100%);
+  transform: translate(-50%, calc(-100% - 2px));
   z-index: 2;
+  pointer-events: none;
   padding: 0.1em 0.45em 0.2em;
   border-radius: 8px;
   border: 2px solid rgba(92, 58, 28, 0.3);
@@ -1954,10 +1965,10 @@ ul {
 @keyframes farm-sign-pulse {
   0%,
   100% {
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, calc(-100% - 2px)) scale(1);
   }
   45% {
-    transform: translate(-50%, -54%) scale(1.12);
+    transform: translate(-50%, calc(-100% - 7px)) scale(1.12);
   }
 }
 
@@ -2284,7 +2295,7 @@ ul {
 
 .farm-tray__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
   gap: 0.6rem;
 }
 
@@ -2295,8 +2306,8 @@ ul {
   align-items: center;
   justify-content: flex-end;
   gap: 0.05rem;
-  min-height: 104px;
-  padding: 0.4rem 0.2rem 0.3rem;
+  min-height: 118px;
+  padding: 0.45rem 0.25rem 0.35rem;
   border-radius: 20px;
   background: color-mix(in srgb, white 62%, var(--surface));
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.05);
@@ -2308,20 +2319,21 @@ ul {
 }
 
 .farm-portrait__art {
-  width: 76%;
+  width: 74%;
+  max-width: 124px;
   height: auto;
   display: block;
 }
 
 .farm-portrait__name {
-  font-size: 0.76rem;
+  font-size: 0.85rem;
   color: var(--ink-soft);
   text-align: center;
   line-height: 1.1;
 }
 
 .farm-portrait__home {
-  font-size: 0.62rem;
+  font-size: 0.7rem;
   color: color-mix(in srgb, var(--ink-soft) 78%, white);
   text-align: center;
   line-height: 1.1;
@@ -2383,11 +2395,93 @@ ul {
   font-family: var(--font-display);
 }
 
+/* ——— Vahşi hayvan ilerlemesi ——— */
+.farm-wild {
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 0.6rem 0.9rem 0.75rem;
+  box-shadow: var(--shadow);
+  border: 2px dashed color-mix(in srgb, var(--primary) 55%, white);
+}
+
+.farm-wild__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.farm-wild__head h2 {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.farm-wild__count {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.farm-wild__hint {
+  margin: 0.15rem 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.farm-wild__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 0.45rem;
+}
+
+.farm-wild__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-height: 74px;
+  padding: 0.35rem 0.2rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, white 58%, var(--surface));
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
+  text-align: center;
+}
+
+.farm-wild__emoji {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.farm-wild__name {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  line-height: 1.05;
+}
+
+.farm-wild__badge {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 0.62rem;
+  line-height: 1;
+}
+
+.farm-wild__item.is-learned {
+  background: color-mix(in srgb, var(--success) 16%, white);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 55%, white);
+}
+
+.farm-wild__item.is-learned .farm-wild__name {
+  color: var(--ink);
+}
+
 /* ——— Yiyecek paneli ——— */
 .farm-food-panel {
   background: var(--surface);
   border-radius: 24px;
-  padding: 0.8rem 0.85rem 0.9rem;
+  padding: 0.85rem 0.9rem 0.95rem;
   box-shadow: var(--shadow);
 }
 
@@ -2395,17 +2489,17 @@ ul {
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.6rem;
 }
 
 .farm-food-panel__head h2 {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 1.15rem;
 }
 
 .farm-food-panel__hint {
   margin-left: auto;
-  font-size: 0.66rem;
+  font-size: 0.7rem;
   color: var(--ink-soft);
   white-space: nowrap;
 }
@@ -2413,17 +2507,17 @@ ul {
 .farm-food-panel__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .farm-food {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  min-height: 54px;
-  padding: 0.25rem 0.35rem;
-  border-radius: 13px;
+  gap: 0.5rem;
+  min-height: 78px;
+  padding: 0.35rem 0.45rem;
+  border-radius: 16px;
   background: color-mix(in srgb, white 55%, var(--surface));
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
   text-align: left;
@@ -2436,7 +2530,7 @@ ul {
 
 .farm-food__art {
   flex: 0 0 auto;
-  width: 38px;
+  width: 56px;
 }
 
 .farm-food__art svg {
@@ -2448,18 +2542,19 @@ ul {
 .farm-food__text {
   display: flex;
   flex-direction: column;
+  gap: 0.1rem;
   min-width: 0;
 }
 
 .farm-food__name {
   font-family: var(--font-display);
-  font-size: 0.72rem;
-  line-height: 1.05;
+  font-size: 0.92rem;
+  line-height: 1.1;
   color: var(--ink);
 }
 
 .farm-food__animal {
-  font-size: 0.6rem;
+  font-size: 0.74rem;
   line-height: 1.15;
   color: var(--ink-soft);
 }
@@ -2471,16 +2566,16 @@ ul {
 
 .farm-food__check {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 14px;
-  height: 14px;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--success);
   color: #fff;
-  font-size: 0.55rem;
+  font-size: 0.65rem;
   line-height: 1;
 }
 
@@ -2498,36 +2593,36 @@ ul {
 
   .farm-food-panel__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.4rem;
+    gap: 0.45rem;
   }
 
   .farm-food {
     flex-direction: column;
     justify-content: center;
-    gap: 0.15rem;
+    gap: 0.2rem;
     min-height: 0;
-    padding: 0.35rem 0.2rem 0.3rem;
+    padding: 0.45rem 0.2rem 0.35rem;
     text-align: center;
   }
 
   .farm-food__art {
-    width: 38px;
+    width: 48px;
   }
 
   .farm-food__name {
-    font-size: 0.62rem;
+    font-size: 0.74rem;
   }
 
   .farm-food__animal {
-    font-size: 0.54rem;
+    font-size: 0.64rem;
   }
 
   .farm-food__check {
-    top: 1px;
-    right: 1px;
-    width: 12px;
-    height: 12px;
-    font-size: 0.45rem;
+    top: 2px;
+    right: 2px;
+    width: 15px;
+    height: 15px;
+    font-size: 0.5rem;
   }
 }
 
@@ -2576,8 +2671,6 @@ ul {
   }
 
   .farm-sign {
-    left: var(--msx);
-    top: var(--msy);
     font-size: 11px;
     padding: 0.08em 0.38em 0.16em;
   }
@@ -2603,16 +2696,24 @@ ul {
   }
 
   .farm-tray__grid {
-    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
     gap: 0.5rem;
   }
 
   .farm-portrait {
-    min-height: 112px;
+    min-height: 128px;
+  }
+
+  .farm-portrait__art {
+    width: 76%;
+  }
+
+  .farm-portrait__name {
+    font-size: 0.76rem;
   }
 
   .farm-portrait__home {
-    font-size: 0.56rem;
+    font-size: 0.62rem;
   }
 
   .farm-empty-hint {

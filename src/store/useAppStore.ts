@@ -138,7 +138,7 @@ export type PersistedSlice = Pick<
   | 'farms'
 >;
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -167,6 +167,17 @@ function emptyPersisted(): PersistedSlice {
     playStreak: {},
     farms: {},
   };
+}
+
+/**
+ * Yeni sürümde eklenen varsayılan kelimeleri eski kayda ekler.
+ * Mevcut kelimelerin gizleme/özel düzenlemelerine dokunmaz.
+ */
+function mergeDefaultWords(existing: Word[] | undefined): Word[] {
+  const current = existing?.length ? existing : [];
+  const ids = new Set(current.map((w) => w.id));
+  const missing = DEFAULT_WORDS.filter((w) => !ids.has(w.id)).map((w) => ({ ...w }));
+  return [...current, ...missing];
 }
 
 export const useAppStore = create<AppState>()(
@@ -442,7 +453,7 @@ export const useAppStore = create<AppState>()(
           ...emptyPersisted(),
           ...data,
           version: SCHEMA_VERSION,
-          words: data.words?.length ? data.words : DEFAULT_WORDS.map((w) => ({ ...w })),
+          words: mergeDefaultWords(data.words),
           settings: { ...defaultSettings(), ...data.settings },
         };
       },
