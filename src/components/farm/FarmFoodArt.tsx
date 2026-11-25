@@ -108,24 +108,55 @@ export function Ekmek(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Mısır: koçan. */
+/** Mısır: belirgin taneli, yeşil yapraklı mısır koçanı. */
 export function Misir(props: SVGProps<SVGSVGElement>) {
   return (
     <FoodFrame {...props}>
-      <ellipse cx="30" cy="33" rx="12" ry="20" fill="#f5c542" />
-      <g fill="#e0a92f">
-        <path d="M23 20c4 0 6 2 6 5s-2 5-6 5-6-2-6-5 2-5 6-5z" opacity="0.55" />
-        <path d="M37 20c4 0 6 2 6 5s-2 5-6 5-6-2-6-5 2-5 6-5z" opacity="0.55" />
-        <path d="M23 34c4 0 6 2 6 5s-2 5-6 5-6-2-6-5 2-5 6-5z" opacity="0.55" />
-        <path d="M37 34c4 0 6 2 6 5s-2 5-6 5-6-2-6-5 2-5 6-5z" opacity="0.55" />
-        <path d="M24 48c3 0 5 1 5 4s-2 4-5 4-5-1-5-4 2-4 5-4z" opacity="0.45" />
+      <defs>
+        <clipPath id="misir-cob-clip">
+          <path d="M21 21 C21 11 25 6.5 30 6.5 C35 6.5 39 11 39 21 L38 44 H22 Z" />
+        </clipPath>
+      </defs>
+
+      {/* koçan sapı */}
+      <path d="M30 46v7" stroke="#4f9448" strokeWidth="4" strokeLinecap="round" />
+
+      {/* arka yapraklar */}
+      <path d="M22 45 C14 39 11 28 14 20 C19 25 22 33 24 43 Z" fill="#469652" />
+      <path d="M38 45 C46 39 49 28 46 20 C41 25 38 33 36 43 Z" fill="#469652" />
+
+      {/* altın koçan gövdesi */}
+      <path
+        d="M21 21 C21 11 25 6.5 30 6.5 C35 6.5 39 11 39 21 L38 44 H22 Z"
+        fill="#f7c844"
+        stroke="#d8971a"
+        strokeWidth="1.6"
+      />
+
+      {/* belirgin mısır taneleri */}
+      <g clipPath="url(#misir-cob-clip)">
+        <g stroke="#d8971a" strokeWidth="1.2" opacity="0.72">
+          <path d="M26 7v37M30 6v38M34 7v37" />
+          <path d="M20 12h20M20 17h20M20 22h20M20 27h20M20 32h20M20 37h20" />
+        </g>
+        <g fill="#ffe47a">
+          <rect x="22.3" y="13" width="3" height="3.2" rx="1.2" />
+          <rect x="26.5" y="13" width="3" height="3.2" rx="1.2" />
+          <rect x="22.3" y="18" width="3" height="3.2" rx="1.2" />
+          <rect x="26.5" y="18" width="3" height="3.2" rx="1.2" />
+          <rect x="22.3" y="23" width="3" height="3.2" rx="1.2" />
+          <rect x="26.5" y="23" width="3" height="3.2" rx="1.2" />
+          <rect x="22.3" y="28" width="3" height="3.2" rx="1.2" />
+          <rect x="26.5" y="28" width="3" height="3.2" rx="1.2" />
+          <rect x="22.3" y="33" width="3" height="3.2" rx="1.2" />
+          <rect x="26.5" y="33" width="3" height="3.2" rx="1.2" />
+          <rect x="27" y="8.2" width="2.8" height="3" rx="1.2" />
+        </g>
       </g>
-      <g fill="#fff3b0" opacity="0.7">
-        <ellipse cx="24" cy="18" rx="4" ry="3" />
-        <ellipse cx="36" cy="44" rx="4" ry="3" />
-      </g>
-      <path d="M18 22c-7 6-8 18-2 28-7-2-11-10-10-18 1-5 4-8 8-10z" fill="#5aa85f" />
-      <path d="M42 22c7 6 8 18 2 28 7-2 11-10 10-18-1-5-4-8-8-10z" fill="#69c273" />
+
+      {/* ön yeşil yapraklar */}
+      <path d="M30 49 C20 49 14 41 16 29 C22 34 26 40 30 47 Z" fill="#5fb865" stroke="#428e49" strokeWidth="1.2" />
+      <path d="M30 49 C40 49 46 41 44 29 C38 34 34 40 30 47 Z" fill="#70ca74" stroke="#428e49" strokeWidth="1.2" />
     </FoodFrame>
   );
 }
@@ -161,24 +192,6 @@ export function Kemik(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Mısır tanesi: üç altın tane. */
-export function MisirTanesi(props: SVGProps<SVGSVGElement>) {
-  return (
-    <FoodFrame {...props}>
-      <g fill="#f5c542" stroke="#dfa82a" strokeWidth="1.4">
-        <path d="M22 18c4 0 7 4 7 10s-3 9-7 9-7-3-7-9 3-10 7-10z" />
-        <path d="M35 26c4 0 7 4 7 9s-3 8-7 8-7-3-7-8 3-9 7-9z" />
-        <path d="M27 36c4 0 7 4 7 8s-3 8-7 8-7-3-7-8 3-8 7-8z" />
-      </g>
-      <g fill="#fff1ab">
-        <ellipse cx="20" cy="23" rx="2.6" ry="3.4" />
-        <ellipse cx="33" cy="31" rx="2.4" ry="3.2" />
-        <ellipse cx="25" cy="41" rx="2.2" ry="3" />
-      </g>
-    </FoodFrame>
-  );
-}
-
 /** Yosun: suda dalgalanan yeşil yosun. */
 export function Yosun(props: SVGProps<SVGSVGElement>) {
   return (
@@ -194,27 +207,6 @@ export function Yosun(props: SVGProps<SVGSVGElement>) {
         <circle cx="43" cy="12" r="2" />
       </g>
       <ellipse cx="30" cy="53" rx="16" ry="3.4" fill="#5aa9d6" opacity="0.45" />
-    </FoodFrame>
-  );
-}
-
-/** Buğday: başak. */
-export function Bugday(props: SVGProps<SVGSVGElement>) {
-  return (
-    <FoodFrame {...props}>
-      <path d="M30 54V22" stroke="#c99a3f" strokeWidth="3" strokeLinecap="round" />
-      <g fill="#e9c46a">
-        <ellipse cx="24" cy="20" rx="5" ry="3.4" transform="rotate(-34 24 20)" />
-        <ellipse cx="36" cy="20" rx="5" ry="3.4" transform="rotate(34 36 20)" />
-        <ellipse cx="24" cy="27" rx="5" ry="3.4" transform="rotate(-34 24 27)" />
-        <ellipse cx="36" cy="27" rx="5" ry="3.4" transform="rotate(34 36 27)" />
-        <ellipse cx="24" cy="34" rx="5" ry="3.4" transform="rotate(-34 24 34)" />
-        <ellipse cx="36" cy="34" rx="5" ry="3.4" transform="rotate(34 36 34)" />
-        <ellipse cx="30" cy="14" rx="3.4" ry="5.4" />
-      </g>
-      <g stroke="#b8862f" strokeWidth="1.8" strokeLinecap="round">
-        <path d="M30 14V6M24 20l-5-4M36 20l5-4M24 27l-5-4M36 27l5-4M24 34l-5-4M36 34l5-4" />
-      </g>
     </FoodFrame>
   );
 }

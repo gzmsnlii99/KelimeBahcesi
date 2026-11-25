@@ -49,10 +49,13 @@ import {
 import {
   FARM_ANIMALS,
   FARM_ANIMAL_COUNT,
+  FARM_FOODS,
   FARM_FOOD_BY_ID,
   FARM_HOMES,
   FARM_HOME_BY_ID,
+  animalAcceptsFood,
   homeSentence,
+  type FarmFood,
   type FarmFoodId,
   type FarmHome,
   type FarmHomeArt,
@@ -199,7 +202,7 @@ function SceneAnimal({
   animal,
   stage,
   feeding,
-  eating,
+  eatingFood,
   simpleMode,
   isDragActive,
   canDropHighlight,
@@ -209,7 +212,7 @@ function SceneAnimal({
   animal: FarmAnimalStatus;
   stage: FarmStage;
   feeding: boolean;
-  eating: boolean;
+  eatingFood: FarmFoodId | null;
   simpleMode: boolean;
   isDragActive: boolean;
   canDropHighlight: boolean;
@@ -231,6 +234,7 @@ function SceneAnimal({
 
   const AnimalArt = FARM_ANIMAL_ART[animal.id];
   const FoodArt = FARM_FOOD_ART[animal.food];
+  const EatingFoodArt = eatingFood ? FARM_FOOD_ART[eatingFood] : FoodArt;
   const home = FARM_HOME_BY_ID[animal.home];
 
   return (
@@ -296,7 +300,7 @@ function SceneAnimal({
         </span>
 
         <AnimatePresence>
-          {eating ? (
+          {eatingFood ? (
             <motion.span
               className="farm-animal__food"
               aria-hidden="true"
@@ -305,7 +309,7 @@ function SceneAnimal({
               exit={{ opacity: 0, y: -24, scale: 0.8 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
             >
-              <FoodArt />
+              <EatingFoodArt />
             </motion.span>
           ) : null}
         </AnimatePresence>
@@ -315,21 +319,20 @@ function SceneAnimal({
 }
 
 function DraggableFood({
-  animal,
+  food,
   done,
   selected,
   onSelect,
 }: {
-  animal: FarmAnimalStatus;
+  food: FarmFood;
   done: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
-  const food = FARM_FOOD_BY_ID[animal.food];
-  const FoodArt = FARM_FOOD_ART[animal.food];
+  const FoodArt = FARM_FOOD_ART[food.id];
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: `food:${animal.id}`,
-    data: { foodId: animal.food, animalId: animal.id },
+    id: `food:${food.id}`,
+    data: { foodId: food.id },
     disabled: done,
   });
 
@@ -337,12 +340,12 @@ function DraggableFood({
     <button
       ref={setNodeRef}
       type="button"
-      data-animal={animal.id}
+      data-food={food.id}
       className={`farm-food ${done ? 'is-done' : ''} ${selected ? 'is-selected' : ''} ${
         isDragging ? 'is-dragging' : ''
       }`}
       onClick={onSelect}
-      aria-label={`${food.name}, ${animal.name} yiyeceği — sürükle veya dokunup hayvana götür`}
+      aria-label={`${food.name} (${food.label}) — sürükle veya dokunup hayvana götür`}
       {...listeners}
       {...attributes}
       aria-pressed={selected || attributes['aria-pressed']}
@@ -352,7 +355,7 @@ function DraggableFood({
       </span>
       <span className="farm-food__text">
         <span className="farm-food__name">{food.name}</span>
-        <span className="farm-food__animal">{animal.name}</span>
+        <span className="farm-food__animal">{food.label}</span>
       </span>
       {done ? (
         <span className="farm-food__check" aria-hidden="true">
@@ -377,16 +380,10 @@ export function Farm() {
   const resetFarmHunger = useAppStore((s) => s.resetFarmHunger);
 
   const [note, setNote] = useState('');
-  const [eating, setEating] = useState<string | null>(null);
+  const [eating, setEating] = useState<{ id: string; food: FarmFoodId } | null>(null);
   const [activeHome, setActiveHome] = useState<string | null>(null);
-  const [selectedFood, setSelectedFood] = useState<{
-    foodId: FarmFoodId;
-    animalId: string;
-  } | null>(null);
-  const [draggingFood, setDraggingFood] = useState<{
-    foodId: FarmFoodId;
-    animalId: string;
-  } | null>(null);
+  const [selectedFood, setSelectedFood] = useState<FarmFoodId | null>(null);
+  const [draggingFood, setDraggingFood] = useState<FarmFoodId | null>(null);
   const [wrongFeed, setWrongFeed] = useState<{
     key: number;
     text: string;
@@ -502,8 +499,8 @@ export function Farm() {
     speak(text, { volume: settings.volume, enabled: settings.soundEnabled });
   };
 
-  const flashEat = (id: string) => {
-    setEating(id);
+  const flashEat = (id: string, food: FarmFoodId) => {
+    setEating({ id, food });
     if (eatTimer.current) window.clearTimeout(eatTimer.current);
     eatTimer.current = window.setTimeout(() => setEating(null), 1300);
   };
@@ -553,12 +550,12 @@ export function Farm() {
   const giveFoodToAnimal = (foodId: FarmFoodId, animal: FarmAnimalStatus) => {
     setSelectedFood(null);
 
-    if (foodId !== animal.food) {
+    if (!animalAcceptsFood(animal, foodId)) {
       triggerWrongFood(foodId, animal);
       return;
     }
 
-    const food = FARM_FOOD_BY_ID[animal.food];
+    const food = FARM_FOOD_BY_ID[foodId];
 
     if (stage === 'feed') {
       if (animal.fed) {
@@ -571,7 +568,7 @@ export function Farm() {
         say(`${food.name}. Yem bitti. Oyun oynayıp yem kazan.`);
         return;
       }
-      flashEat(animal.id);
+      flashEat(animal.id, foodId);
       flashHome(animal.home);
       triggerCelebrate(animal);
       const remaining = animals.filter((a) => !a.fed && a.id !== animal.id).length;
@@ -589,7 +586,7 @@ export function Farm() {
       return;
     }
     feedFarmAnimal(profile.id, animal.id, true);
-    flashEat(animal.id);
+    flashEat(animal.id, foodId);
     flashHome(animal.home);
     triggerCelebrate(animal);
     setNote(`${animal.name} ${food.name.toLocaleLowerCase('tr')} yedi! Artık mutlu 🎉`);
@@ -598,7 +595,7 @@ export function Farm() {
   const onSceneAnimal = (animal: FarmAnimalStatus) => {
     if (feeding) {
       if (selectedFood) {
-        giveFoodToAnimal(selectedFood.foodId, animal);
+        giveFoodToAnimal(selectedFood, animal);
         return;
       }
       flashHome(animal.home);
@@ -620,29 +617,28 @@ export function Farm() {
     say(animal.name);
   };
 
+  const isFoodDone = (foodId: FarmFoodId) =>
+    animals
+      .filter((a) => animalAcceptsFood(a, foodId))
+      .every((a) => (stage === 'feed' ? a.fed : a.fullness >= 90));
+
   /** Yiyecek paneline dokununca: adını söyle ve hayvana götürmek için seç. */
-  const onFood = (animal: FarmAnimalStatus) => {
-    const food = FARM_FOOD_BY_ID[animal.food];
-    const done = stage === 'feed' ? animal.fed : animal.fullness >= 90;
-    if (done) {
-      setNote(`${animal.name} çoktan tok! 😊`);
-      say(`${food.name}. ${animal.name} tok.`);
+  const onFood = (food: FarmFood) => {
+    if (isFoodDone(food.id)) {
+      setNote(`${food.label} çoktan tok! 😊`);
+      say(`${food.name}. ${food.label} tok.`);
       return;
     }
-    setSelectedFood((prev) =>
-      prev?.animalId === animal.id ? null : { foodId: animal.food, animalId: animal.id },
-    );
+    setSelectedFood((prev) => (prev === food.id ? null : food.id));
     setNote(`${food.name} seçildi! Şimdi uygun hayvana götür.`);
     say(food.name);
   };
 
   const onDragStart = (event: DragStartEvent) => {
-    const data = event.active.data.current as
-      | { foodId?: FarmFoodId; animalId?: string }
-      | undefined;
-    if (!data?.foodId || !data.animalId) return;
+    const data = event.active.data.current as { foodId?: FarmFoodId } | undefined;
+    if (!data?.foodId) return;
     setSelectedFood(null);
-    setDraggingFood({ foodId: data.foodId, animalId: data.animalId });
+    setDraggingFood(data.foodId);
   };
 
   const onDragEnd = (event: DragEndEvent) => {
@@ -653,7 +649,7 @@ export function Farm() {
     const targetId = String(overId).replace(/^animal:/, '');
     const targetAnimal = placedAnimals.find((a) => a.id === targetId);
     if (!targetAnimal) return;
-    giveFoodToAnimal(dragged.foodId, targetAnimal);
+    giveFoodToAnimal(dragged, targetAnimal);
   };
 
   const onDragCancel = () => {
@@ -704,7 +700,7 @@ export function Farm() {
         ? 'Yiyeceği sürükleyip doğru hayvana götür! Her besleme 1 yem.'
         : 'Her ziyarette acıkırlar. Yiyecek panelinden doğru yiyeceği hayvana götür.';
 
-  const DragFoodArt = draggingFood ? FARM_FOOD_ART[draggingFood.foodId] : null;
+  const DragFoodArt = draggingFood ? FARM_FOOD_ART[draggingFood] : null;
 
   return (
     <div
@@ -807,7 +803,7 @@ export function Farm() {
               animal={animal}
               stage={stage}
               feeding={feeding}
-              eating={eating === animal.id}
+              eatingFood={eating?.id === animal.id ? eating.food : null}
               simpleMode={settings.simpleMode}
               isDragActive={Boolean(draggingFood)}
               canDropHighlight={Boolean(draggingFood || selectedFood)}
@@ -850,19 +846,15 @@ export function Farm() {
               <span className="farm-food-panel__hint">Sürükle ve besle</span>
             </div>
             <div className="farm-food-panel__grid">
-              {animals.map((animal) => {
-                const done =
-                  stage === 'feed' ? animal.fed : animal.fullness >= 90;
-                return (
-                  <DraggableFood
-                    key={animal.id}
-                    animal={animal}
-                    done={done}
-                    selected={selectedFood?.animalId === animal.id}
-                    onSelect={() => onFood(animal)}
-                  />
-                );
-              })}
+              {FARM_FOODS.map((food) => (
+                <DraggableFood
+                  key={food.id}
+                  food={food}
+                  done={isFoodDone(food.id)}
+                  selected={selectedFood === food.id}
+                  onSelect={() => onFood(food)}
+                />
+              ))}
             </div>
           </aside>
         ) : null}
@@ -877,7 +869,7 @@ export function Farm() {
                     <DragFoodArt />
                   </span>
                   <span className="farm-food-drag__name">
-                    {FARM_FOOD_BY_ID[draggingFood.foodId].name}
+                    {FARM_FOOD_BY_ID[draggingFood].name}
                   </span>
                 </div>
               ) : null}

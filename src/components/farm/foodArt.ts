@@ -1,14 +1,12 @@
 import type { ReactElement, SVGProps } from 'react';
 import type { FarmFoodId } from '../../data/farm';
 import {
-  Bugday,
   Cicek,
   Cimen,
   Ekmek,
   Havuc,
   Kemik,
   Misir,
-  MisirTanesi,
   Ot,
   Yaprak,
   Yem,
@@ -28,8 +26,6 @@ export const FARM_FOOD_ART: Record<
   misir: Misir,
   yaprak: Yaprak,
   kemik: Kemik,
-  misirTanesi: MisirTanesi,
   yosun: Yosun,
-  bugday: Bugday,
   cicek: Cicek,
 };
