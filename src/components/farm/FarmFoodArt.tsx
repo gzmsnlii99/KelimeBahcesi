@@ -94,36 +94,26 @@ export function Havuc(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Solucan: sevimli pembe solucan. */
-export function Solucan(props: SVGProps<SVGSVGElement>) {
+/** Su yosunu: göl suyu içinde dalgalanan yeşil su bitkisi. */
+export function Yosun(props: SVGProps<SVGSVGElement>) {
   return (
     <FoodFrame {...props}>
-      {/* gövde kıvrımı */}
-      <path
-        d="M12 44 C12 34 21 34 23 41 C25 48 33 48 35 38 C37 28 38 19 46 19"
-        fill="none"
-        stroke="#e07488"
-        strokeWidth="10"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12 44 C12 34 21 34 23 41 C25 48 33 48 35 38 C37 28 38 19 46 19"
-        fill="none"
-        stroke="#f497a9"
-        strokeWidth="7.5"
-        strokeLinecap="round"
-      />
-      {/* boğum çizgileri */}
-      <g stroke="#d46077" strokeWidth="1.6" strokeLinecap="round" opacity="0.75">
-        <path d="M16 37l2 4M26 42l2 4M33 34l4 1M36 25l4 1" />
+      <ellipse cx="30" cy="50" rx="19" ry="5" fill="#7fc8eb" opacity="0.65" />
+      <g fill="none" strokeLinecap="round" strokeWidth="4.6">
+        <path d="M19 49c-5-9 5-13 1-22-3-7-1-12 4-16" stroke="#3f8f4f" />
+        <path d="M30 49c-4-10 5-14 1-23-3-7 0-11 4-15" stroke="#5fb865" />
+        <path d="M41 49c-4-9 4-14 1-21-2-6 0-10 4-13" stroke="#4fae63" />
       </g>
-      {/* kafa ve gözler */}
-      <circle cx="47" cy="19" r="5.8" fill="#f497a9" stroke="#e07488" strokeWidth="1.4" />
-      <circle cx="46" cy="17.5" r="1.2" fill="#3b2f2a" />
-      <circle cx="49.5" cy="17.5" r="1.2" fill="#3b2f2a" />
-      <path d="M46.5 21c1.2 1 2.4 1 3.4 0" stroke="#9b4355" strokeWidth="1.2" strokeLinecap="round" fill="none" />
-      {/* parlaklık */}
-      <path d="M14 40c1-2 2.5-3 4-2.5" stroke="#ffd2dc" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      <g fill="#5fb865">
+        <ellipse cx="16" cy="36" rx="4" ry="2.2" transform="rotate(-25 16 36)" />
+        <ellipse cx="35" cy="28" rx="4" ry="2.2" transform="rotate(24 35 28)" />
+        <ellipse cx="44" cy="33" rx="3.8" ry="2" transform="rotate(22 44 33)" />
+      </g>
+      <g fill="#bfe8fa" opacity="0.95">
+        <circle cx="14" cy="20" r="3" />
+        <circle cx="46" cy="25" r="2.4" />
+        <circle cx="42" cy="12" r="2" />
+      </g>
     </FoodFrame>
   );
 }
