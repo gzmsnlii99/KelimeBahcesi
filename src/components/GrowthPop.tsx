@@ -4,10 +4,16 @@ interface GrowthPopProps {
   active: boolean;
   emoji: string;
   simple?: boolean;
+  text?: string;
 }
 
 /** Doğru cevapta kısa filizlenme kutlaması. */
-export function GrowthPop({ active, emoji, simple = false }: GrowthPopProps) {
+export function GrowthPop({
+  active,
+  emoji,
+  simple = false,
+  text = 'Harika!',
+}: GrowthPopProps) {
   return (
     <AnimatePresence>
       {active && (
@@ -31,7 +37,7 @@ export function GrowthPop({ active, emoji, simple = false }: GrowthPopProps) {
               {emoji}
             </motion.span>
           </div>
-          <p className="growth-pop__text">Bahçene eklendi!</p>
+          <p className="growth-pop__text">{text}</p>
         </motion.div>
       )}
     </AnimatePresence>

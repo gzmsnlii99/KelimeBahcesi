@@ -289,8 +289,13 @@ export function Categorize() {
           active={showGrowth && feedback === 'correct'}
           emoji={current.emoji}
           simple={settings.simpleMode}
+          text={hint || 'Harika!'}
         />
-        <WrongAnswerPop active={feedback === 'gentle'} simple={settings.simpleMode} />
+        <WrongAnswerPop
+          active={feedback === 'gentle'}
+          simple={settings.simpleMode}
+          hint={hint || 'Tekrar dene 💛'}
+        />
       </PlayScene>
     </div>
   );
