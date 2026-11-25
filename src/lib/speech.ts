@@ -1,6 +1,7 @@
 /** Türkçe seslendirme: önce ücretsiz Edge nöral TTS (/api/tts), yoksa Web Speech. */
 
 let currentAudio: HTMLAudioElement | null = null;
+let pendingAudioStop: (() => void) | null = null;
 let speakToken = 0;
 const urlCache = new Map<string, string>();
 const CACHE_LIMIT = 80;
@@ -77,13 +78,19 @@ async function fetchNeuralUrl(text: string, rate: number): Promise<string> {
 }
 
 function stopAudio(): void {
-  if (!currentAudio) return;
+  const stop = pendingAudioStop;
+  pendingAudioStop = null;
+  if (!currentAudio) {
+    stop?.();
+    return;
+  }
   const audio = currentAudio;
   currentAudio = null;
   audio.onended = null;
   audio.onerror = null;
   audio.pause();
   audio.src = '';
+  stop?.();
 }
 
 function playUrl(url: string, volume: number, token: number): Promise<void> {
@@ -96,23 +103,37 @@ function playUrl(url: string, volume: number, token: number): Promise<void> {
     stopAudio();
     const audio = new Audio(url);
     currentAudio = audio;
+    let settled = false;
+    let onStop = () => {};
+    const settle = (finish: () => void) => {
+      if (settled) return;
+      settled = true;
+      if (pendingAudioStop === onStop) pendingAudioStop = null;
+      finish();
+    };
+    // Yeni bir konuşma bu sesi kesse bile bekleyen söz çözülsün.
+    onStop = () => settle(resolve);
+    pendingAudioStop = onStop;
     audio.volume = Math.max(0, Math.min(1, volume));
     audio.onended = () => {
       if (currentAudio === audio) currentAudio = null;
-      resolve();
+      settle(resolve);
     };
     audio.onerror = () => {
       if (currentAudio === audio) currentAudio = null;
-      reject(new Error('Audio play failed'));
+      settle(() => reject(new Error('Audio play failed')));
     };
-    void audio.play().catch(reject);
+    void audio.play().catch((err) => {
+      if (currentAudio === audio) currentAudio = null;
+      settle(() => reject(err));
+    });
   });
 }
 
-export function speak(
+export async function speak(
   text: string,
   options: { volume?: number; enabled?: boolean; rate?: number } = {},
-): void {
+): Promise<void> {
   if (options.enabled === false) return;
   const trimmed = text.trim();
   if (!trimmed) return;
@@ -127,16 +148,14 @@ export function speak(
     window.speechSynthesis.cancel();
   }
 
-  void (async () => {
-    try {
-      const url = await fetchNeuralUrl(trimmed, rate);
-      if (token !== speakToken) return;
-      await playUrl(url, volume, token);
-    } catch {
-      if (token !== speakToken) return;
-      speakBrowser(trimmed, { volume, rate });
-    }
-  })();
+  try {
+    const url = await fetchNeuralUrl(trimmed, rate);
+    if (token !== speakToken) return;
+    await playUrl(url, volume, token);
+  } catch {
+    if (token !== speakToken) return;
+    speakBrowser(trimmed, { volume, rate });
+  }
 }
 
 export function stopSpeaking(): void {
@@ -367,6 +386,80 @@ export function playSoftTone(
       tone('sine', 208, loud * 0.75, 0.44, 150, 8);
       window.setTimeout(() => void ctx.close(), 600);
     }
+  } catch {
+    // Ses yoksa sessizce yoksay
+  }
+}
+
+/** Doğru yiyecek eşleşmesinde alkış sesi (Web Audio ile çoklu el çırpma). */
+export function playApplause(volume = 0.6): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const Ctx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const now = ctx.currentTime;
+    const vol = Math.max(0, Math.min(1, volume));
+
+    const noiseDuration = 0.11;
+    const sampleCount = Math.floor(ctx.sampleRate * noiseDuration);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const channel = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i += 1) {
+      channel[i] = Math.random() * 2 - 1;
+    }
+
+    const totalClaps = 26;
+    for (let i = 0; i < totalClaps; i += 1) {
+      const progress = i / (totalClaps - 1);
+      const offset =
+        progress < 0.65
+          ? progress * 1.15 + ((i % 3) - 1) * 0.014
+          : 0.75 + (progress - 0.65) * 1.65;
+      const start = now + Math.max(0, offset);
+      const decay = 0.055 + (i % 4) * 0.011;
+      const amp = vol * (progress < 0.7 ? 0.24 : 0.24 * (1 - (progress - 0.7) * 1.8));
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1050 + ((i * 271) % 1150);
+      filter.Q.value = 1.35;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, amp), start + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(start);
+      src.stop(start + decay + 0.015);
+    }
+
+    // Alkışın yanında neşeli kısa bir akor parıltısı
+    const notes = [523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const t = now + idx * 0.055;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.09), t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+    });
+
+    window.setTimeout(() => void ctx.close(), 1900);
   } catch {
     // Ses yoksa sessizce yoksay
   }

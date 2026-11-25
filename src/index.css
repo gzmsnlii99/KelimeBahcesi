@@ -1704,6 +1704,25 @@ ul {
   gap: 0.9rem;
 }
 
+.farm-screen:has(.wrong-pop) {
+  animation: wrong-shake 560ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.farm-scene:has(.wrong-pop)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 22%,
+    rgba(232, 106, 106, 0.38) 0%,
+    rgba(232, 106, 106, 0.12) 45%,
+    rgba(232, 106, 106, 0) 72%
+  );
+  animation: wrong-tint 700ms ease-out both;
+}
+
 .farm-banner {
   background: var(--surface);
   border-radius: 22px;
@@ -1924,7 +1943,7 @@ ul {
 /* ——— Yuva tabelaları ——— */
 .farm-sign {
   position: absolute;
-  left: 50%;
+  left: calc(var(--sign-x, 50) * 1%);
   top: calc(var(--sign-top, 0) * 100%);
   transform: translate(-50%, calc(-100% - 2px));
   z-index: 2;
@@ -1980,18 +1999,187 @@ ul {
   top: var(--y);
   transform: translate(-50%, -50%);
   width: calc(clamp(64px, 11.3cqw, 158px) * var(--size, 1));
-  padding: 0;
+  padding: 0.35cqw;
   background: none;
   border: 0;
   line-height: 0;
   cursor: pointer;
   filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.16));
   animation: farm-arrive 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
-  transition: filter 0.3s ease;
+  transition: filter 0.25s ease, transform 0.2s ease;
 }
 
 .farm-animal:active {
   transform: translate(-50%, -50%) scale(0.93);
+}
+
+.farm-animal.is-drop-ready:hover {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.farm-animal.is-over {
+  z-index: 6;
+  transform: translate(-50%, -50%) scale(1.14);
+  filter: drop-shadow(0 0 10px rgba(255, 222, 89, 0.95));
+}
+
+.farm-animal__wander {
+  position: relative;
+  display: block;
+  width: 100%;
+  will-change: translate;
+  animation: farm-wander-a 10.5s ease-in-out infinite;
+}
+
+.farm-animal[data-animal='inek'] .farm-animal__wander {
+  animation-name: farm-wander-b;
+  animation-duration: 12.6s;
+  animation-delay: -2.1s;
+}
+.farm-animal[data-animal='at'] .farm-animal__wander {
+  animation-name: farm-wander-c;
+  animation-duration: 11.4s;
+  animation-delay: -5.3s;
+}
+.farm-animal[data-animal='koyun'] .farm-animal__wander {
+  animation-name: farm-wander-a;
+  animation-duration: 13.2s;
+  animation-delay: -7.4s;
+}
+.farm-animal[data-animal='keci'] .farm-animal__wander {
+  animation-name: farm-wander-d;
+  animation-duration: 10.2s;
+  animation-delay: -3.2s;
+}
+.farm-animal[data-animal='kopek'] .farm-animal__wander {
+  animation-name: farm-wander-b;
+  animation-duration: 9.2s;
+  animation-delay: -1.5s;
+}
+.farm-animal[data-animal='tavuk'] .farm-animal__wander {
+  animation-name: farm-wander-c;
+  animation-duration: 8.6s;
+  animation-delay: -4.1s;
+}
+.farm-animal[data-animal='horoz'] .farm-animal__wander {
+  animation-name: farm-wander-a;
+  animation-duration: 9.8s;
+  animation-delay: -0.9s;
+}
+.farm-animal[data-animal='civciv'] .farm-animal__wander {
+  animation-name: farm-wander-d;
+  animation-duration: 7.4s;
+  animation-delay: -2.7s;
+}
+.farm-animal[data-animal='hindi'] .farm-animal__wander {
+  animation-name: farm-wander-b;
+  animation-duration: 9.6s;
+  animation-delay: -6.2s;
+}
+.farm-animal[data-animal='ordek'] .farm-animal__wander {
+  animation-name: farm-wander-c;
+  animation-duration: 10.8s;
+  animation-delay: -3.8s;
+}
+.farm-animal[data-animal='balik'] .farm-animal__wander {
+  animation-name: farm-wander-d;
+  animation-duration: 8.8s;
+  animation-delay: -1.2s;
+}
+.farm-animal[data-animal='tavsan'] .farm-animal__wander {
+  animation-name: farm-wander-a;
+  animation-duration: 8.2s;
+  animation-delay: -4.8s;
+}
+.farm-animal[data-animal='ari'] .farm-animal__wander {
+  animation-name: farm-wander-d;
+  animation-duration: 6.8s;
+  animation-delay: -2.4s;
+}
+
+.farm-animal.is-over .farm-animal__wander {
+  animation-play-state: paused;
+}
+
+@keyframes farm-wander-a {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  18% {
+    translate: calc(var(--wx, 0.9cqw) * 0.85) calc(var(--wy, 0.6cqw) * -0.55);
+  }
+  38% {
+    translate: var(--wx, 0.9cqw) calc(var(--wy, 0.6cqw) * 0.45);
+  }
+  58% {
+    translate: calc(var(--wx, 0.9cqw) * -0.6) var(--wy, 0.6cqw);
+  }
+  78% {
+    translate: calc(var(--wx, 0.9cqw) * -0.95) calc(var(--wy, 0.6cqw) * -0.45);
+  }
+}
+
+@keyframes farm-wander-b {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: calc(var(--wx, 0.9cqw) * -0.8) calc(var(--wy, 0.6cqw) * -0.65);
+  }
+  42% {
+    translate: calc(var(--wx, 0.9cqw) * 0.7) calc(var(--wy, 0.6cqw) * -0.85);
+  }
+  65% {
+    translate: var(--wx, 0.9cqw) calc(var(--wy, 0.6cqw) * 0.55);
+  }
+  84% {
+    translate: calc(var(--wx, 0.9cqw) * -0.5) calc(var(--wy, 0.6cqw) * 0.7);
+  }
+}
+
+@keyframes farm-wander-c {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  22% {
+    translate: var(--wx, 0.9cqw) calc(var(--wy, 0.6cqw) * 0.35);
+  }
+  46% {
+    translate: calc(var(--wx, 0.9cqw) * 0.2) calc(var(--wy, 0.6cqw) * -0.9);
+  }
+  68% {
+    translate: calc(var(--wx, 0.9cqw) * -0.9) calc(var(--wy, 0.6cqw) * -0.2);
+  }
+  86% {
+    translate: calc(var(--wx, 0.9cqw) * -0.4) calc(var(--wy, 0.6cqw) * 0.85);
+  }
+}
+
+@keyframes farm-wander-d {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  16% {
+    translate: calc(var(--wx, 0.9cqw) * -0.75) calc(var(--wy, 0.6cqw) * 0.5);
+  }
+  36% {
+    translate: calc(var(--wx, 0.9cqw) * 0.55) var(--wy, 0.6cqw);
+  }
+  56% {
+    translate: var(--wx, 0.9cqw) calc(var(--wy, 0.6cqw) * -0.6);
+  }
+  78% {
+    translate: calc(var(--wx, 0.9cqw) * -0.35) calc(var(--wy, 0.6cqw) * -0.9);
+  }
+}
+
+.app-root.is-simple .farm-animal__wander,
+.app-root.is-simple .farm-animal__art {
+  animation: none;
 }
 
 @keyframes farm-arrive {
@@ -2521,11 +2709,84 @@ ul {
   background: color-mix(in srgb, white 55%, var(--surface));
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
   text-align: left;
-  transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.farm-food:not(.is-done) {
+  cursor: grab;
+  touch-action: none;
+}
+
+.farm-food.is-selected {
+  background: color-mix(in srgb, var(--primary) 16%, white);
+  box-shadow:
+    0 0 0 3px var(--primary),
+    0 6px 14px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.farm-food.is-dragging {
+  opacity: 0.35;
 }
 
 .farm-food:active {
   transform: scale(0.95);
+}
+
+.farm-food-drag {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 0 0 3px var(--primary),
+    0 12px 24px rgba(0, 0, 0, 0.2);
+  cursor: grabbing;
+  pointer-events: none;
+  transform: scale(1.06);
+}
+
+.farm-food-drag__art {
+  width: 44px;
+  line-height: 0;
+}
+
+.farm-food-drag__art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.farm-food-drag__name {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ——— Konfeti patlaması ——— */
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 35;
+}
+
+.confetti-burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.confetti-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
 }
 
 .farm-food__art {

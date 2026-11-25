@@ -3,10 +3,17 @@ import { AnimatePresence, motion } from 'framer-motion';
 interface WrongAnswerPopProps {
   active: boolean;
   simple?: boolean;
+  text?: string;
+  hint?: string;
 }
 
-/** Yanlış seçimde kısa süre görünen çarpı + "Yanlış cevap" uyarısı. */
-export function WrongAnswerPop({ active, simple = false }: WrongAnswerPopProps) {
+/** Yanlış seçimde kısa süre görünen çarpı + uyarı mesajı. */
+export function WrongAnswerPop({
+  active,
+  simple = false,
+  text = 'Yanlış cevap',
+  hint = 'Tekrar dene 💛',
+}: WrongAnswerPopProps) {
   return (
     <AnimatePresence>
       {active && (
@@ -31,8 +38,8 @@ export function WrongAnswerPop({ active, simple = false }: WrongAnswerPopProps) 
             ✗
           </motion.span>
           <span className="wrong-pop__body">
-            <p className="wrong-pop__text">Yanlış cevap</p>
-            <p className="wrong-pop__hint">Tekrar dene 💛</p>
+            <p className="wrong-pop__text">{text}</p>
+            <p className="wrong-pop__hint">{hint}</p>
           </span>
         </motion.div>
       )}

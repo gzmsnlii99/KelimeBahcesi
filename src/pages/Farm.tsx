@@ -7,16 +7,33 @@ import {
   type CSSProperties,
   type ReactElement,
 } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  TouchSensor,
+  pointerWithin,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
+import { ConfettiBurst } from '../components/ConfettiBurst';
 import { SoundToggle } from '../components/SoundToggle';
+import { WrongAnswerPop } from '../components/WrongAnswerPop';
 import { FARM_ANIMAL_ART } from '../components/farm/animalArt';
 import { FARM_FOOD_ART } from '../components/farm/foodArt';
 import {
   Burrow,
   Bush,
   Coop,
+  CoopFence,
   CowField,
   CowFieldFence,
   GoatShed,
@@ -35,6 +52,7 @@ import {
   FARM_HOMES,
   FARM_HOME_BY_ID,
   homeSentence,
+  type FarmFoodId,
   type FarmHome,
   type FarmHomeArt,
 } from '../data/farm';
@@ -44,12 +62,13 @@ import {
   getFarmStage,
   isHungry,
   type FarmAnimalStatus,
+  type FarmStage,
 } from '../lib/farm';
 import {
   countCorrectAnswers,
   learnedWildAnimals,
 } from '../lib/progress';
-import { speak } from '../lib/speech';
+import { playApplause, playSoftTone, speak } from '../lib/speech';
 import {
   emptyFarm,
   selectActiveProfile,
@@ -84,6 +103,164 @@ function homeVars(home: FarmHome): CSSProperties {
   } as CSSProperties;
 }
 
+/** Hayvanların kendi yuvasının çevresinde yapacağı küçük gezinme genliği. */
+function wanderVars(animal: FarmAnimalStatus): { wx: string; wy: string } {
+  if (animal.home === 'kumes') {
+    return { wx: '0.7cqw', wy: '0.45cqw' };
+  }
+  if (animal.id === 'ari') {
+    return { wx: '1.2cqw', wy: '0.85cqw' };
+  }
+  if (animal.home === 'gol') {
+    return { wx: '1.1cqw', wy: '0.65cqw' };
+  }
+  return { wx: '0.95cqw', wy: '0.6cqw' };
+}
+
+function SceneAnimal({
+  animal,
+  stage,
+  feeding,
+  eating,
+  canDropHighlight,
+  onSelect,
+}: {
+  animal: FarmAnimalStatus;
+  stage: FarmStage;
+  feeding: boolean;
+  eating: boolean;
+  canDropHighlight: boolean;
+  onSelect: () => void;
+}) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `animal:${animal.id}`,
+    data: { animalId: animal.id },
+    disabled: !feeding,
+  });
+
+  const AnimalArt = FARM_ANIMAL_ART[animal.id];
+  const FoodArt = FARM_FOOD_ART[animal.food];
+  const home = FARM_HOME_BY_ID[animal.home];
+  const { wx, wy } = wanderVars(animal);
+
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      data-animal={animal.id}
+      className={`farm-animal ${
+        stage === 'hunger' && isHungry(animal.fullness) ? 'is-hungry' : ''
+      } ${isOver ? 'is-over' : ''} ${canDropHighlight ? 'is-drop-ready' : ''}`}
+      style={
+        {
+          '--x': `${home.ax + animal.ox}%`,
+          '--y': `${home.ay + animal.oy}%`,
+          '--mx': `${home.max + animal.mox}%`,
+          '--my': `${home.may + animal.moy}%`,
+          '--size': animal.size,
+          '--wx': wx,
+          '--wy': wy,
+        } as CSSProperties
+      }
+      onClick={onSelect}
+      aria-label={`${animal.name}, ${home.name}${
+        stage === 'hunger' ? `, tokluk ${animal.fullness}` : ''
+      }`}
+    >
+      <span className="farm-animal__wander">
+        {stage === 'hunger' ? (
+          <span
+            className={`farm-needs ${isHungry(animal.fullness) ? 'is-hungry' : ''}`}
+            aria-hidden="true"
+          >
+            <span className="farm-needs__bar">
+              <span
+                className="farm-needs__fill"
+                style={{
+                  width: `${animal.fullness}%`,
+                  background: fullnessColor(animal.fullness),
+                }}
+              />
+            </span>
+          </span>
+        ) : null}
+
+        {stage === 'feed' && !animal.fed ? (
+          <span className="farm-animal__want" aria-hidden="true">
+            <FoodArt />
+          </span>
+        ) : null}
+
+        <AnimalArt className="farm-animal__art" />
+
+        <AnimatePresence>
+          {eating ? (
+            <motion.span
+              className="farm-animal__food"
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 6, scale: 0.6 }}
+              animate={{ opacity: 1, y: -14, scale: 1 }}
+              exit={{ opacity: 0, y: -24, scale: 0.8 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+            >
+              <FoodArt />
+            </motion.span>
+          ) : null}
+        </AnimatePresence>
+      </span>
+    </button>
+  );
+}
+
+function DraggableFood({
+  animal,
+  done,
+  selected,
+  onSelect,
+}: {
+  animal: FarmAnimalStatus;
+  done: boolean;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const food = FARM_FOOD_BY_ID[animal.food];
+  const FoodArt = FARM_FOOD_ART[animal.food];
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: `food:${animal.id}`,
+    data: { foodId: animal.food, animalId: animal.id },
+    disabled: done,
+  });
+
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      data-animal={animal.id}
+      className={`farm-food ${done ? 'is-done' : ''} ${selected ? 'is-selected' : ''} ${
+        isDragging ? 'is-dragging' : ''
+      }`}
+      onClick={onSelect}
+      aria-label={`${food.name}, ${animal.name} yiyeceği — sürükle veya dokunup hayvana götür`}
+      {...listeners}
+      {...attributes}
+      aria-pressed={selected || attributes['aria-pressed']}
+    >
+      <span className="farm-food__art">
+        <FoodArt />
+      </span>
+      <span className="farm-food__text">
+        <span className="farm-food__name">{food.name}</span>
+        <span className="farm-food__animal">{animal.name}</span>
+      </span>
+      {done ? (
+        <span className="farm-food__check" aria-hidden="true">
+          ✓
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
 export function Farm() {
   const navigate = useNavigate();
   const profile = useAppStore(selectActiveProfile);
@@ -100,11 +277,35 @@ export function Farm() {
   const [note, setNote] = useState('');
   const [eating, setEating] = useState<string | null>(null);
   const [activeHome, setActiveHome] = useState<string | null>(null);
+  const [selectedFood, setSelectedFood] = useState<{
+    foodId: FarmFoodId;
+    animalId: string;
+  } | null>(null);
+  const [draggingFood, setDraggingFood] = useState<{
+    foodId: FarmFoodId;
+    animalId: string;
+  } | null>(null);
+  const [wrongFeed, setWrongFeed] = useState<{
+    key: number;
+    text: string;
+    hint: string;
+  } | null>(null);
+  const [confetti, setConfetti] = useState<{
+    key: number;
+    x: number;
+    y: number;
+  }>({ key: 0, x: 50, y: 45 });
   const eatTimer = useRef<number | null>(null);
   const homeTimer = useRef<number | null>(null);
+  const wrongTimer = useRef<number | null>(null);
   const visitRef = useRef(false);
   const fitInner = useRef<HTMLDivElement | null>(null);
   const [fit, setFit] = useState({ active: false, scale: 1, height: 0 });
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 110, tolerance: 8 } }),
+  );
 
   const farm = storedFarm ?? EMPTY;
   // Çiftlik ilerlemesi = Oyna'da yapılan doğru cevap sayısı.
@@ -142,6 +343,7 @@ export function Farm() {
     () => () => {
       if (eatTimer.current) window.clearTimeout(eatTimer.current);
       if (homeTimer.current) window.clearTimeout(homeTimer.current);
+      if (wrongTimer.current) window.clearTimeout(wrongTimer.current);
     },
     [],
   );
@@ -204,8 +406,46 @@ export function Farm() {
     homeTimer.current = window.setTimeout(() => setActiveHome(null), 1400);
   };
 
-  /** Hayvanı yiyeceğiyle besle (sahneden veya yiyecek panelinden). */
-  const feedAnimal = (animal: FarmAnimalStatus) => {
+  /** Yanlış yiyecek verildiğinde ekranda çarpı göster, uyarı sesi çal ve ekranı salla. */
+  const triggerWrongFood = (foodId: FarmFoodId, targetAnimal: FarmAnimalStatus) => {
+    const givenFood = FARM_FOOD_BY_ID[foodId];
+    if (wrongTimer.current) window.clearTimeout(wrongTimer.current);
+    if (settings.soundEnabled) {
+      playSoftTone('gentle', settings.volume);
+    }
+    setWrongFeed({
+      key: Date.now(),
+      text: 'Yanlış yiyecek!',
+      hint: `${targetAnimal.name} ${givenFood.name.toLocaleLowerCase('tr')} yemez 💛`,
+    });
+    setNote(`${givenFood.name}, ${targetAnimal.name} için değil! Tekrar dene.`);
+    wrongTimer.current = window.setTimeout(
+      () => setWrongFeed(null),
+      settings.simpleMode ? 900 : 1500,
+    );
+  };
+
+  /** Doğru yiyecek verildiğinde alkış çal ve hayvanın üzerinde konfeti patlat. */
+  const triggerCelebrate = (animal: FarmAnimalStatus) => {
+    const home = FARM_HOME_BY_ID[animal.home];
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 700;
+    const x = isMobile ? home.max + animal.mox : home.ax + animal.ox;
+    const y = isMobile ? home.may + animal.moy : home.ay + animal.oy;
+    if (settings.soundEnabled) {
+      playApplause(settings.volume);
+    }
+    setConfetti({ key: Date.now(), x, y });
+  };
+
+  /** Kullanıcının sürükleyerek veya seçerek götürdüğü yiyeceği hayvana ver. */
+  const giveFoodToAnimal = (foodId: FarmFoodId, animal: FarmAnimalStatus) => {
+    setSelectedFood(null);
+
+    if (foodId !== animal.food) {
+      triggerWrongFood(foodId, animal);
+      return;
+    }
+
     const food = FARM_FOOD_BY_ID[animal.food];
 
     if (stage === 'feed') {
@@ -221,13 +461,12 @@ export function Farm() {
       }
       flashEat(animal.id);
       flashHome(animal.home);
+      triggerCelebrate(animal);
       const remaining = animals.filter((a) => !a.fed && a.id !== animal.id).length;
       if (remaining === 0) {
         setNote('Tebrikler! Tüm hayvanlar tok. Açlık göstergesi açıldı! 💚');
-        say('Tebrikler! Tüm hayvanlar tok.');
       } else {
-        setNote(`${animal.name} ${food.name.toLocaleLowerCase('tr')} yedi! 🌾`);
-        say(`${food.name}. ${animal.name} yiyor!`);
+        setNote(`${animal.name} ${food.name.toLocaleLowerCase('tr')} yedi! Harika! 🎉`);
       }
       return;
     }
@@ -240,13 +479,19 @@ export function Farm() {
     feedFarmAnimal(profile.id, animal.id, true);
     flashEat(animal.id);
     flashHome(animal.home);
-    setNote(`${animal.name} ${food.name.toLocaleLowerCase('tr')} yedi! Artık mutlu 💚`);
-    say(`${food.name}. ${animal.name} yiyor!`);
+    triggerCelebrate(animal);
+    setNote(`${animal.name} ${food.name.toLocaleLowerCase('tr')} yedi! Artık mutlu 🎉`);
   };
 
   const onSceneAnimal = (animal: FarmAnimalStatus) => {
     if (feeding) {
-      feedAnimal(animal);
+      if (selectedFood) {
+        giveFoodToAnimal(selectedFood.foodId, animal);
+        return;
+      }
+      flashHome(animal.home);
+      setNote(`${animal.name} acıktı! Yiyecek panelinden uygun yiyeceği sürükleyip ver.`);
+      say(`${animal.name}. Yiyecek panelinden uygun yiyeceği götür.`);
       return;
     }
 
@@ -256,9 +501,44 @@ export function Farm() {
     say(animal.name);
   };
 
-  /** Yiyecek paneline dokununca: adını söyle, hayvanı doyur. */
+  /** Yiyecek paneline dokununca: adını söyle ve hayvana götürmek için seç. */
   const onFood = (animal: FarmAnimalStatus) => {
-    feedAnimal(animal);
+    const food = FARM_FOOD_BY_ID[animal.food];
+    const done = stage === 'feed' ? animal.fed : animal.fullness >= 90;
+    if (done) {
+      setNote(`${animal.name} çoktan tok! 😊`);
+      say(`${food.name}. ${animal.name} tok.`);
+      return;
+    }
+    setSelectedFood((prev) =>
+      prev?.animalId === animal.id ? null : { foodId: animal.food, animalId: animal.id },
+    );
+    setNote(`${food.name} seçildi! Şimdi uygun hayvana götür.`);
+    say(food.name);
+  };
+
+  const onDragStart = (event: DragStartEvent) => {
+    const data = event.active.data.current as
+      | { foodId?: FarmFoodId; animalId?: string }
+      | undefined;
+    if (!data?.foodId || !data.animalId) return;
+    setSelectedFood(null);
+    setDraggingFood({ foodId: data.foodId, animalId: data.animalId });
+  };
+
+  const onDragEnd = (event: DragEndEvent) => {
+    const dragged = draggingFood;
+    setDraggingFood(null);
+    const overId = event.over?.id;
+    if (!dragged || !overId) return;
+    const targetId = String(overId).replace(/^animal:/, '');
+    const targetAnimal = placedAnimals.find((a) => a.id === targetId);
+    if (!targetAnimal) return;
+    giveFoodToAnimal(dragged.foodId, targetAnimal);
+  };
+
+  const onDragCancel = () => {
+    setDraggingFood(null);
   };
 
   const onPortrait = (animal: FarmAnimalStatus) => {
@@ -302,8 +582,10 @@ export function Farm() {
           ? `Oyna'da doğru cevap yap. Sıradaki: ${nextAnimal.name} (${nextAnimal.need} doğru cevap).`
           : 'Tüm hayvanlar kazanıldı! Profillerine dokun; her biri kendi yuvasına yerleşsin.'
       : stage === 'feed'
-        ? 'Yiyecek paneline dokun; hayvan yiyeceğini yesin. Her besleme 1 yem.'
-        : 'Her ziyarette acıkırlar. Yiyecek paneline ya da hayvana dokunup doyur.';
+        ? 'Yiyeceği sürükleyip doğru hayvana götür! Her besleme 1 yem.'
+        : 'Her ziyarette acıkırlar. Yiyecek panelinden doğru yiyeceği hayvana götür.';
+
+  const DragFoodArt = draggingFood ? FARM_FOOD_ART[draggingFood.foodId] : null;
 
   return (
     <div
@@ -315,7 +597,7 @@ export function Farm() {
         ref={fitInner}
         style={fit.active ? { transform: `scale(${fit.scale})` } : undefined}
       >
-        <div className="screen farm-screen">
+        <div className={`screen farm-screen ${wrongFeed ? 'is-wrong' : ''}`}>
       <header className="topbar">
         <button
           type="button"
@@ -345,6 +627,13 @@ export function Farm() {
         <p className="farm-banner__hint">{note || bannerHint}</p>
       </section>
 
+      <DndContext
+        sensors={sensors}
+        collisionDetection={pointerWithin}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onDragCancel={onDragCancel}
+      >
       <div className={`farm-main ${feeding ? 'farm-main--feeding' : ''}`}>
         <div className="farm-scene" role="region" aria-label="Çiftlik">
           <Terrain />
@@ -374,6 +663,7 @@ export function Farm() {
                         {
                           background: home.tone,
                           '--sign-top': `${home.signTop}`,
+                          '--sign-x': `${home.signX ?? 50}`,
                         } as CSSProperties
                       }
                       aria-hidden="true"
@@ -392,76 +682,19 @@ export function Farm() {
             <span className="farm-flower farm-flower--e">🌸</span>
           </div>
 
-          {placedAnimals.map((animal) => {
-            const AnimalArt = FARM_ANIMAL_ART[animal.id];
-            const FoodArt = FARM_FOOD_ART[animal.food];
-            const home = FARM_HOME_BY_ID[animal.home];
-            return (
-              <button
-                key={animal.id}
-                type="button"
-                data-animal={animal.id}
-                className={`farm-animal ${
-                  stage === 'hunger' && isHungry(animal.fullness) ? 'is-hungry' : ''
-                }`}
-                style={
-                  {
-                    '--x': `${home.ax + animal.ox}%`,
-                    '--y': `${home.ay + animal.oy}%`,
-                    '--mx': `${home.max + animal.mox}%`,
-                    '--my': `${home.may + animal.moy}%`,
-                    '--size': animal.size,
-                  } as CSSProperties
-                }
-                onClick={() => onSceneAnimal(animal)}
-                aria-label={`${animal.name}, ${home.name}${
-                  stage === 'hunger' ? `, tokluk ${animal.fullness}` : ''
-                }`}
-              >
-                {stage === 'hunger' ? (
-                  <span
-                    className={`farm-needs ${isHungry(animal.fullness) ? 'is-hungry' : ''}`}
-                    aria-hidden="true"
-                  >
-                    <span className="farm-needs__bar">
-                      <span
-                        className="farm-needs__fill"
-                        style={{
-                          width: `${animal.fullness}%`,
-                          background: fullnessColor(animal.fullness),
-                        }}
-                      />
-                    </span>
-                  </span>
-                ) : null}
+          {placedAnimals.map((animal) => (
+            <SceneAnimal
+              key={animal.id}
+              animal={animal}
+              stage={stage}
+              feeding={feeding}
+              eating={eating === animal.id}
+              canDropHighlight={Boolean(draggingFood || selectedFood)}
+              onSelect={() => onSceneAnimal(animal)}
+            />
+          ))}
 
-                {stage === 'feed' && !animal.fed ? (
-                  <span className="farm-animal__want" aria-hidden="true">
-                    <FoodArt />
-                  </span>
-                ) : null}
-
-                <AnimalArt className="farm-animal__art" />
-
-                <AnimatePresence>
-                  {eating === animal.id ? (
-                    <motion.span
-                      className="farm-animal__food"
-                      aria-hidden="true"
-                      initial={{ opacity: 0, y: 6, scale: 0.6 }}
-                      animate={{ opacity: 1, y: -14, scale: 1 }}
-                      exit={{ opacity: 0, y: -24, scale: 0.8 }}
-                      transition={{ duration: 0.5, ease: 'easeOut' }}
-                    >
-                      <FoodArt />
-                    </motion.span>
-                  ) : null}
-                </AnimatePresence>
-              </button>
-            );
-          })}
-
-          {/* Çitler hayvanların önünde: inek ve koyun çitin içinde görünür. */}
+          {/* Çitler hayvanların önünde: inek, koyun ve hindi çitin içinde görünür. */}
           <div className="farm-foreground" aria-hidden="true">
             <div className="farm-front" style={homeVars(FARM_HOME_BY_ID.ahir)}>
               <CowFieldFence />
@@ -469,49 +702,68 @@ export function Farm() {
             <div className="farm-front" style={homeVars(FARM_HOME_BY_ID.agil)}>
               <PenFence />
             </div>
+            <div className="farm-front" style={homeVars(FARM_HOME_BY_ID.kumes)}>
+              <CoopFence />
+            </div>
           </div>
+
+          <ConfettiBurst
+            burstKey={confetti.key}
+            x={confetti.x}
+            y={confetti.y}
+            simple={settings.simpleMode}
+          />
+          <WrongAnswerPop
+            active={Boolean(wrongFeed)}
+            simple={settings.simpleMode}
+            text={wrongFeed?.text}
+            hint={wrongFeed?.hint}
+          />
         </div>
 
         {feeding ? (
           <aside className="farm-food-panel" aria-label="Yiyecekler">
             <div className="farm-food-panel__head">
               <h2>Yiyecekler</h2>
-              <span className="farm-food-panel__hint">Dokun, adını duy</span>
+              <span className="farm-food-panel__hint">Sürükle ve besle</span>
             </div>
             <div className="farm-food-panel__grid">
               {animals.map((animal) => {
-                const food = FARM_FOOD_BY_ID[animal.food];
-                const FoodArt = FARM_FOOD_ART[animal.food];
                 const done =
                   stage === 'feed' ? animal.fed : animal.fullness >= 90;
                 return (
-                  <button
+                  <DraggableFood
                     key={animal.id}
-                    type="button"
-                    data-animal={animal.id}
-                    className={`farm-food ${done ? 'is-done' : ''}`}
-                    onClick={() => onFood(animal)}
-                    aria-label={`${food.name}, ${animal.name} yiyeceği`}
-                  >
-                    <span className="farm-food__art">
-                      <FoodArt />
-                    </span>
-                    <span className="farm-food__text">
-                      <span className="farm-food__name">{food.name}</span>
-                      <span className="farm-food__animal">{animal.name}</span>
-                    </span>
-                    {done ? (
-                      <span className="farm-food__check" aria-hidden="true">
-                        ✓
-                      </span>
-                    ) : null}
-                  </button>
+                    animal={animal}
+                    done={done}
+                    selected={selectedFood?.animalId === animal.id}
+                    onSelect={() => onFood(animal)}
+                  />
                 );
               })}
             </div>
           </aside>
         ) : null}
       </div>
+
+      {typeof document !== 'undefined'
+        ? createPortal(
+            <DragOverlay dropAnimation={null}>
+              {draggingFood && DragFoodArt ? (
+                <div className="farm-food-drag" aria-hidden="true">
+                  <span className="farm-food-drag__art">
+                    <DragFoodArt />
+                  </span>
+                  <span className="farm-food-drag__name">
+                    {FARM_FOOD_BY_ID[draggingFood.foodId].name}
+                  </span>
+                </div>
+              ) : null}
+            </DragOverlay>,
+            document.body,
+          )
+        : null}
+      </DndContext>
 
       <section className="farm-tray" aria-label="Hayvanlarım">
         <div className="farm-tray__head">
