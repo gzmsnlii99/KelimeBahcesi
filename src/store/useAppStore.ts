@@ -147,7 +147,7 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -480,8 +480,8 @@ export const useAppStore = create<AppState>()(
       migrate: (persisted, version) => {
         const data = (persisted ?? {}) as Partial<PersistedSlice>;
         const mergedSettings = { ...defaultSettings(), ...data.settings };
-        // Eski varsayılan 8 soru ise yeni varsayılan 13 soruya yükselt.
-        if (version < 5 && mergedSettings.questionsPerSession === 8) {
+        // Eski sürümlerden gelen soru sayısını 13'e sabitle.
+        if (version < 6) {
           mergedSettings.questionsPerSession = 13;
         }
         return {
