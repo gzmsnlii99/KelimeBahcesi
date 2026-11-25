@@ -68,6 +68,11 @@ export function TherapistPanel() {
             </li>
           ))}
         </ul>
+        <div style={{ marginTop: '0.85rem' }}>
+          <BigButton icon="📊" variant="accent" onClick={() => navigate('/reports')}>
+            Oturum Raporları
+          </BigButton>
+        </div>
       </section>
     </div>
   );

@@ -124,6 +124,14 @@ export function MainMenu() {
         <button
           type="button"
           className="menu-mini"
+          onClick={() => navigate('/reports')}
+          aria-label="Raporlar"
+        >
+          📊 Raporlar
+        </button>
+        <button
+          type="button"
+          className="menu-mini"
           onClick={() => navigate('/settings')}
           aria-label="Ayarlar"
         >

@@ -33,6 +33,7 @@ export function useActivitySession(activity: ActivityType) {
   const startedAt = useRef(new Date().toISOString());
   const sessionCorrect = useRef(0);
   const sessionAttempts = useRef(0);
+  const questionMistakesRef = useRef<Record<string, number>>({});
   const newlyLearnedRef = useRef<string[]>([]);
   const mountedRef = useRef(true);
 
@@ -91,17 +92,33 @@ export function useActivitySession(activity: ActivityType) {
 
   const finish = useCallback(() => {
     if (!profile) return;
+    const finishedAt = new Date().toISOString();
     const durationSec = Math.max(
       1,
-      Math.round((Date.now() - new Date(startedAt.current).getTime()) / 1000),
+      Math.round((new Date(finishedAt).getTime() - new Date(startedAt.current).getTime()) / 1000),
     );
+    const askedIds = Array.from(new Set(questions.map((q) => q.id)));
+    const correctWords = askedIds.filter(
+      (id) => (questionMistakesRef.current[id] ?? 0) === 0,
+    );
+    const wrongWords = askedIds
+      .filter((id) => (questionMistakesRef.current[id] ?? 0) > 0)
+      .map((id) => ({
+        wordId: id,
+        mistakes: questionMistakesRef.current[id] ?? 1,
+      }));
+
     addSession({
       profileId: profile.id,
       activity,
+      categoryKey,
       startedAt: startedAt.current,
+      finishedAt,
       durationSec,
       correct: sessionCorrect.current,
       attempts: sessionAttempts.current,
+      correctWords,
+      wrongWords,
       note: '',
     });
     const newBadges = awardProgressRewards(profile.id);
@@ -127,8 +144,12 @@ export function useActivitySession(activity: ActivityType) {
     navigate('/session-end', {
       state: {
         activity,
+        categoryKey,
+        finishedAt,
         correct: sessionCorrect.current,
         attempts: sessionAttempts.current,
+        correctWords,
+        wrongWords,
         newlyLearned: newlyLearnedRef.current,
         newBadges,
         perfect: leveledUp || perfect,
@@ -143,6 +164,7 @@ export function useActivitySession(activity: ActivityType) {
     categoryKey,
     navigate,
     profile,
+    questions,
     recordPerfectActivityRun,
     total,
   ]);
@@ -198,6 +220,10 @@ export function useActivitySession(activity: ActivityType) {
     setFeedback('gentle');
     setHint('Bir daha deneyelim!');
     sessionAttempts.current += 1;
+    if (current) {
+      questionMistakesRef.current[current.id] =
+        (questionMistakesRef.current[current.id] ?? 0) + 1;
+    }
     if (profile && current) {
       recordAttempt(profile.id, current.id, false);
     }

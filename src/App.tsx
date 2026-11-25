@@ -9,6 +9,7 @@ import { Farm } from './pages/Farm';
 import { GardenZone } from './pages/GardenZone';
 import { MainMenu } from './pages/MainMenu';
 import { PlaySelect } from './pages/PlaySelect';
+import { Reports } from './pages/Reports';
 import { SessionEnd } from './pages/SessionEnd';
 import { SettingsPage } from './pages/SettingsPage';
 import { useAppStore } from './store/useAppStore';
@@ -26,6 +27,7 @@ function AppShell() {
         <Route path="/play/categorize" element={<Categorize />} />
         <Route path="/play/say" element={<Say />} />
         <Route path="/session-end" element={<SessionEnd />} />
+        <Route path="/reports" element={<Reports />} />
         <Route path="/garden" element={<Garden />} />
         <Route path="/garden/farm" element={<Farm />} />
         <Route path="/garden/zone/:category" element={<GardenZone />} />

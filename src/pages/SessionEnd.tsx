@@ -2,17 +2,44 @@ import { motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
 import { SoundToggle } from '../components/SoundToggle';
-import { BADGE_LABELS, useAppStore } from '../store/useAppStore';
-import type { ActivityType } from '../store/useAppStore';
+import { CATEGORY_BY_ID, type CategoryId } from '../data/categories';
+import {
+  BADGE_LABELS,
+  useAppStore,
+  type ActivityType,
+  type SessionWordMistake,
+} from '../store/useAppStore';
 
 interface SessionEndState {
   activity: ActivityType;
+  categoryKey?: string;
+  finishedAt?: string;
   correct: number;
   attempts: number;
+  correctWords?: string[];
+  wrongWords?: SessionWordMistake[];
   newlyLearned: string[];
   newBadges: string[];
   perfect?: boolean;
   replayPath: string;
+}
+
+const ACTIVITY_LABELS: Record<ActivityType, string> = {
+  match: 'Eşleştir',
+  categorize: 'Kategorilere Ayır',
+  say: 'Söyle',
+};
+
+function formatDateTime(iso: string | undefined): string {
+  if (!iso) return '';
+  try {
+    return new Intl.DateTimeFormat('tr-TR', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    }).format(new Date(iso));
+  } catch {
+    return iso;
+  }
 }
 
 export function SessionEnd() {
@@ -31,15 +58,29 @@ export function SessionEnd() {
     );
   }
 
-  const grown = state.newlyLearned
-    .map((id) => words.find((w) => w.id === id))
-    .filter(Boolean);
+  const wordById = new Map(words.map((w) => [w.id, w]));
+  const correctList = (state.correctWords ?? [])
+    .map((id) => wordById.get(id))
+    .filter((w): w is NonNullable<typeof w> => Boolean(w));
+
+  const wrongList = (state.wrongWords ?? [])
+    .map((item) => {
+      const w = wordById.get(item.wordId);
+      return w ? { word: w, mistakes: item.mistakes } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+  const categoryLabel =
+    !state.categoryKey || state.categoryKey === 'all'
+      ? 'Tüm Kategoriler'
+      : (CATEGORY_BY_ID[state.categoryKey as CategoryId]?.name ?? state.categoryKey);
+  const timestampText = formatDateTime(state.finishedAt);
 
   return (
     <div className="screen session-end">
       <header className="topbar">
         <span className="topbar__spacer" />
-        <h1 className="topbar__title">Bravo!</h1>
+        <h1 className="topbar__title">Etkinlik Raporu</h1>
         <SoundToggle />
       </header>
 
@@ -47,45 +88,74 @@ export function SessionEnd() {
         <motion.p
           className="session-end__emoji"
           aria-hidden="true"
-          animate={simpleMode ? {} : { y: [0, -10, 0], rotate: [0, -6, 6, 0] }}
-          transition={{ duration: 1.6, ease: 'easeOut' }}
+          animate={simpleMode ? {} : { y: [0, -8, 0], rotate: [0, -5, 5, 0] }}
+          transition={{ duration: 1.4, ease: 'easeOut' }}
         >
-          🌟
+          {wrongList.length === 0 ? '🏆' : '🌟'}
         </motion.p>
         <p className="session-end__score">
-          {state.correct} doğru · {state.attempts} deneme
+          {ACTIVITY_LABELS[state.activity]} · {categoryLabel}
         </p>
-        <p className="session-end__cheer">Bahçen biraz daha büyüdü!</p>
+        <p className="session-end__cheer">
+          {correctList.length} ilk denemede doğru · {wrongList.length} yanlışlı ·{' '}
+          {state.attempts} toplam deneme
+        </p>
+        {timestampText ? (
+          <p className="session-end__time" aria-label="Etkinlik tarih ve saati">
+            🕒 {timestampText}
+          </p>
+        ) : null}
         {state.perfect && state.activity !== 'say' ? (
-          <p className="badge-chip" style={{ marginTop: '0.4rem' }}>
+          <p className="badge-chip" style={{ marginTop: '0.5rem' }}>
             ⭐ Harika! Bir sonraki turda daha fazla seçenek seni bekliyor.
           </p>
         ) : null}
       </div>
 
-      {grown.length > 0 ? (
-        <section className="session-end__grown" aria-label="Yeni bahçe öğeleri">
-          <h2>Bahçende açılanlar</h2>
+      <section className="session-report-card session-report-card--ok" aria-label="Başarılı olduğu kelimeler">
+        <h2>✅ Doğru Bildikleri ({correctList.length})</h2>
+        {correctList.length > 0 ? (
           <ul className="grown-list">
-            {grown.map((w, i) => (
+            {correctList.map((w, i) => (
               <motion.li
-                key={w!.id}
-                className="grown-list__item"
-                initial={simpleMode ? false : { scale: 0.6, opacity: 0 }}
+                key={w.id}
+                className="grown-list__item report-chip report-chip--ok"
+                initial={simpleMode ? false : { scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: i * 0.08, duration: 0.3, ease: 'easeOut' }}
+                transition={{ delay: i * 0.03, duration: 0.25, ease: 'easeOut' }}
               >
-                <span aria-hidden="true">{w!.emoji}</span>
-                <span>{w!.text}</span>
+                <span aria-hidden="true">{w.emoji}</span>
+                <span>{w.text}</span>
               </motion.li>
             ))}
           </ul>
-        </section>
-      ) : (
-        <p className="ink-soft" style={{ textAlign: 'center' }}>
-          Bahçen büyümeye devam ediyor — bir sonraki seferde yeni filizler!
-        </p>
-      )}
+        ) : (
+          <p className="ink-soft">Bu etkinlikte ilk denemede doğru bilinen yok.</p>
+        )}
+      </section>
+
+      <section className="session-report-card session-report-card--warn" aria-label="Yanlış yaptığı kelimeler">
+        <h2>❌ Yanlış Bildikleri ({wrongList.length})</h2>
+        {wrongList.length > 0 ? (
+          <ul className="grown-list">
+            {wrongList.map(({ word, mistakes }, i) => (
+              <motion.li
+                key={word.id}
+                className="grown-list__item report-chip report-chip--warn"
+                initial={simpleMode ? false : { scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: i * 0.03, duration: 0.25, ease: 'easeOut' }}
+              >
+                <span aria-hidden="true">{word.emoji}</span>
+                <span>{word.text}</span>
+                <span className="report-chip__count">{mistakes} yanlış</span>
+              </motion.li>
+            ))}
+          </ul>
+        ) : (
+          <p className="ink-soft">Harika! Bu etkinlikte hiç yanlış yapılmadı. 🎉</p>
+        )}
+      </section>
 
       {state.newBadges.length > 0 ? (
         <ul className="badge-list" aria-label="Yeni rozetler">
@@ -98,8 +168,8 @@ export function SessionEnd() {
       ) : null}
 
       <div className="bottom-actions session-end__actions">
-        <BigButton icon="🌻" variant="accent" onClick={() => navigate('/garden')}>
-          Bahçeme git
+        <BigButton icon="📊" variant="accent" onClick={() => navigate('/reports')}>
+          Tüm Raporlar
         </BigButton>
         <BigButton icon="▶️" onClick={() => navigate(state.replayPath)}>
           Tekrar oyna

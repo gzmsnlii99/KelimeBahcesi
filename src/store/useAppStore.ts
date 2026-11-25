@@ -25,14 +25,23 @@ export interface WordStat {
   lastSeen: string | null;
 }
 
+export interface SessionWordMistake {
+  wordId: string;
+  mistakes: number;
+}
+
 export interface Session {
   id: string;
   profileId: string;
   activity: ActivityType;
+  categoryKey?: string;
   startedAt: string;
+  finishedAt?: string;
   durationSec: number;
   correct: number;
   attempts: number;
+  correctWords?: string[];
+  wrongWords?: SessionWordMistake[];
   note: string;
 }
 
