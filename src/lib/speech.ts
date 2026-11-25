@@ -331,17 +331,21 @@ export function fuzzyMatchWord(heard: string, target: string): boolean {
   return spokenMatches(heard, target);
 }
 
+function openAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  const Ctx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+  return Ctx ? new Ctx() : null;
+}
+
 export function playSoftTone(
   kind: 'click' | 'success' | 'gentle',
   volume = 0.6,
 ): void {
-  if (typeof window === 'undefined') return;
   try {
-    const Ctx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
+    const ctx = openAudioContext();
+    if (!ctx) return;
     const now = ctx.currentTime;
     const vol = Math.max(0, Math.min(1, volume));
 
@@ -391,75 +395,48 @@ export function playSoftTone(
   }
 }
 
-/** Doğru yiyecek eşleşmesinde alkış sesi (Web Audio ile çoklu el çırpma). */
+/** Doğru yiyecek eşleşmesinde kısa, neşeli kutlama sesi (~0.55 sn). */
 export function playApplause(volume = 0.6): void {
-  if (typeof window === 'undefined') return;
   try {
-    const Ctx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
+    const ctx = openAudioContext();
+    if (!ctx) return;
     const now = ctx.currentTime;
     const vol = Math.max(0, Math.min(1, volume));
 
-    const noiseDuration = 0.11;
-    const sampleCount = Math.floor(ctx.sampleRate * noiseDuration);
-    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
-    const channel = buffer.getChannelData(0);
-    for (let i = 0; i < sampleCount; i += 1) {
-      channel[i] = Math.random() * 2 - 1;
-    }
-
-    const totalClaps = 26;
-    for (let i = 0; i < totalClaps; i += 1) {
-      const progress = i / (totalClaps - 1);
-      const offset =
-        progress < 0.65
-          ? progress * 1.15 + ((i % 3) - 1) * 0.014
-          : 0.75 + (progress - 0.65) * 1.65;
-      const start = now + Math.max(0, offset);
-      const decay = 0.055 + (i % 4) * 0.011;
-      const amp = vol * (progress < 0.7 ? 0.24 : 0.24 * (1 - (progress - 0.7) * 1.8));
-
-      const src = ctx.createBufferSource();
-      src.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1050 + ((i * 271) % 1150);
-      filter.Q.value = 1.35;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, amp), start + 0.005);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + decay);
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start(start);
-      src.stop(start + decay + 0.015);
-    }
-
-    // Alkışın yanında neşeli kısa bir akor parıltısı
-    const notes = [523.25, 659.25, 783.99];
-    notes.forEach((freq, idx) => {
+    const playNote = (
+      freq: number,
+      startOffset: number,
+      duration: number,
+      amp: number,
+      type: OscillatorType = 'triangle',
+    ) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      const t = now + idx * 0.055;
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, t);
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.09), t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      const start = now + startOffset;
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, amp), start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.36);
-    });
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    };
 
-    window.setTimeout(() => void ctx.close(), 1900);
+    const steps = [
+      { freq: 523.25, offset: 0.0, duration: 0.14, level: 0.13 },
+      { freq: 659.25, offset: 0.07, duration: 0.14, level: 0.14 },
+      { freq: 783.99, offset: 0.14, duration: 0.16, level: 0.15 },
+      { freq: 1046.5, offset: 0.21, duration: 0.32, level: 0.17 },
+    ];
+    for (const s of steps) {
+      playNote(s.freq, s.offset, s.duration, vol * s.level, 'triangle');
+    }
+    // Son notada hafif parlak akor tınısı
+    playNote(1567.98, 0.22, 0.24, vol * 0.05, 'sine');
+
+    window.setTimeout(() => void ctx.close(), 700);
   } catch {
     // Ses yoksa sessizce yoksay
   }
