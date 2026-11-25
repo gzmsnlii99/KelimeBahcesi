@@ -118,6 +118,17 @@ export function Garden() {
           );
         })}
       </div>
+
+      <div className="bottom-actions">
+        <BigButton
+          icon="📊"
+          variant="surface"
+          onClick={() => navigate('/reports')}
+          aria-label="Aile raporlarını aç"
+        >
+          Aile Raporları
+        </BigButton>
+      </div>
     </div>
   );
 }

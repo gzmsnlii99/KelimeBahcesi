@@ -52,6 +52,14 @@ export function MainMenu() {
       className: 'menu-tile--garden',
       onClick: () => navigate('/garden'),
     },
+    {
+      id: 'reports',
+      title: 'Aile Raporları',
+      sub: 'Doğru ve yanlış yapılan kelimeleri gör',
+      emoji: '📊',
+      className: 'menu-tile--reports',
+      onClick: () => navigate('/reports'),
+    },
   ] as const;
 
   return (
@@ -121,14 +129,6 @@ export function MainMenu() {
       </div>
 
       <div className="menu-actions__row">
-        <button
-          type="button"
-          className="menu-mini"
-          onClick={() => navigate('/reports')}
-          aria-label="Raporlar"
-        >
-          📊 Raporlar
-        </button>
         <button
           type="button"
           className="menu-mini"

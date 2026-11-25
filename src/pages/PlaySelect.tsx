@@ -120,6 +120,14 @@ export function PlaySelect() {
 
       <div className="bottom-actions">
         <BigButton
+          icon="📊"
+          variant="surface"
+          onClick={() => navigate('/reports')}
+          aria-label="Aile raporlarını aç"
+        >
+          Aile Raporları
+        </BigButton>
+        <BigButton
           icon="▶️"
           disabled={!activity}
           onClick={start}

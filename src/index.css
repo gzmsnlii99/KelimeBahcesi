@@ -3087,3 +3087,13 @@ ul {
     top: 44%;
   }
 }
+
+
+.menu-tile--reports {
+  background: linear-gradient(135deg, #e7ddff 0%, #f5efff 100%);
+}
+
+.bottom-actions {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
