@@ -1,6 +1,6 @@
 import type { CategoryId } from '../data/categories';
 import type { Word, WordLevel } from '../data/words';
-import type { WordStat } from '../store/useAppStore';
+import type { Session, WordStat } from '../store/useAppStore';
 
 export type GrowthStage = 0 | 1 | 2 | 3;
 
@@ -119,7 +119,7 @@ export function areNormalAnimalsCompleted(
 
 /**
  * Öğrenilmemiş ve yanlış yapılan kelimeler daha sık gelir.
- * Önce açık seviyedeki kelimeler.
+ * Yanlış yapılan kelimeler hem sonraki oyunlarda daha ağır basar hem oyun içinde tekrarlanır.
  */
 export function pickWeightedWords(
   words: Word[],
@@ -129,6 +129,7 @@ export function pickWeightedWords(
   options: {
     categories?: CategoryId[];
     maxLevel: WordLevel;
+    recentSessions?: Session[];
   },
 ): Word[] {
   const unlocked = getUnlockedLevel(
@@ -146,36 +147,84 @@ export function pickWeightedWords(
   }
   if (pool.length === 0) return [];
 
+  const recentMistakesByWord = new Map<string, number>();
+  const recent = (options.recentSessions ?? [])
+    .filter((s) => s.profileId === profileId)
+    .slice(-3);
+  for (const sess of recent) {
+    for (const item of sess.wrongWords ?? []) {
+      recentMistakesByWord.set(
+        item.wordId,
+        (recentMistakesByWord.get(item.wordId) ?? 0) + item.mistakes,
+      );
+    }
+  }
+
+  const maxSlotsPerWord = Math.max(1, Math.min(3, Math.floor(count / 4) || 1));
+
   const weighted = pool.map((w) => {
     const st = stats.find((s) => s.profileId === profileId && s.wordId === w.id);
+    const wrongCount = st ? Math.max(0, st.attempts - st.correct) : 0;
+    const failRate = st && st.attempts > 0 ? wrongCount / st.attempts : 0;
+    const recentMistakes = recentMistakesByWord.get(w.id) ?? 0;
+
     let weight = 3;
-    if (!st) weight = 5;
-    else if (st.learned) weight = 0.5;
-    else {
-      const failRate = st.attempts === 0 ? 0 : 1 - st.correct / st.attempts;
-      weight = (st.correct >= 1 ? 2.5 : 4) + failRate * 4;
+    if (recentMistakes > 0 || (wrongCount > 0 && !st?.learned)) {
+      weight = 6 + wrongCount * 3 + recentMistakes * 5 + failRate * 6;
+    } else if (!st) {
+      weight = 5;
+    } else if (st.learned) {
+      weight = wrongCount > 0 ? 1.2 : 0.5;
+    } else {
+      weight = st.correct >= 1 ? 2.5 : 4;
     }
-    return { word: w, weight };
+
+    let slots = 1;
+    if (recentMistakes >= 2 || (wrongCount >= 2 && failRate >= 0.35)) {
+      slots = Math.min(3, maxSlotsPerWord);
+    } else if (recentMistakes >= 1 || (wrongCount >= 1 && !st?.learned)) {
+      slots = Math.min(2, maxSlotsPerWord);
+    }
+
+    return { word: w, weight, slots };
   });
 
+  const ticketPool: Array<{ word: Word; weight: number }> = [];
+  for (const item of weighted) {
+    for (let s = 0; s < item.slots; s += 1) {
+      ticketPool.push({ word: item.word, weight: item.weight });
+    }
+  }
+
   const picked: Word[] = [];
-  let copy = [...weighted];
-  while (picked.length < count && weighted.length > 0) {
+  let copy = [...ticketPool];
+  while (picked.length < count && ticketPool.length > 0) {
     if (copy.length === 0) {
-      const lastId = picked[picked.length - 1]?.id;
-      const refilled = weighted.filter((x) => x.word.id !== lastId);
-      copy = refilled.length > 0 ? refilled : [...weighted];
+      copy = [...ticketPool];
     }
-    const total = copy.reduce((sum, x) => sum + x.weight, 0);
+    const recentIds = new Set(picked.slice(-2).map((w) => w.id));
+    const lastId = picked[picked.length - 1]?.id;
+    let eligible = copy.filter((x) => !recentIds.has(x.word.id));
+    if (eligible.length === 0) {
+      eligible = copy.filter((x) => x.word.id !== lastId);
+    }
+    if (eligible.length === 0) {
+      eligible = copy;
+    }
+
+    const total = eligible.reduce((sum, x) => sum + x.weight, 0);
     let r = Math.random() * total;
-    let idx = 0;
-    for (; idx < copy.length; idx++) {
-      r -= copy[idx].weight;
-      if (r <= 0) break;
+    let chosen = eligible[eligible.length - 1]!;
+    for (const candidate of eligible) {
+      r -= candidate.weight;
+      if (r <= 0) {
+        chosen = candidate;
+        break;
+      }
     }
-    idx = Math.min(idx, copy.length - 1);
-    picked.push(copy[idx].word);
-    copy.splice(idx, 1);
+    picked.push(chosen.word);
+    const removeIdx = copy.indexOf(chosen);
+    if (removeIdx >= 0) copy.splice(removeIdx, 1);
   }
   return picked;
 }

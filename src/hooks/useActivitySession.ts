@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { parseCategoryParam } from '../lib/activity';
 import { isFarmComplete } from '../lib/farm';
@@ -45,10 +45,13 @@ export function useActivitySession(activity: ActivityType) {
     };
   }, []);
 
-  const { questions, wildUnlocked } = useMemo(() => {
+  const [{ questions, wildUnlocked }, setSessionData] = useState<{
+    questions: Word[];
+    wildUnlocked: boolean;
+  }>(() => {
     if (!profile) return { questions: [] as Word[], wildUnlocked: false };
     const state = useAppStore.getState();
-    const { wordStats } = state;
+    const { wordStats, sessions } = state;
     // Vahşi hayvanlar: çiftlik tamamlanınca VEYA normal hayvanlar doğru yapılınca aralara eklenir.
     const unlockedWild =
       isFarmComplete(state.farms[profile.id]) ||
@@ -59,12 +62,11 @@ export function useActivitySession(activity: ActivityType) {
       questions: pickWeightedWords(pool, wordStats, profile.id, questionCount, {
         categories,
         maxLevel: profile.maxLevel,
+        recentSessions: sessions,
       }),
       wildUnlocked: unlockedWild,
     };
-    // Yalnızca seans başında üret
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile?.id, activity, categoryKey, settings.questionsPerSession]);
+  });
 
   const [index, setIndex] = useState(0);
   const [feedback, setFeedback] = useState<FeedbackKind>('idle');
@@ -223,6 +225,33 @@ export function useActivitySession(activity: ActivityType) {
     if (current) {
       questionMistakesRef.current[current.id] =
         (questionMistakesRef.current[current.id] ?? 0) + 1;
+
+      // Yanlış yapılan kelime etkinlik içinde kalan sorularda tekrar pekiştirilsin (en fazla +2 ek tekrar).
+      setSessionData((prev) => {
+        const remaining = prev.questions.slice(index + 1);
+        const upcomingCount = remaining.filter((w) => w.id === current.id).length;
+        if (upcomingCount >= 2 || index + 3 >= prev.questions.length) {
+          return prev;
+        }
+        // Sona yakın, henüz yanlış yapılmamış bir yedeğin yerine 2–3 soru sonraya ekle.
+        let replaceIdx = -1;
+        for (let i = prev.questions.length - 1; i >= index + 3; i -= 1) {
+          const cand = prev.questions[i];
+          if (
+            cand.id !== current.id &&
+            (questionMistakesRef.current[cand.id] ?? 0) === 0
+          ) {
+            replaceIdx = i;
+            break;
+          }
+        }
+        if (replaceIdx < 0) return prev;
+        const nextQuestions = [...prev.questions];
+        nextQuestions.splice(replaceIdx, 1);
+        const insertAt = Math.min(nextQuestions.length, index + 2);
+        nextQuestions.splice(insertAt, 0, current);
+        return { ...prev, questions: nextQuestions };
+      });
     }
     if (profile && current) {
       recordAttempt(profile.id, current.id, false);
@@ -236,7 +265,16 @@ export function useActivitySession(activity: ActivityType) {
       },
       settings.simpleMode ? 800 : 1600,
     );
-  }, [current, locked, profile, recordAttempt, settings.simpleMode, settings.soundEnabled, settings.volume]);
+  }, [
+    current,
+    index,
+    locked,
+    profile,
+    recordAttempt,
+    settings.simpleMode,
+    settings.soundEnabled,
+    settings.volume,
+  ]);
 
   return {
     profile,
