@@ -2185,20 +2185,24 @@ ul {
   z-index: 3;
 }
 
+.farm-animal.is-hungry .farm-animal__shadow {
+  opacity: 0;
+}
+
 .farm-animal.is-hungry .farm-animal__facing {
-  transform-origin: 50% 68%;
-  transform: translateY(16%) rotate(-82deg) scale(0.92) !important;
+  transform-origin: 50% 60%;
+  transform: translateY(14%) scaleY(-0.88) rotate(-4deg) !important;
 }
 
 .farm-animal.is-hungry .farm-animal__art {
   animation: farm-faint-breathe 2.6s ease-in-out infinite;
-  filter: grayscale(0.45) saturate(0.72) brightness(0.96);
+  filter: grayscale(0.42) saturate(0.74) brightness(0.96);
 }
 
 .farm-animal__faint {
   position: absolute;
-  left: 22%;
-  top: 2%;
+  right: 4%;
+  top: 20%;
   font-size: clamp(14px, 2cqw, 22px);
   line-height: 1;
   pointer-events: none;

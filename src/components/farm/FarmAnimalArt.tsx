@@ -13,7 +13,15 @@ function Art({
   return (
     <svg viewBox="0 0 120 100" aria-hidden="true" focusable="false" {...props}>
       {noShadow ? null : (
-        <ellipse cx="60" cy="93" rx="31" ry="5.5" fill="#2b4a22" opacity="0.14" />
+        <ellipse
+          className="farm-animal__shadow"
+          cx="60"
+          cy="93"
+          rx="31"
+          ry="5.5"
+          fill="#2b4a22"
+          opacity="0.14"
+        />
       )}
       {children}
     </svg>
