@@ -320,12 +320,13 @@ export const useAppStore = create<AppState>()(
         const key = `${activity}:${categoryKey}`;
         set((s) => {
           const prevProfile = s.perfectActivityRuns[profileId] ?? {};
+          const nextTier = Math.max(0, Math.min(3, (prevProfile[key] ?? 0) + step));
           return {
             perfectActivityRuns: {
               ...s.perfectActivityRuns,
               [profileId]: {
                 ...prevProfile,
-                [key]: (prevProfile[key] ?? 0) + step,
+                [key]: nextTier,
               },
             },
           };
