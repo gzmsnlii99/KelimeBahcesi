@@ -40,11 +40,12 @@ export function getAnimalStatuses(farm: FarmState, progress: number): FarmAnimal
   }));
 }
 
-/** Sims'teki ihtiyaç çubuğu gibi: tok → yeşil, aç → sarı/kırmızı. */
+/** Tokluk rengi: açken parlak kırmızı, doyunca yeşil. */
 export function fullnessColor(fullness: number): string {
   const f = Math.max(0, Math.min(100, fullness));
-  const hue = Math.round((f / 100) * 118); // 0 kırmızı, 118 yeşil
-  return `hsl(${hue} 72% 46%)`;
+  if (f < 55) return '#e53935';
+  if (f < 85) return '#f2a93b';
+  return '#2fb653';
 }
 
 export function isHungry(fullness: number): boolean {

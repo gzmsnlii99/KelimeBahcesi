@@ -222,7 +222,8 @@ function SceneAnimal({
     disabled: !feeding,
   });
 
-  const roam = useAnimalRoam(animal, simpleMode, isDragActive || isOver);
+  const hungry = stage === 'hunger' && isHungry(animal.fullness);
+  const roam = useAnimalRoam(animal, simpleMode, isDragActive || isOver || hungry);
 
   useEffect(() => {
     onRoamChange(animal.id, roam.dx, roam.dy);
@@ -237,19 +238,17 @@ function SceneAnimal({
       ref={setNodeRef}
       type="button"
       data-animal={animal.id}
-      className={`farm-animal ${
-        stage === 'hunger' && isHungry(animal.fullness) ? 'is-hungry' : ''
-      } ${roam.moving && !isDragActive && !isOver ? 'is-moving' : ''} ${
-        isOver ? 'is-over' : ''
-      } ${canDropHighlight ? 'is-drop-ready' : ''}`}
+      className={`farm-animal ${hungry ? 'is-hungry' : ''} ${
+        roam.moving && !isDragActive && !isOver && !hungry ? 'is-moving' : ''
+      } ${isOver ? 'is-over' : ''} ${canDropHighlight ? 'is-drop-ready' : ''}`}
       style={
         {
           '--x': `${home.ax + animal.ox}%`,
           '--y': `${home.ay + animal.oy}%`,
           '--mx': `${home.max + animal.mox}%`,
           '--my': `${home.may + animal.moy}%`,
-          '--roam-x': `${roam.dx}%`,
-          '--roam-y': `${roam.dy}%`,
+          '--roam-x': `${hungry ? 0 : roam.dx}%`,
+          '--roam-y': `${hungry ? 0 : roam.dy}%`,
           '--roam-dur': `${roam.durationMs}ms`,
           '--size': animal.size,
         } as CSSProperties
@@ -262,18 +261,24 @@ function SceneAnimal({
       <span className="farm-animal__body">
         {stage === 'hunger' ? (
           <span
-            className={`farm-needs ${isHungry(animal.fullness) ? 'is-hungry' : ''}`}
+            className={`farm-needs ${hungry ? 'is-hungry' : ''}`}
             aria-hidden="true"
           >
             <span className="farm-needs__bar">
               <span
                 className="farm-needs__fill"
                 style={{
-                  width: `${animal.fullness}%`,
+                  width: `${hungry ? Math.max(24, animal.fullness) : animal.fullness}%`,
                   background: fullnessColor(animal.fullness),
                 }}
               />
             </span>
+          </span>
+        ) : null}
+
+        {hungry ? (
+          <span className="farm-animal__faint" aria-hidden="true">
+            💫
           </span>
         ) : null}
 
@@ -396,7 +401,8 @@ export function Farm() {
   const homeTimer = useRef<number | null>(null);
   const wrongTimer = useRef<number | null>(null);
   const roamOffsetsRef = useRef<Record<string, { dx: number; dy: number }>>({});
-  const visitRef = useRef(false);
+  const visitProfileRef = useRef<string | null>(null);
+  const seqRef = useRef(0);
   const fitInner = useRef<HTMLDivElement | null>(null);
   const [fit, setFit] = useState({ active: false, scale: 1, height: 0 });
 
@@ -428,18 +434,19 @@ export function Farm() {
   const hungryCount = placedAnimals.filter((a) => isHungry(a.fullness)).length;
   const nextAnimal = animals.find((a) => !a.unlocked);
 
-  // Açlık aşamasına geçildiyse her ziyarette hayvanlar acıkır.
+  // Açlık aşamasına geçildiyse çiftliğe her girişte hayvanlar acıkır.
   useEffect(() => {
-    if (visitRef.current) return;
-    visitRef.current = true;
-    if (!profile || !farm.hungerStage) return;
-    resetFarmHunger(
-      profile.id,
-      FARM_ANIMALS.map((a) => a.id),
-    );
-    setNote('Hayvanlar acıktı! Karnını doyurmak için üzerlerine dokun.');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile?.id]);
+    if (!profile) return;
+    if (visitProfileRef.current !== profile.id) {
+      visitProfileRef.current = profile.id;
+      if (farm.hungerStage) {
+        resetFarmHunger(
+          profile.id,
+          FARM_ANIMALS.map((a) => a.id),
+        );
+      }
+    }
+  }, [farm.hungerStage, profile, resetFarmHunger]);
 
   useEffect(
     () => () => {
@@ -515,8 +522,9 @@ export function Farm() {
     if (settings.soundEnabled) {
       playSoftTone('gentle', settings.volume);
     }
+    seqRef.current += 1;
     setWrongFeed({
-      key: Date.now(),
+      key: seqRef.current,
       text: 'Yanlış yiyecek!',
       hint: `${targetAnimal.name} ${givenFood.name.toLocaleLowerCase('tr')} yemez 💛`,
     });
@@ -537,7 +545,8 @@ export function Farm() {
     if (settings.soundEnabled) {
       playApplause(settings.volume);
     }
-    setConfetti({ key: Date.now(), x, y });
+    seqRef.current += 1;
+    setConfetti({ key: seqRef.current, x, y });
   };
 
   /** Kullanıcının sürükleyerek veya seçerek götürdüğü yiyeceği hayvana ver. */

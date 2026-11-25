@@ -2182,11 +2182,50 @@ ul {
 }
 
 .farm-animal.is-hungry {
-  transform: translate(-50%, -50%) rotate(-2.5deg);
+  z-index: 3;
+}
+
+.farm-animal.is-hungry .farm-animal__facing {
+  transform-origin: 50% 68%;
+  transform: translateY(16%) rotate(-82deg) scale(0.92) !important;
 }
 
 .farm-animal.is-hungry .farm-animal__art {
-  filter: grayscale(0.45) saturate(0.78) brightness(0.97);
+  animation: farm-faint-breathe 2.6s ease-in-out infinite;
+  filter: grayscale(0.45) saturate(0.72) brightness(0.96);
+}
+
+.farm-animal__faint {
+  position: absolute;
+  left: 22%;
+  top: 2%;
+  font-size: clamp(14px, 2cqw, 22px);
+  line-height: 1;
+  pointer-events: none;
+  z-index: 2;
+  animation: farm-faint-dizzy 2s ease-in-out infinite;
+}
+
+@keyframes farm-faint-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes farm-faint-dizzy {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-4px) rotate(12deg);
+    opacity: 1;
+  }
 }
 
 .farm-animal__want {
@@ -2265,9 +2304,14 @@ ul {
 }
 
 .farm-needs.is-hungry {
+  background: #ffe3e3;
   box-shadow:
-    0 0 0 2px rgba(232, 106, 106, 0.55),
-    0 2px 6px rgba(0, 0, 0, 0.18);
+    0 0 0 2.5px #e53935,
+    0 2px 6px rgba(229, 57, 53, 0.28);
+}
+
+.farm-needs.is-hungry .farm-needs__bar {
+  background: #ffc9c9;
 }
 
 /* Kümes kalabalık: horozun çubuğu tavukla çakışmasın diye biraz yukarıda. */

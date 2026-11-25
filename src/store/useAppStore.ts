@@ -409,8 +409,8 @@ export const useAppStore = create<AppState>()(
           const hunger = { ...farm.hunger };
           for (const id of animalIds) {
             if (!farm.placed.includes(id)) continue;
-            // Her ziyarette biraz aç: panel sarı-kırmızı başlar, besleyince yeşil olur.
-            hunger[id] = 18 + Math.round(Math.random() * 27);
+            // Her ziyarette acıkır: kutucuk kırmızı başlar, besleyince yeşil olur.
+            hunger[id] = 10 + Math.round(Math.random() * 14);
           }
           return {
             farms: {
