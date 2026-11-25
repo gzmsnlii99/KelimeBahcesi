@@ -172,11 +172,14 @@ export function useActivitySession(activity: ActivityType) {
   ]);
 
   const markCorrect = useCallback(
-    (word: Word) => {
+    (
+      word: Word,
+      options?: { spokenText?: string; hintText?: string; advanceDelayMs?: number },
+    ) => {
       if (!profile || locked) return;
       setLocked(true);
       setFeedback('correct');
-      setHint('Harika!');
+      setHint(options?.hintText ?? 'Harika!');
       if (settings.soundEnabled) playSoftTone('success', settings.volume);
 
       const before = getGrowthStage(
@@ -192,7 +195,7 @@ export function useActivitySession(activity: ActivityType) {
         newlyLearnedRef.current = [...newlyLearnedRef.current, word.id];
       }
 
-      speakWord(word.text);
+      speakWord(options?.spokenText ?? word.text);
 
       window.setTimeout(() => {
         setFeedback('idle');
@@ -200,7 +203,7 @@ export function useActivitySession(activity: ActivityType) {
         setLocked(false);
         if (index + 1 >= total) finish();
         else setIndex((i) => i + 1);
-      }, settings.simpleMode ? 500 : 1100);
+      }, options?.advanceDelayMs ?? (settings.simpleMode ? 500 : 1100));
     },
     [
       finish,
@@ -216,65 +219,72 @@ export function useActivitySession(activity: ActivityType) {
     ],
   );
 
-  const markGentle = useCallback(() => {
-    if (locked) return;
-    setLocked(true);
-    setFeedback('gentle');
-    setHint('Bir daha deneyelim!');
-    sessionAttempts.current += 1;
-    if (current) {
-      questionMistakesRef.current[current.id] =
-        (questionMistakesRef.current[current.id] ?? 0) + 1;
+  const markGentle = useCallback(
+    (options?: { spokenText?: string; hintText?: string; resetDelayMs?: number }) => {
+      if (locked) return;
+      setLocked(true);
+      setFeedback('gentle');
+      setHint(options?.hintText ?? 'Bir daha deneyelim!');
+      sessionAttempts.current += 1;
+      if (current) {
+        questionMistakesRef.current[current.id] =
+          (questionMistakesRef.current[current.id] ?? 0) + 1;
 
-      // Yanlış yapılan kelime etkinlik içinde kalan sorularda tekrar pekiştirilsin (en fazla +2 ek tekrar).
-      setSessionData((prev) => {
-        const remaining = prev.questions.slice(index + 1);
-        const upcomingCount = remaining.filter((w) => w.id === current.id).length;
-        if (upcomingCount >= 2 || index + 3 >= prev.questions.length) {
-          return prev;
-        }
-        // Sona yakın, henüz yanlış yapılmamış bir yedeğin yerine 2–3 soru sonraya ekle.
-        let replaceIdx = -1;
-        for (let i = prev.questions.length - 1; i >= index + 3; i -= 1) {
-          const cand = prev.questions[i];
-          if (
-            cand.id !== current.id &&
-            (questionMistakesRef.current[cand.id] ?? 0) === 0
-          ) {
-            replaceIdx = i;
-            break;
+        // Yanlış yapılan kelime etkinlik içinde kalan sorularda tekrar pekiştirilsin (en fazla +2 ek tekrar).
+        setSessionData((prev) => {
+          const remaining = prev.questions.slice(index + 1);
+          const upcomingCount = remaining.filter((w) => w.id === current.id).length;
+          if (upcomingCount >= 2 || index + 3 >= prev.questions.length) {
+            return prev;
           }
-        }
-        if (replaceIdx < 0) return prev;
-        const nextQuestions = [...prev.questions];
-        nextQuestions.splice(replaceIdx, 1);
-        const insertAt = Math.min(nextQuestions.length, index + 2);
-        nextQuestions.splice(insertAt, 0, current);
-        return { ...prev, questions: nextQuestions };
-      });
-    }
-    if (profile && current) {
-      recordAttempt(profile.id, current.id, false);
-    }
-    if (settings.soundEnabled) playSoftTone('gentle', settings.volume);
-    window.setTimeout(
-      () => {
-        setFeedback('idle');
-        setHint('');
-        setLocked(false);
-      },
-      settings.simpleMode ? 800 : 1600,
-    );
-  }, [
-    current,
-    index,
-    locked,
-    profile,
-    recordAttempt,
-    settings.simpleMode,
-    settings.soundEnabled,
-    settings.volume,
-  ]);
+          // Sona yakın, henüz yanlış yapılmamış bir yedeğin yerine 2–3 soru sonraya ekle.
+          let replaceIdx = -1;
+          for (let i = prev.questions.length - 1; i >= index + 3; i -= 1) {
+            const cand = prev.questions[i];
+            if (
+              cand.id !== current.id &&
+              (questionMistakesRef.current[cand.id] ?? 0) === 0
+            ) {
+              replaceIdx = i;
+              break;
+            }
+          }
+          if (replaceIdx < 0) return prev;
+          const nextQuestions = [...prev.questions];
+          nextQuestions.splice(replaceIdx, 1);
+          const insertAt = Math.min(nextQuestions.length, index + 2);
+          nextQuestions.splice(insertAt, 0, current);
+          return { ...prev, questions: nextQuestions };
+        });
+      }
+      if (profile && current) {
+        recordAttempt(profile.id, current.id, false);
+      }
+      if (settings.soundEnabled) playSoftTone('gentle', settings.volume);
+      if (options?.spokenText) {
+        speakWord(options.spokenText);
+      }
+      window.setTimeout(
+        () => {
+          setFeedback('idle');
+          setHint('');
+          setLocked(false);
+        },
+        options?.resetDelayMs ?? (settings.simpleMode ? 800 : 1600),
+      );
+    },
+    [
+      current,
+      index,
+      locked,
+      profile,
+      recordAttempt,
+      settings.simpleMode,
+      settings.soundEnabled,
+      settings.volume,
+      speakWord,
+    ],
+  );
 
   return {
     profile,

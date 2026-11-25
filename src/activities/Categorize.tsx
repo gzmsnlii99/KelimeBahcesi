@@ -21,10 +21,12 @@ import { SoftPetals } from '../components/SoftPetals';
 import { WrongAnswerPop } from '../components/WrongAnswerPop';
 import { CATEGORY_BY_ID, type CategoryId } from '../data/categories';
 import {
+  buildCategorizePhrase,
   getDistractorCount,
   pickOpponentCategories,
   shuffle,
 } from '../lib/activity';
+import { prefetchSpeech } from '../lib/speech';
 import { useActivitySession } from '../hooks/useActivitySession';
 import { useAppStore } from '../store/useAppStore';
 
@@ -145,6 +147,14 @@ export function Categorize() {
     setShowGrowth(false);
   }, [current?.id]);
 
+  useEffect(() => {
+    if (!current || baskets.length === 0) return;
+    prefetchSpeech(
+      baskets.map((catId) => buildCategorizePhrase(current, catId)),
+      { enabled: settings.soundEnabled },
+    );
+  }, [current, baskets, settings.soundEnabled]);
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 8 } }),
@@ -173,19 +183,29 @@ export function Categorize() {
 
   const tryBasket = (cat: CategoryId) => {
     if (locked) return;
+    const feedbackText = buildCategorizePhrase(current, cat);
     if (cat === current.category) {
       setShowGrowth(true);
-      markCorrect(current);
+      markCorrect(current, {
+        spokenText: feedbackText,
+        hintText: feedbackText,
+        advanceDelayMs: settings.simpleMode ? 1100 : 1900,
+      });
     } else {
+      const resetDelay = settings.simpleMode ? 1200 : 2100;
       setWrongBasket(cat);
       setWilted(true);
-      markGentle();
+      markGentle({
+        spokenText: feedbackText,
+        hintText: feedbackText,
+        resetDelayMs: resetDelay,
+      });
       window.setTimeout(
         () => {
           setWilted(false);
           setWrongBasket(null);
         },
-        settings.simpleMode ? 800 : 1600,
+        resetDelay,
       );
     }
   };

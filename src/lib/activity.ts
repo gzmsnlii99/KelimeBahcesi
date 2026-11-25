@@ -68,3 +68,64 @@ export function pickOpponentCategory(
 ): CategoryId {
   return pickOpponentCategories(correct, 1, allowed)[0] ?? 'doga';
 }
+
+const DRINK_WORD_IDS = new Set([
+  'sut',
+  'su',
+  'ayran',
+  'cay',
+  'kahve',
+  'meyve-suyu',
+  'limonata',
+]);
+
+interface CategoryFeedbackRule {
+  affirmative: (wordLabel: string) => string;
+  negative: (wordLabel: string) => string;
+}
+
+const CATEGORY_FEEDBACK_RULES: Record<CategoryId, CategoryFeedbackRule> = {
+  hayvanlar: {
+    affirmative: (w) => `${w} bir hayvandır.`,
+    negative: (w) => `${w} bir hayvan değildir.`,
+  },
+  yiyecekler: {
+    affirmative: (w) => `${w} bir yiyecektir.`,
+    negative: (w) => `${w} bir yiyecek değildir.`,
+  },
+  tasitlar: {
+    affirmative: (w) => `${w} bir taşıttır.`,
+    negative: (w) => `${w} bir taşıt değildir.`,
+  },
+  giysiler: {
+    affirmative: (w) => `${w} bir giysidir.`,
+    negative: (w) => `${w} bir giysi değildir.`,
+  },
+  ev: {
+    affirmative: (w) => `${w} bir eşyadır.`,
+    negative: (w) => `${w} bir eşya değildir.`,
+  },
+  doga: {
+    affirmative: (w) => `${w} bir doğa varlığıdır.`,
+    negative: (w) => `${w} doğa grubuna ait değildir.`,
+  },
+};
+
+function capitalizeTr(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return '';
+  return trimmed.slice(0, 1).toLocaleUpperCase('tr-TR') + trimmed.slice(1);
+}
+
+/** Kategorilere Ayır etkinliğinde doğru/yanlış sepet için sesli geri bildirim cümlesi üretir. */
+export function buildCategorizePhrase(word: Word, chosenCategory: CategoryId): string {
+  const label = capitalizeTr(word.text);
+  const isCorrect = word.category === chosenCategory;
+
+  if (isCorrect && chosenCategory === 'yiyecekler' && DRINK_WORD_IDS.has(word.id)) {
+    return `${label} bir içecektir.`;
+  }
+
+  const rule = CATEGORY_FEEDBACK_RULES[chosenCategory];
+  return isCorrect ? rule.affirmative(label) : rule.negative(label);
+}
