@@ -20,8 +20,13 @@ import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
 import { WrongAnswerPop } from '../components/WrongAnswerPop';
 import { CATEGORY_BY_ID, type CategoryId } from '../data/categories';
-import { pickOpponentCategory } from '../lib/activity';
+import {
+  getDistractorCount,
+  pickOpponentCategories,
+  shuffle,
+} from '../lib/activity';
 import { useActivitySession } from '../hooks/useActivitySession';
+import { useAppStore } from '../store/useAppStore';
 
 function DraggableCard({
   emoji,
@@ -99,10 +104,12 @@ function DropBasket({
 export function Categorize() {
   const navigate = useNavigate();
   const session = useActivitySession('categorize');
+  const perfectActivityRuns = useAppStore((s) => s.perfectActivityRuns);
   const {
     current,
     profile,
     categories,
+    categoryKey,
     feedback,
     locked,
     hint,
@@ -116,13 +123,20 @@ export function Categorize() {
   const [wrongBasket, setWrongBasket] = useState<CategoryId | null>(null);
   const [showGrowth, setShowGrowth] = useState(false);
 
+  const perfectRuns = profile
+    ? (perfectActivityRuns[profile.id]?.[`categorize:${categoryKey}`] ?? 0)
+    : 0;
+  const distractorCount = getDistractorCount(perfectRuns, 1);
+
   const baskets = useMemo(() => {
     if (!current) return [] as CategoryId[];
-    const other = pickOpponentCategory(current.category, categories);
-    return Math.random() > 0.5
-      ? [current.category, other]
-      : [other, current.category];
-  }, [current, categories]);
+    const others = pickOpponentCategories(
+      current.category,
+      distractorCount,
+      categories,
+    );
+    return shuffle([current.category, ...others]);
+  }, [current, categories, distractorCount]);
 
   useEffect(() => {
     setCardSelected(false);
@@ -221,7 +235,17 @@ export function Categorize() {
               ↓
             </div>
 
-            <div className="categorize-baskets" role="group" aria-label="Sepetler">
+            <div
+              className={`categorize-baskets ${
+                baskets.length === 4
+                  ? 'categorize-baskets--four'
+                  : baskets.length >= 5
+                    ? 'categorize-baskets--five'
+                    : ''
+              }`}
+              role="group"
+              aria-label="Sepetler"
+            >
               {baskets.map((id) => {
                 const cat = CATEGORY_BY_ID[id];
                 return (

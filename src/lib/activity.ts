@@ -32,16 +32,31 @@ export function pickDistractors(
   return shuffle(source).slice(0, count);
 }
 
+/** %100 doğru oturum sayısına göre çeldirici sayısı: 1. başarıda 3, 2.+ başarıda 4. */
+export function getDistractorCount(perfectRuns: number, baseCount: number): number {
+  if (perfectRuns >= 2) return 4;
+  if (perfectRuns === 1) return 3;
+  return baseCount;
+}
+
+export function pickOpponentCategories(
+  correct: CategoryId,
+  count: number,
+  allowed?: CategoryId[],
+): CategoryId[] {
+  const all = CATEGORIES.map((c) => c.id).filter((id) => id !== correct);
+  const preferred = (allowed?.length ? allowed : all).filter((id) => id !== correct);
+  const picked = shuffle(preferred).slice(0, count);
+  if (picked.length < count) {
+    const rest = shuffle(all.filter((id) => !picked.includes(id)));
+    picked.push(...rest.slice(0, count - picked.length));
+  }
+  return picked;
+}
+
 export function pickOpponentCategory(
   correct: CategoryId,
   allowed?: CategoryId[],
 ): CategoryId {
-  const pool = (allowed?.length ? allowed : CATEGORIES.map((c) => c.id)).filter(
-    (id) => id !== correct,
-  );
-  if (pool.length === 0) {
-    const fallback = CATEGORIES.map((c) => c.id).filter((id) => id !== correct);
-    return shuffle(fallback)[0] ?? 'doga';
-  }
-  return shuffle(pool)[0]!;
+  return pickOpponentCategories(correct, 1, allowed)[0] ?? 'doga';
 }

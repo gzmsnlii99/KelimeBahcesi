@@ -9,14 +9,20 @@ import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
 import { WordCard } from '../components/WordCard';
 import { WrongAnswerPop } from '../components/WrongAnswerPop';
-import { pickDistractors, shuffle } from '../lib/activity';
+import {
+  getDistractorCount,
+  pickDistractors,
+  shuffle,
+} from '../lib/activity';
 import { prefetchSpeech } from '../lib/speech';
 import { useActivitySession } from '../hooks/useActivitySession';
+import { useAppStore } from '../store/useAppStore';
 import type { Word } from '../data/words';
 
 export function Match() {
   const navigate = useNavigate();
   const session = useActivitySession('match');
+  const perfectActivityRuns = useAppStore((s) => s.perfectActivityRuns);
   const {
     current,
     profile,
@@ -29,6 +35,8 @@ export function Match() {
     markCorrect,
     markGentle,
     settings,
+    categoryKey,
+    wildUnlocked,
   } = session;
 
   const [shakeId, setShakeId] = useState<string | null>(null);
@@ -36,19 +44,34 @@ export function Match() {
   const [showGrowth, setShowGrowth] = useState(false);
   const [roundKey, setRoundKey] = useState(0);
 
+  const perfectRuns = profile
+    ? (perfectActivityRuns[profile.id]?.[`match:${categoryKey}`] ?? 0)
+    : 0;
+
   const choices: Word[] = useMemo(() => {
     if (!current) return [];
-    // Hayvan sorularında iki hayvan göster: doğru cevap + bir çeldirici hayvan.
+    const baseDistractors = current.category === 'hayvanlar' ? 1 : 2;
+    const distractorCount = getDistractorCount(perfectRuns, baseDistractors);
+    const visiblePool = wildUnlocked ? words : words.filter((w) => !w.wild);
+
+    // Hayvan sorularında çeldiricileri öncelikle hayvanlardan seç.
     if (current.category === 'hayvanlar') {
-      const animals = words.filter((w) => w.category === 'hayvanlar');
-      const distractor =
-        pickDistractors(current, animals, 1, true)[0] ??
-        pickDistractors(current, words, 1, false)[0];
-      return distractor ? shuffle([current, distractor]) : [current];
+      const animals = visiblePool.filter((w) => w.category === 'hayvanlar');
+      const picked = pickDistractors(current, animals, distractorCount, true);
+      const distractors =
+        picked.length >= distractorCount
+          ? picked
+          : pickDistractors(current, visiblePool, distractorCount, false);
+      return shuffle([current, ...distractors]);
     }
-    const distractors = pickDistractors(current, words, 2, hardMode);
+    const distractors = pickDistractors(
+      current,
+      visiblePool,
+      distractorCount,
+      hardMode,
+    );
     return shuffle([current, ...distractors]);
-  }, [current, hardMode, words]);
+  }, [current, hardMode, perfectRuns, wildUnlocked, words]);
 
   useEffect(() => {
     setShakeId(null);
@@ -128,7 +151,15 @@ export function Match() {
           <AnimatePresence mode="wait">
             <motion.div
               key={roundKey}
-              className={`match-choices ${choices.length === 2 ? 'match-choices--pair' : ''}`}
+              className={`match-choices ${
+                choices.length === 2
+                  ? 'match-choices--pair'
+                  : choices.length === 4
+                    ? 'match-choices--four'
+                    : choices.length >= 5
+                      ? 'match-choices--five'
+                      : ''
+              }`}
               role="group"
               aria-label="Seçenekler"
               initial={settings.simpleMode ? false : { opacity: 0 }}

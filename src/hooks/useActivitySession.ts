@@ -1,15 +1,19 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { parseCategoryParam } from '../lib/activity';
 import { isFarmComplete } from '../lib/farm';
-import { getGrowthStage, pickWeightedWords } from '../lib/progress';
+import {
+  areNormalAnimalsCompleted,
+  getGrowthStage,
+  pickWeightedWords,
+} from '../lib/progress';
 import {
   selectActiveProfile,
   useAppStore,
   type ActivityType,
 } from '../store/useAppStore';
 import type { Word } from '../data/words';
-import { playSoftTone, speak } from '../lib/speech';
+import { playSoftTone, prefetchSpeech, speak, stopSpeaking } from '../lib/speech';
 
 export type FeedbackKind = 'idle' | 'correct' | 'gentle';
 
@@ -22,27 +26,43 @@ export function useActivitySession(activity: ActivityType) {
   const recordAttempt = useAppStore((s) => s.recordAttempt);
   const addSession = useAppStore((s) => s.addSession);
   const awardProgressRewards = useAppStore((s) => s.awardProgressRewards);
+  const recordPerfectActivityRun = useAppStore((s) => s.recordPerfectActivityRun);
 
+  const categoryKey = params.get('category') ?? 'all';
   const categories = parseCategoryParam(params.get('category'));
   const startedAt = useRef(new Date().toISOString());
   const sessionCorrect = useRef(0);
   const sessionAttempts = useRef(0);
   const newlyLearnedRef = useRef<string[]>([]);
+  const mountedRef = useRef(true);
 
-  const questions = useMemo(() => {
-    if (!profile) return [] as Word[];
-    const { wordStats } = useAppStore.getState();
-    // Vahşi hayvanlar, tüm çiftlik hayvanları bahçeye yerleşince sorulmaya başlar.
-    const pool = isFarmComplete(useAppStore.getState().farms[profile.id])
-      ? words
-      : words.filter((w) => !w.wild);
-    return pickWeightedWords(pool, wordStats, profile.id, settings.questionsPerSession, {
-      categories,
-      maxLevel: profile.maxLevel,
-    });
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      stopSpeaking();
+    };
+  }, []);
+
+  const { questions, wildUnlocked } = useMemo(() => {
+    if (!profile) return { questions: [] as Word[], wildUnlocked: false };
+    const state = useAppStore.getState();
+    const { wordStats } = state;
+    // Vahşi hayvanlar: çiftlik tamamlanınca VEYA normal hayvanlar doğru yapılınca aralara eklenir.
+    const unlockedWild =
+      isFarmComplete(state.farms[profile.id]) ||
+      areNormalAnimalsCompleted(words, wordStats, profile.id, profile.maxLevel);
+    const pool = unlockedWild ? words : words.filter((w) => !w.wild);
+    return {
+      questions: pickWeightedWords(pool, wordStats, profile.id, settings.questionsPerSession, {
+        categories,
+        maxLevel: profile.maxLevel,
+      }),
+      wildUnlocked: unlockedWild,
+    };
     // Yalnızca seans başında üret
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile?.id, activity, params.get('category'), settings.questionsPerSession]);
+  }, [profile?.id, activity, categoryKey, settings.questionsPerSession]);
 
   const [index, setIndex] = useState(0);
   const [feedback, setFeedback] = useState<FeedbackKind>('idle');
@@ -52,9 +72,15 @@ export function useActivitySession(activity: ActivityType) {
   const current = questions[index] ?? null;
   const total = questions.length;
 
+  // Sıradaki kelimenin sesini şimdiden hazırla: doğru cevapta anında çalsın.
+  useEffect(() => {
+    if (!current) return;
+    prefetchSpeech([current.text], { enabled: settings.soundEnabled });
+  }, [current, settings.soundEnabled]);
+
   const speakWord = useCallback(
     (text: string) => {
-      speak(text, {
+      return speak(text, {
         volume: settings.volume,
         enabled: settings.soundEnabled,
       });
@@ -78,6 +104,13 @@ export function useActivitySession(activity: ActivityType) {
       note: '',
     });
     const newBadges = awardProgressRewards(profile.id);
+    const perfect =
+      total > 0 &&
+      sessionCorrect.current === total &&
+      sessionAttempts.current === total;
+    if (perfect) {
+      recordPerfectActivityRun(profile.id, activity, categoryKey);
+    }
     navigate('/session-end', {
       state: {
         activity,
@@ -85,11 +118,21 @@ export function useActivitySession(activity: ActivityType) {
         attempts: sessionAttempts.current,
         newlyLearned: newlyLearnedRef.current,
         newBadges,
-        replayPath: `/play/${activity}?category=${params.get('category') ?? 'all'}`,
+        perfect,
+        replayPath: `/play/${activity}?category=${categoryKey}`,
       },
       replace: true,
     });
-  }, [activity, addSession, awardProgressRewards, navigate, params, profile]);
+  }, [
+    activity,
+    addSession,
+    awardProgressRewards,
+    categoryKey,
+    navigate,
+    profile,
+    recordPerfectActivityRun,
+    total,
+  ]);
 
   const markCorrect = useCallback(
     (word: Word) => {
@@ -174,5 +217,7 @@ export function useActivitySession(activity: ActivityType) {
     hardMode: settings.hardMode,
     words,
     categories,
+    categoryKey,
+    wildUnlocked,
   };
 }

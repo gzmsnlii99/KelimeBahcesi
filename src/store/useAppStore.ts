@@ -76,6 +76,8 @@ export interface AppState {
   badges: Record<string, string[]>;
   playStreak: Record<string, { lastPlayDate: string; days: number }>;
   farms: Record<string, FarmState>;
+  /** Profil + "activity:category" anahtarına göre %100 doğru bitirilen oturum sayısı. */
+  perfectActivityRuns: Record<string, Record<string, number>>;
   therapistUnlocked: boolean;
 
   // Profil
@@ -96,6 +98,11 @@ export interface AppState {
   // Seans
   addSession: (session: Omit<Session, 'id'>) => string;
   updateSessionNote: (sessionId: string, note: string) => void;
+  recordPerfectActivityRun: (
+    profileId: string,
+    activity: ActivityType,
+    categoryKey: string,
+  ) => void;
 
   // Ayarlar
   updateSettings: (patch: Partial<Settings>) => void;
@@ -136,9 +143,10 @@ export type PersistedSlice = Pick<
   | 'badges'
   | 'playStreak'
   | 'farms'
+  | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -166,6 +174,7 @@ function emptyPersisted(): PersistedSlice {
     badges: {},
     playStreak: {},
     farms: {},
+    perfectActivityRuns: {},
   };
 }
 
@@ -217,6 +226,9 @@ export const useAppStore = create<AppState>()(
           badges: Object.fromEntries(Object.entries(s.badges).filter(([k]) => k !== id)),
           playStreak: Object.fromEntries(Object.entries(s.playStreak).filter(([k]) => k !== id)),
           farms: Object.fromEntries(Object.entries(s.farms).filter(([k]) => k !== id)),
+          perfectActivityRuns: Object.fromEntries(
+            Object.entries(s.perfectActivityRuns).filter(([k]) => k !== id),
+          ),
         }));
       },
 
@@ -301,6 +313,22 @@ export const useAppStore = create<AppState>()(
             sess.id === sessionId ? { ...sess, note } : sess,
           ),
         }));
+      },
+
+      recordPerfectActivityRun: (profileId, activity, categoryKey) => {
+        const key = `${activity}:${categoryKey}`;
+        set((s) => {
+          const prevProfile = s.perfectActivityRuns[profileId] ?? {};
+          return {
+            perfectActivityRuns: {
+              ...s.perfectActivityRuns,
+              [profileId]: {
+                ...prevProfile,
+                [key]: (prevProfile[key] ?? 0) + 1,
+              },
+            },
+          };
+        });
       },
 
       updateSettings: (patch) => {
@@ -446,6 +474,7 @@ export const useAppStore = create<AppState>()(
         badges: state.badges,
         playStreak: state.playStreak,
         farms: state.farms,
+        perfectActivityRuns: state.perfectActivityRuns,
       }),
       migrate: (persisted) => {
         const data = (persisted ?? {}) as Partial<PersistedSlice>;
@@ -455,6 +484,7 @@ export const useAppStore = create<AppState>()(
           version: SCHEMA_VERSION,
           words: mergeDefaultWords(data.words),
           settings: { ...defaultSettings(), ...data.settings },
+          perfectActivityRuns: data.perfectActivityRuns ?? {},
         };
       },
     },

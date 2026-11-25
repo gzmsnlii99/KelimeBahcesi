@@ -38,5 +38,6 @@ export function parseImportJson(raw: string): PersistedSlice {
     badges: parsed.badges ?? {},
     playStreak: parsed.playStreak ?? {},
     farms: parsed.farms ?? {},
+    perfectActivityRuns: parsed.perfectActivityRuns ?? {},
   };
 }

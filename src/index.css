@@ -1672,6 +1672,60 @@ ul {
   min-height: 190px;
 }
 
+/* %100 doğru oturumlardan sonra 4 (3 çeldirici) ve 5 (4 çeldirici) seçenek düzeni. */
+.match-choices.match-choices--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 860px;
+}
+
+.match-choices.match-choices--five {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 960px;
+}
+
+.match-choices.match-choices--five .match-choices__item {
+  flex: 0 1 174px;
+}
+
+@media (max-width: 720px) {
+  .match-choices.match-choices--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 440px;
+  }
+
+  .match-choices.match-choices--five .match-choices__item {
+    flex: 0 1 calc(50% - 0.45rem);
+  }
+}
+
+.categorize-baskets.categorize-baskets--four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+}
+
+.categorize-baskets.categorize-baskets--five {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 720px;
+}
+
+.categorize-baskets.categorize-baskets--five .drop-wrap {
+  flex: 0 1 200px;
+}
+
+@media (max-width: 480px) {
+  .categorize-baskets.categorize-baskets--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .categorize-baskets.categorize-baskets--five .drop-wrap {
+    flex: 0 1 calc(50% - 0.5rem);
+  }
+}
+
 /* ——— Çiftlik ——— */
 .farm-fit {
   width: 100%;

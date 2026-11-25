@@ -67,33 +67,54 @@ export function learnedWildAnimals(
 }
 
 /**
- * Seviye 1'in %80'i öğrenilince seviye 2, sonra seviye 3 açılır.
- * Profil maxLevel üst sınırı da uygulanır.
+ * Seviye 1'in %80'i doğru yapılınca seviye 2, sonra seviye 3 açılır.
+ * Kategori seçiliyse yalnızca o kategorilerdeki kelimelere göre değerlendirir.
  */
 export function getUnlockedLevel(
   words: Word[],
   stats: WordStat[],
   profileId: string,
   profileMaxLevel: WordLevel,
+  categories?: CategoryId[],
 ): WordLevel {
-  const level1 = words.filter((w) => w.level === 1 && !w.hidden && !w.wild);
-  const learned1 = level1.filter((w) =>
-    stats.some((s) => s.profileId === profileId && s.wordId === w.id && s.learned),
-  ).length;
-  const ratio1 = level1.length === 0 ? 1 : learned1 / level1.length;
+  const scoped = categories?.length
+    ? words.filter((w) => categories.includes(w.category))
+    : words;
+  const hasSolved = (w: Word) =>
+    stats.some(
+      (s) => s.profileId === profileId && s.wordId === w.id && (s.learned || s.correct >= 1),
+    );
+
+  const level1 = scoped.filter((w) => w.level === 1 && !w.hidden && !w.wild);
+  const solved1 = level1.filter(hasSolved).length;
+  const ratio1 = level1.length === 0 ? 1 : solved1 / level1.length;
 
   let unlocked: WordLevel = 1;
   if (ratio1 >= 0.8) {
     unlocked = 2;
-    const level2 = words.filter((w) => w.level === 2 && !w.hidden && !w.wild);
-    const learned2 = level2.filter((w) =>
-      stats.some((s) => s.profileId === profileId && s.wordId === w.id && s.learned),
-    ).length;
-    const ratio2 = level2.length === 0 ? 1 : learned2 / level2.length;
+    const level2 = scoped.filter((w) => w.level === 2 && !w.hidden && !w.wild);
+    const solved2 = level2.filter(hasSolved).length;
+    const ratio2 = level2.length === 0 ? 1 : solved2 / level2.length;
     if (ratio2 >= 0.8) unlocked = 3;
   }
 
   return Math.min(unlocked, profileMaxLevel) as WordLevel;
+}
+
+/** 17 normal hayvanın tamamı (profil seviyesindeki) en az bir kez doğru yapıldı mı? */
+export function areNormalAnimalsCompleted(
+  words: Word[],
+  stats: WordStat[],
+  profileId: string,
+  maxLevel: WordLevel,
+): boolean {
+  const normalAnimals = words.filter(
+    (w) => w.category === 'hayvanlar' && !w.wild && !w.hidden && w.level <= maxLevel,
+  );
+  if (normalAnimals.length === 0) return false;
+  return normalAnimals.every((w) =>
+    stats.some((s) => s.profileId === profileId && s.wordId === w.id && s.correct >= 1),
+  );
 }
 
 /**
@@ -110,7 +131,13 @@ export function pickWeightedWords(
     maxLevel: WordLevel;
   },
 ): Word[] {
-  const unlocked = getUnlockedLevel(words, stats, profileId, options.maxLevel);
+  const unlocked = getUnlockedLevel(
+    words,
+    stats,
+    profileId,
+    options.maxLevel,
+    options.categories,
+  );
   let pool = words.filter(
     (w) => !w.hidden && w.level <= unlocked && w.level <= options.maxLevel,
   );
@@ -126,7 +153,7 @@ export function pickWeightedWords(
     else if (st.learned) weight = 0.5;
     else {
       const failRate = st.attempts === 0 ? 0 : 1 - st.correct / st.attempts;
-      weight = 4 + failRate * 4;
+      weight = (st.correct >= 1 ? 2.5 : 4) + failRate * 4;
     }
     return { word: w, weight };
   });
