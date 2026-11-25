@@ -59,7 +59,7 @@ export interface Settings {
   soundEnabled: boolean;
   simpleMode: boolean;
   hardMode: boolean;
-  questionsPerSession: 5 | 8 | 12;
+  questionsPerSession: 5 | 8 | 12 | 13;
   pin: string;
   /** İfade edici dil: kendi sesini geri dinle (MediaRecorder). */
   playbackOwnVoice: boolean;
@@ -102,6 +102,7 @@ export interface AppState {
     profileId: string,
     activity: ActivityType,
     categoryKey: string,
+    step?: number,
   ) => void;
 
   // Ayarlar
@@ -146,14 +147,14 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
   soundEnabled: true,
   simpleMode: false,
   hardMode: false,
-  questionsPerSession: 8,
+  questionsPerSession: 13,
   pin: '1234',
   playbackOwnVoice: false,
 });
@@ -315,7 +316,7 @@ export const useAppStore = create<AppState>()(
         }));
       },
 
-      recordPerfectActivityRun: (profileId, activity, categoryKey) => {
+      recordPerfectActivityRun: (profileId, activity, categoryKey, step = 1) => {
         const key = `${activity}:${categoryKey}`;
         set((s) => {
           const prevProfile = s.perfectActivityRuns[profileId] ?? {};
@@ -324,7 +325,7 @@ export const useAppStore = create<AppState>()(
               ...s.perfectActivityRuns,
               [profileId]: {
                 ...prevProfile,
-                [key]: (prevProfile[key] ?? 0) + 1,
+                [key]: (prevProfile[key] ?? 0) + step,
               },
             },
           };
@@ -476,14 +477,19 @@ export const useAppStore = create<AppState>()(
         farms: state.farms,
         perfectActivityRuns: state.perfectActivityRuns,
       }),
-      migrate: (persisted) => {
+      migrate: (persisted, version) => {
         const data = (persisted ?? {}) as Partial<PersistedSlice>;
+        const mergedSettings = { ...defaultSettings(), ...data.settings };
+        // Eski varsayılan 8 soru ise yeni varsayılan 13 soruya yükselt.
+        if (version < 5 && mergedSettings.questionsPerSession === 8) {
+          mergedSettings.questionsPerSession = 13;
+        }
         return {
           ...emptyPersisted(),
           ...data,
           version: SCHEMA_VERSION,
           words: mergeDefaultWords(data.words),
-          settings: { ...defaultSettings(), ...data.settings },
+          settings: mergedSettings,
           perfectActivityRuns: data.perfectActivityRuns ?? {},
         };
       },

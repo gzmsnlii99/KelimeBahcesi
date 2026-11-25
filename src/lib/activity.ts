@@ -32,11 +32,19 @@ export function pickDistractors(
   return shuffle(source).slice(0, count);
 }
 
-/** %100 doğru oturum sayısına göre çeldirici sayısı: 1. başarıda 3, 2.+ başarıda 4. */
-export function getDistractorCount(perfectRuns: number, baseCount: number): number {
-  if (perfectRuns >= 2) return 4;
-  if (perfectRuns === 1) return 3;
-  return baseCount;
+/**
+ * Başarılı oturum puanına göre çeldirici sayısı:
+ * - Eşleştirme (hayvanlar): 1 → 2 (1-3 yanlış) / 3 (%100 veya 2. başarı) → 4
+ * - Eşleştirme (diğer): 2 → 3 → 4
+ * - Kategorilere ayır: 1 (2 sepet) → 2 (3 sepet) → 3 (4 sepet) → 4 (5 sepet)
+ */
+export function getDistractorCount(
+  tier: number,
+  baseCount: number,
+  maxDistractors = 4,
+): number {
+  if (tier <= 0) return baseCount;
+  return Math.min(maxDistractors, baseCount + tier);
 }
 
 export function pickOpponentCategories(

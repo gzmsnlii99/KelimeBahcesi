@@ -237,11 +237,13 @@ export function Categorize() {
 
             <div
               className={`categorize-baskets ${
-                baskets.length === 4
-                  ? 'categorize-baskets--four'
-                  : baskets.length >= 5
-                    ? 'categorize-baskets--five'
-                    : ''
+                baskets.length === 3
+                  ? 'categorize-baskets--three'
+                  : baskets.length === 4
+                    ? 'categorize-baskets--four'
+                    : baskets.length >= 5
+                      ? 'categorize-baskets--five'
+                      : ''
               }`}
               role="group"
               aria-label="Sepetler"

@@ -159,8 +159,13 @@ export function pickWeightedWords(
   });
 
   const picked: Word[] = [];
-  const copy = [...weighted];
-  while (picked.length < count && copy.length > 0) {
+  let copy = [...weighted];
+  while (picked.length < count && weighted.length > 0) {
+    if (copy.length === 0) {
+      const lastId = picked[picked.length - 1]?.id;
+      const refilled = weighted.filter((x) => x.word.id !== lastId);
+      copy = refilled.length > 0 ? refilled : [...weighted];
+    }
     const total = copy.reduce((sum, x) => sum + x.weight, 0);
     let r = Math.random() * total;
     let idx = 0;

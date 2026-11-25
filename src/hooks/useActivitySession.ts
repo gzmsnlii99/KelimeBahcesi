@@ -104,12 +104,23 @@ export function useActivitySession(activity: ActivityType) {
       note: '',
     });
     const newBadges = awardProgressRewards(profile.id);
-    const perfect =
+    const mistakes = Math.max(0, sessionAttempts.current - sessionCorrect.current);
+    const perfect = total > 0 && mistakes === 0;
+    const currentTier =
+      useAppStore.getState().perfectActivityRuns[profile.id]?.[
+        `${activity}:${categoryKey}`
+      ] ?? 0;
+    // 13 soruda en fazla 3 yanlış (≤3 hata) veya %100 doğru yapıldığında sonraki girişte seçenekler artar.
+    const canAdvance =
       total > 0 &&
-      sessionCorrect.current === total &&
-      sessionAttempts.current === total;
-    if (perfect) {
-      recordPerfectActivityRun(profile.id, activity, categoryKey);
+      (currentTier === 0 ? mistakes <= 3 : perfect || mistakes <= 2);
+    let leveledUp = false;
+    if (canAdvance && currentTier < 3) {
+      // Eşleştirmede ilk tur %100 yapılırsa doğrudan 3 çeldiriciye sıçrar; kategoride 2→3→4→5 adım adım artar.
+      const step =
+        activity === 'match' && currentTier === 0 && perfect ? 2 : 1;
+      recordPerfectActivityRun(profile.id, activity, categoryKey, step);
+      leveledUp = true;
     }
     navigate('/session-end', {
       state: {
@@ -118,7 +129,7 @@ export function useActivitySession(activity: ActivityType) {
         attempts: sessionAttempts.current,
         newlyLearned: newlyLearnedRef.current,
         newBadges,
-        perfect,
+        perfect: leveledUp || perfect,
         replayPath: `/play/${activity}?category=${categoryKey}`,
       },
       replace: true,

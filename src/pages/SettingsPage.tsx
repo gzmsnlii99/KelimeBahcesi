@@ -66,7 +66,7 @@ export function SettingsPage() {
             value={settings.questionsPerSession}
             onChange={(e) =>
               updateSettings({
-                questionsPerSession: Number(e.target.value) as 5 | 8 | 12,
+                questionsPerSession: Number(e.target.value) as 5 | 8 | 12 | 13,
               })
             }
             aria-label="Seans başına soru sayısı"
@@ -74,6 +74,7 @@ export function SettingsPage() {
             <option value={5}>5</option>
             <option value={8}>8</option>
             <option value={12}>12</option>
+            <option value={13}>13</option>
           </select>
         </label>
 

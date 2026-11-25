@@ -58,7 +58,7 @@ export function SessionEnd() {
         <p className="session-end__cheer">Bahçen biraz daha büyüdü!</p>
         {state.perfect && state.activity !== 'say' ? (
           <p className="badge-chip" style={{ marginTop: '0.4rem' }}>
-            ⭐ %100 doğru! Bir sonraki turda daha fazla seçenek seni bekliyor.
+            ⭐ Harika! Bir sonraki turda daha fazla seçenek seni bekliyor.
           </p>
         ) : null}
       </div>
