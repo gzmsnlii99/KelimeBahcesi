@@ -602,8 +602,15 @@ export function Farm() {
         return;
       }
       flashHome(animal.home);
-      setNote(`${animal.name} acıktı! Yiyecek panelinden uygun yiyeceği sürükleyip ver.`);
-      say(`${animal.name}. Yiyecek panelinden uygun yiyeceği götür.`);
+      const isAnimalFull =
+        stage === 'feed' ? animal.fed : animal.fullness >= 90;
+      if (isAnimalFull) {
+        setNote(`${animal.name} tok ve mutlu! 😊`);
+        say(`${animal.name} tok ve mutlu.`);
+      } else {
+        setNote(`${animal.name} çok acıktı! 🥺 Yiyecek panelinden uygun yiyeceği sürükleyip ver.`);
+        say(`${animal.name} çok acıktı! Yiyecek panelinden uygun yiyeceği götür.`);
+      }
       return;
     }
 

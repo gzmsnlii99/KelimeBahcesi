@@ -2185,9 +2185,13 @@ ul {
   z-index: 3;
 }
 
+.farm-animal.is-hungry .farm-animal__shadow {
+  opacity: 0;
+}
+
 .farm-animal.is-hungry .farm-animal__facing {
-  transform-origin: 50% 90%;
-  transform: translateY(14%) scaleX(1.06) scaleY(0.76) !important;
+  transform-origin: 50% 60%;
+  transform: translateY(14%) scaleY(-0.88) rotate(-4deg) !important;
 }
 
 .farm-animal.is-hungry .farm-animal__art {
