@@ -226,10 +226,10 @@ export function HorseBarn() {
   );
 }
 
-/** Kümes: büyütülmüş ahşap tavuk evi + hindi için çitle ayrılmış yan alan. */
+/** Kümes: büyütülmüş ahşap tavuk evi + hindi için büyütülmüş, çitle ayrılmış yan alan. */
 export function Coop() {
   return (
-    <svg className="farm-art" viewBox="0 0 580 390" aria-hidden="true" focusable="false">
+    <svg className="farm-art" viewBox="0 0 620 395" aria-hidden="true" focusable="false">
       <defs>
         <clipPath id="coop-shingles">
           <path d="M10 158 L196 36 L382 158 Z" />
@@ -239,54 +239,54 @@ export function Coop() {
       {/* ana kümes gölgesi ve zemin */}
       <ellipse cx="196" cy="348" rx="176" ry="15" fill="#2b4a22" opacity="0.16" />
 
-      {/* hindi için ayrılan alanın zemini ve arka siperliği */}
+      {/* hindi için ayrılan büyütülmüş alanın zemini ve arka siperliği */}
       <path
-        d="M388 258 C 430 242 522 242 564 260 L 570 348 C 520 368 430 368 382 348 Z"
+        d="M388 254 C 440 236 558 236 606 256 L 612 354 C 552 374 440 374 382 354 Z"
         fill="#dfc18d"
       />
       <path
-        d="M394 266 C 434 252 518 252 556 266 L 560 286 C 518 272 434 272 390 286 Z"
+        d="M394 264 C 444 248 552 248 598 264 L 602 286 C 552 270 444 270 390 286 Z"
         fill="#cfa972"
         opacity="0.55"
       />
 
-      {/* hindi alanı küçük ahşap sundurma */}
+      {/* hindi alanı ahşap sundurma */}
       <g>
-        <path d="M446 186 L544 186 L552 268 L442 268 Z" fill={WOOD} stroke={WOOD_DARK} strokeWidth="3" />
-        <rect x="456" y="202" width="84" height="66" rx="4" fill="#4a2f1c" />
-        <path d="M432 188 L460 154 L558 154 L552 188 Z" fill="#8a5a2b" stroke="#7a4a26" strokeWidth="3" />
-        <rect x="432" y="186" width="122" height="8" rx="4" fill={WHITE_TRIM} opacity="0.85" />
+        <path d="M456 178 L584 178 L594 268 L450 268 Z" fill={WOOD} stroke={WOOD_DARK} strokeWidth="3" />
+        <rect x="468" y="196" width="106" height="72" rx="4" fill="#4a2f1c" />
+        <path d="M440 180 L472 142 L600 142 L592 180 Z" fill="#8a5a2b" stroke="#7a4a26" strokeWidth="3" />
+        <rect x="440" y="178" width="152" height="9" rx="4" fill={WHITE_TRIM} opacity="0.85" />
         {/* saman yığını */}
         <path
-          d="M466 264 c6-14 18-20 30-17 c4-9 18-10 23 2 c8-4 18 3 19 15 z"
+          d="M482 264 c8-16 22-23 36-19 c5-10 22-11 28 2 c10-5 22 4 23 17 z"
           fill="#e9c46a"
         />
-        <path d="M480 264 c3-10 9-14 16-14 M506 264 c2-9 6-13 12-13" stroke="#cfa74e" strokeWidth="2.5" fill="none" />
+        <path d="M498 264 c4-11 11-16 19-16 M530 264 c3-10 8-14 15-14" stroke="#cfa74e" strokeWidth="2.5" fill="none" />
       </g>
 
       {/* hindi alanı arka ve ara bölme çiti (tavuk, civciv ve horozdan ayıran çit) */}
       <g fill={WOOD} stroke={WOOD_DARK} strokeWidth="3">
         {/* arka çit */}
-        <rect x="386" y="220" width="13" height="54" rx="3" />
-        <rect x="444" y="218" width="13" height="54" rx="3" />
-        <rect x="550" y="222" width="14" height="60" rx="3" />
-        <rect x="382" y="230" width="184" height="9" rx="4" />
-        <rect x="382" y="250" width="184" height="9" rx="4" />
+        <rect x="386" y="218" width="13" height="56" rx="3" />
+        <rect x="462" y="216" width="13" height="56" rx="3" />
+        <rect x="590" y="220" width="14" height="62" rx="3" />
+        <rect x="382" y="228" width="224" height="9" rx="4" />
+        <rect x="382" y="248" width="224" height="9" rx="4" />
         {/* sağ yan çit direği */}
-        <rect x="554" y="276" width="13" height="72" rx="3" />
+        <rect x="594" y="276" width="13" height="78" rx="3" />
         {/* kümes ile hindi alanını ayıran ara çit */}
-        <rect x="376" y="242" width="14" height="106" rx="4" />
-        <rect x="372" y="268" width="12" height="76" rx="3" />
+        <rect x="376" y="242" width="14" height="112" rx="4" />
+        <rect x="372" y="268" width="12" height="82" rx="3" />
       </g>
       <g stroke={WOOD_DARK} strokeWidth="3" fill={WOOD_LIGHT}>
-        <path d="M380 258 L392 332" strokeWidth="7" strokeLinecap="round" />
-        <path d="M380 284 L392 346" strokeWidth="7" strokeLinecap="round" />
+        <path d="M380 258 L392 336" strokeWidth="7" strokeLinecap="round" />
+        <path d="M380 286 L392 350" strokeWidth="7" strokeLinecap="round" />
       </g>
 
       {/* hindi yem kabı */}
       <g>
-        <ellipse cx="426" cy="284" rx="20" ry="7.5" fill="#9c8467" stroke={WOOD_DARK} strokeWidth="2.5" />
-        <ellipse cx="426" cy="281" rx="14" ry="4.5" fill="#e9c46a" />
+        <ellipse cx="430" cy="288" rx="22" ry="8" fill="#9c8467" stroke={WOOD_DARK} strokeWidth="2.5" />
+        <ellipse cx="430" cy="285" rx="15" ry="5" fill="#e9c46a" />
       </g>
 
       {/* ana kümes kazıkları */}
@@ -373,7 +373,7 @@ export function Coop() {
 
       {/* çimen + çiçek */}
       <g stroke="#5aa85f" strokeWidth="3.5" strokeLinecap="round" fill="none">
-        <path d="M54 344v-12M60 344v-17M66 344v-9M340 344v-13M346 344v-17M352 344v-10M532 356v-11M538 356v-15" />
+        <path d="M54 344v-12M60 344v-17M66 344v-9M340 344v-13M346 344v-17M352 344v-10M572 362v-11M578 362v-15" />
       </g>
       <g>
         <circle cx="152" cy="340" r="3.8" fill="#ffd166" />
@@ -386,16 +386,16 @@ export function Coop() {
 /** Kümesin hindi bölümünün ön çiti: hindi kendi ayrılmış alanının içinde görünür. */
 export function CoopFence() {
   return (
-    <svg className="farm-front-art" viewBox="0 0 580 390" aria-hidden="true" focusable="false">
+    <svg className="farm-front-art" viewBox="0 0 620 395" aria-hidden="true" focusable="false">
       <g fill={WOOD} stroke={WOOD_DARK} strokeWidth="3">
-        <rect x="378" y="324" width="14" height="50" rx="3" />
-        <rect x="466" y="328" width="14" height="48" rx="3" />
-        <rect x="554" y="324" width="14" height="50" rx="3" />
-        <rect x="374" y="334" width="198" height="10" rx="4" />
-        <rect x="374" y="354" width="198" height="10" rx="4" />
+        <rect x="378" y="330" width="14" height="50" rx="3" />
+        <rect x="486" y="334" width="14" height="48" rx="3" />
+        <rect x="594" y="330" width="14" height="50" rx="3" />
+        <rect x="374" y="340" width="238" height="10" rx="4" />
+        <rect x="374" y="360" width="238" height="10" rx="4" />
       </g>
       <g stroke="#5aa85f" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.9">
-        <path d="M412 380v-12M418 380v-16M518 380v-12M524 380v-15" />
+        <path d="M418 386v-12M424 386v-16M544 386v-12M550 386v-15" />
       </g>
     </svg>
   );

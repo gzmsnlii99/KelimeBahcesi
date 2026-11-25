@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useCallback,
   type CSSProperties,
   type ReactElement,
 } from 'react';
@@ -103,18 +104,95 @@ function homeVars(home: FarmHome): CSSProperties {
   } as CSSProperties;
 }
 
-/** Hayvanların kendi yuvasının çevresinde yapacağı küçük gezinme genliği. */
-function wanderVars(animal: FarmAnimalStatus): { wx: string; wy: string } {
-  if (animal.home === 'kumes') {
-    return { wx: '0.7cqw', wy: '0.45cqw' };
-  }
-  if (animal.id === 'ari') {
-    return { wx: '1.2cqw', wy: '0.85cqw' };
-  }
-  if (animal.home === 'gol') {
-    return { wx: '1.1cqw', wy: '0.65cqw' };
-  }
-  return { wx: '0.95cqw', wy: '0.6cqw' };
+/** Hayvanı kendi yuvasının güvenli sınırları içinde doğal adımlarla gezdirir. */
+function useAnimalRoam(
+  animal: FarmAnimalStatus,
+  simpleMode: boolean,
+  paused: boolean,
+) {
+  const [roam, setRoam] = useState<{
+    dx: number;
+    dy: number;
+    facing: 1 | -1;
+    moving: boolean;
+    durationMs: number;
+  }>({
+    dx: 0,
+    dy: 0,
+    facing: 1,
+    moving: false,
+    durationMs: 1800,
+  });
+
+  const posRef = useRef<{ dx: number; dy: number; facing: 1 | -1 }>({
+    dx: 0,
+    dy: 0,
+    facing: 1,
+  });
+
+  useEffect(() => {
+    if (simpleMode || paused) return;
+    let alive = true;
+    let stepTimer: number | null = null;
+    let restTimer: number | null = null;
+
+    // Her hayvan farklı anda harekete geçsin.
+    let hash = 0;
+    for (let i = 0; i < animal.id.length; i += 1) {
+      hash = (hash * 31 + animal.id.charCodeAt(i)) % 997;
+    }
+
+    const scheduleNext = (delayMs: number) => {
+      restTimer = window.setTimeout(() => {
+        if (!alive) return;
+        const cur = posRef.current;
+        let nx = cur.dx;
+        let ny = cur.dy;
+        for (let attempt = 0; attempt < 6; attempt += 1) {
+          const cx = (Math.random() * 2 - 1) * animal.rx;
+          const cy = (Math.random() * 2 - 1) * animal.ry;
+          if (Math.hypot(cx - cur.dx, cy - cur.dy) >= 0.65 || attempt === 5) {
+            nx = Number(cx.toFixed(2));
+            ny = Number(cy.toFixed(2));
+            break;
+          }
+        }
+        const dist = Math.hypot(nx - cur.dx, ny - cur.dy);
+        const maxSpan = Math.max(1, animal.rx + animal.ry);
+        const baseSpeed =
+          animal.id === 'civciv' || animal.id === 'tavsan' || animal.id === 'ari'
+            ? 1250
+            : 1750;
+        const durationMs = Math.round(baseSpeed + (dist / maxSpan) * 1650);
+        const facing: 1 | -1 =
+          Math.abs(nx - cur.dx) < 0.2
+            ? cur.facing
+            : nx > cur.dx
+              ? 1
+              : -1;
+
+        posRef.current = { dx: nx, dy: ny, facing };
+        setRoam({ dx: nx, dy: ny, facing, moving: true, durationMs });
+
+        stepTimer = window.setTimeout(() => {
+          if (!alive) return;
+          setRoam((prev) => ({ ...prev, moving: false }));
+          const pauseMs = 750 + Math.round(Math.random() * 1450);
+          scheduleNext(pauseMs);
+        }, durationMs);
+      }, delayMs);
+    };
+
+    scheduleNext(250 + (hash % 1200));
+
+    return () => {
+      alive = false;
+      if (stepTimer) window.clearTimeout(stepTimer);
+      if (restTimer) window.clearTimeout(restTimer);
+    };
+  }, [animal.id, animal.rx, animal.ry, paused, simpleMode]);
+
+  return roam;
 }
 
 function SceneAnimal({
@@ -122,14 +200,20 @@ function SceneAnimal({
   stage,
   feeding,
   eating,
+  simpleMode,
+  isDragActive,
   canDropHighlight,
+  onRoamChange,
   onSelect,
 }: {
   animal: FarmAnimalStatus;
   stage: FarmStage;
   feeding: boolean;
   eating: boolean;
+  simpleMode: boolean;
+  isDragActive: boolean;
   canDropHighlight: boolean;
+  onRoamChange: (id: string, dx: number, dy: number) => void;
   onSelect: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({
@@ -138,10 +222,15 @@ function SceneAnimal({
     disabled: !feeding,
   });
 
+  const roam = useAnimalRoam(animal, simpleMode, isDragActive || isOver);
+
+  useEffect(() => {
+    onRoamChange(animal.id, roam.dx, roam.dy);
+  }, [animal.id, onRoamChange, roam.dx, roam.dy]);
+
   const AnimalArt = FARM_ANIMAL_ART[animal.id];
   const FoodArt = FARM_FOOD_ART[animal.food];
   const home = FARM_HOME_BY_ID[animal.home];
-  const { wx, wy } = wanderVars(animal);
 
   return (
     <button
@@ -150,16 +239,19 @@ function SceneAnimal({
       data-animal={animal.id}
       className={`farm-animal ${
         stage === 'hunger' && isHungry(animal.fullness) ? 'is-hungry' : ''
-      } ${isOver ? 'is-over' : ''} ${canDropHighlight ? 'is-drop-ready' : ''}`}
+      } ${roam.moving && !isDragActive && !isOver ? 'is-moving' : ''} ${
+        isOver ? 'is-over' : ''
+      } ${canDropHighlight ? 'is-drop-ready' : ''}`}
       style={
         {
           '--x': `${home.ax + animal.ox}%`,
           '--y': `${home.ay + animal.oy}%`,
           '--mx': `${home.max + animal.mox}%`,
           '--my': `${home.may + animal.moy}%`,
+          '--roam-x': `${roam.dx}%`,
+          '--roam-y': `${roam.dy}%`,
+          '--roam-dur': `${roam.durationMs}ms`,
           '--size': animal.size,
-          '--wx': wx,
-          '--wy': wy,
         } as CSSProperties
       }
       onClick={onSelect}
@@ -167,7 +259,7 @@ function SceneAnimal({
         stage === 'hunger' ? `, tokluk ${animal.fullness}` : ''
       }`}
     >
-      <span className="farm-animal__wander">
+      <span className="farm-animal__body">
         {stage === 'hunger' ? (
           <span
             className={`farm-needs ${isHungry(animal.fullness) ? 'is-hungry' : ''}`}
@@ -191,7 +283,12 @@ function SceneAnimal({
           </span>
         ) : null}
 
-        <AnimalArt className="farm-animal__art" />
+        <span
+          className="farm-animal__facing"
+          style={{ transform: `scaleX(${roam.facing})` }}
+        >
+          <AnimalArt className="farm-animal__art" />
+        </span>
 
         <AnimatePresence>
           {eating ? (
@@ -298,9 +395,14 @@ export function Farm() {
   const eatTimer = useRef<number | null>(null);
   const homeTimer = useRef<number | null>(null);
   const wrongTimer = useRef<number | null>(null);
+  const roamOffsetsRef = useRef<Record<string, { dx: number; dy: number }>>({});
   const visitRef = useRef(false);
   const fitInner = useRef<HTMLDivElement | null>(null);
   const [fit, setFit] = useState({ active: false, scale: 1, height: 0 });
+
+  const onRoamChange = useCallback((id: string, dx: number, dy: number) => {
+    roamOffsetsRef.current[id] = { dx, dy };
+  }, []);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -429,8 +531,9 @@ export function Farm() {
   const triggerCelebrate = (animal: FarmAnimalStatus) => {
     const home = FARM_HOME_BY_ID[animal.home];
     const isMobile = typeof window !== 'undefined' && window.innerWidth <= 700;
-    const x = isMobile ? home.max + animal.mox : home.ax + animal.ox;
-    const y = isMobile ? home.may + animal.moy : home.ay + animal.oy;
+    const offset = roamOffsetsRef.current[animal.id] ?? { dx: 0, dy: 0 };
+    const x = (isMobile ? home.max + animal.mox : home.ax + animal.ox) + offset.dx;
+    const y = (isMobile ? home.may + animal.moy : home.ay + animal.oy) + offset.dy;
     if (settings.soundEnabled) {
       playApplause(settings.volume);
     }
@@ -689,7 +792,10 @@ export function Farm() {
               stage={stage}
               feeding={feeding}
               eating={eating === animal.id}
+              simpleMode={settings.simpleMode}
+              isDragActive={Boolean(draggingFood)}
               canDropHighlight={Boolean(draggingFood || selectedFood)}
+              onRoamChange={onRoamChange}
               onSelect={() => onSceneAnimal(animal)}
             />
           ))}

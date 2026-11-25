@@ -1995,8 +1995,8 @@ ul {
 .farm-animal {
   position: absolute;
   z-index: 3;
-  left: var(--x);
-  top: var(--y);
+  left: calc(var(--x) + var(--roam-x, 0%));
+  top: calc(var(--y) + var(--roam-y, 0%));
   transform: translate(-50%, -50%);
   width: calc(clamp(64px, 11.3cqw, 158px) * var(--size, 1));
   padding: 0.35cqw;
@@ -2006,7 +2006,11 @@ ul {
   cursor: pointer;
   filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.16));
   animation: farm-arrive 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
-  transition: filter 0.25s ease, transform 0.2s ease;
+  transition:
+    left var(--roam-dur, 1800ms) ease-in-out,
+    top var(--roam-dur, 1800ms) ease-in-out,
+    filter 0.25s ease,
+    transform 0.2s ease;
 }
 
 .farm-animal:active {
@@ -2023,163 +2027,22 @@ ul {
   filter: drop-shadow(0 0 10px rgba(255, 222, 89, 0.95));
 }
 
-.farm-animal__wander {
+.farm-animal__body {
   position: relative;
   display: block;
   width: 100%;
-  will-change: translate;
-  animation: farm-wander-a 10.5s ease-in-out infinite;
 }
 
-.farm-animal[data-animal='inek'] .farm-animal__wander {
-  animation-name: farm-wander-b;
-  animation-duration: 12.6s;
-  animation-delay: -2.1s;
-}
-.farm-animal[data-animal='at'] .farm-animal__wander {
-  animation-name: farm-wander-c;
-  animation-duration: 11.4s;
-  animation-delay: -5.3s;
-}
-.farm-animal[data-animal='koyun'] .farm-animal__wander {
-  animation-name: farm-wander-a;
-  animation-duration: 13.2s;
-  animation-delay: -7.4s;
-}
-.farm-animal[data-animal='keci'] .farm-animal__wander {
-  animation-name: farm-wander-d;
-  animation-duration: 10.2s;
-  animation-delay: -3.2s;
-}
-.farm-animal[data-animal='kopek'] .farm-animal__wander {
-  animation-name: farm-wander-b;
-  animation-duration: 9.2s;
-  animation-delay: -1.5s;
-}
-.farm-animal[data-animal='tavuk'] .farm-animal__wander {
-  animation-name: farm-wander-c;
-  animation-duration: 8.6s;
-  animation-delay: -4.1s;
-}
-.farm-animal[data-animal='horoz'] .farm-animal__wander {
-  animation-name: farm-wander-a;
-  animation-duration: 9.8s;
-  animation-delay: -0.9s;
-}
-.farm-animal[data-animal='civciv'] .farm-animal__wander {
-  animation-name: farm-wander-d;
-  animation-duration: 7.4s;
-  animation-delay: -2.7s;
-}
-.farm-animal[data-animal='hindi'] .farm-animal__wander {
-  animation-name: farm-wander-b;
-  animation-duration: 9.6s;
-  animation-delay: -6.2s;
-}
-.farm-animal[data-animal='ordek'] .farm-animal__wander {
-  animation-name: farm-wander-c;
-  animation-duration: 10.8s;
-  animation-delay: -3.8s;
-}
-.farm-animal[data-animal='balik'] .farm-animal__wander {
-  animation-name: farm-wander-d;
-  animation-duration: 8.8s;
-  animation-delay: -1.2s;
-}
-.farm-animal[data-animal='tavsan'] .farm-animal__wander {
-  animation-name: farm-wander-a;
-  animation-duration: 8.2s;
-  animation-delay: -4.8s;
-}
-.farm-animal[data-animal='ari'] .farm-animal__wander {
-  animation-name: farm-wander-d;
-  animation-duration: 6.8s;
-  animation-delay: -2.4s;
+.farm-animal__facing {
+  display: block;
+  width: 100%;
+  transition: transform 0.28s ease;
 }
 
-.farm-animal.is-over .farm-animal__wander {
-  animation-play-state: paused;
-}
-
-@keyframes farm-wander-a {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  18% {
-    translate: calc(var(--wx, 0.9cqw) * 0.85) calc(var(--wy, 0.6cqw) * -0.55);
-  }
-  38% {
-    translate: var(--wx, 0.9cqw) calc(var(--wy, 0.6cqw) * 0.45);
-  }
-  58% {
-    translate: calc(var(--wx, 0.9cqw) * -0.6) var(--wy, 0.6cqw);
-  }
-  78% {
-    translate: calc(var(--wx, 0.9cqw) * -0.95) calc(var(--wy, 0.6cqw) * -0.45);
-  }
-}
-
-@keyframes farm-wander-b {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  20% {
-    translate: calc(var(--wx, 0.9cqw) * -0.8) calc(var(--wy, 0.6cqw) * -0.65);
-  }
-  42% {
-    translate: calc(var(--wx, 0.9cqw) * 0.7) calc(var(--wy, 0.6cqw) * -0.85);
-  }
-  65% {
-    translate: var(--wx, 0.9cqw) calc(var(--wy, 0.6cqw) * 0.55);
-  }
-  84% {
-    translate: calc(var(--wx, 0.9cqw) * -0.5) calc(var(--wy, 0.6cqw) * 0.7);
-  }
-}
-
-@keyframes farm-wander-c {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  22% {
-    translate: var(--wx, 0.9cqw) calc(var(--wy, 0.6cqw) * 0.35);
-  }
-  46% {
-    translate: calc(var(--wx, 0.9cqw) * 0.2) calc(var(--wy, 0.6cqw) * -0.9);
-  }
-  68% {
-    translate: calc(var(--wx, 0.9cqw) * -0.9) calc(var(--wy, 0.6cqw) * -0.2);
-  }
-  86% {
-    translate: calc(var(--wx, 0.9cqw) * -0.4) calc(var(--wy, 0.6cqw) * 0.85);
-  }
-}
-
-@keyframes farm-wander-d {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  16% {
-    translate: calc(var(--wx, 0.9cqw) * -0.75) calc(var(--wy, 0.6cqw) * 0.5);
-  }
-  36% {
-    translate: calc(var(--wx, 0.9cqw) * 0.55) var(--wy, 0.6cqw);
-  }
-  56% {
-    translate: var(--wx, 0.9cqw) calc(var(--wy, 0.6cqw) * -0.6);
-  }
-  78% {
-    translate: calc(var(--wx, 0.9cqw) * -0.35) calc(var(--wy, 0.6cqw) * -0.9);
-  }
-}
-
-.app-root.is-simple .farm-animal__wander,
+.app-root.is-simple .farm-animal,
 .app-root.is-simple .farm-animal__art {
   animation: none;
+  transition: none;
 }
 
 @keyframes farm-arrive {
@@ -2195,51 +2058,50 @@ ul {
   height: auto;
   display: block;
   transform-origin: 50% 92%;
-  animation: farm-idle 4.4s ease-in-out infinite;
+  animation: farm-rest 3.6s ease-in-out infinite;
   transition: filter 0.3s ease;
   will-change: transform;
 }
 
-/* Yuvasının önünde hafifçe kıpırdasın: türlere göre farklı ritim. */
-.farm-animal[data-animal='inek'] .farm-animal__art,
-.farm-animal[data-animal='at'] .farm-animal__art,
-.farm-animal[data-animal='koyun'] .farm-animal__art,
-.farm-animal[data-animal='keci'] .farm-animal__art {
-  animation-name: farm-sway;
-  animation-duration: 5.4s;
-}
-
-.farm-animal[data-animal='kopek'] .farm-animal__art {
-  animation-name: farm-wag;
-  animation-duration: 3.4s;
-}
-
+/* Dururken doğal nefes / gagalama; yürürken hafif adım ritmi (sallanma yok). */
 .farm-animal[data-animal='tavuk'] .farm-animal__art,
 .farm-animal[data-animal='horoz'] .farm-animal__art,
 .farm-animal[data-animal='hindi'] .farm-animal__art {
   animation-name: farm-peck;
-  animation-duration: 2.8s;
+  animation-duration: 3.1s;
 }
 
-.farm-animal[data-animal='ordek'] .farm-animal__art {
-  animation-name: farm-waddle;
-  animation-duration: 3s;
-}
-
-.farm-animal[data-animal='civciv'] .farm-animal__art,
-.farm-animal[data-animal='tavsan'] .farm-animal__art {
-  animation-name: farm-hop;
-  animation-duration: 2.2s;
-}
-
+.farm-animal[data-animal='ordek'] .farm-animal__art,
 .farm-animal[data-animal='balik'] .farm-animal__art {
-  animation-name: farm-swim;
-  animation-duration: 2.6s;
+  animation-name: farm-float;
+  animation-duration: 2.8s;
 }
 
 .farm-animal[data-animal='ari'] .farm-animal__art {
   animation-name: farm-hover;
-  animation-duration: 2.4s;
+  animation-duration: 1.8s;
+}
+
+.farm-animal.is-moving .farm-animal__art {
+  animation-name: farm-walk;
+  animation-duration: 0.48s;
+}
+
+.farm-animal.is-moving[data-animal='civciv'] .farm-animal__art,
+.farm-animal.is-moving[data-animal='tavsan'] .farm-animal__art {
+  animation-name: farm-hop-move;
+  animation-duration: 0.46s;
+}
+
+.farm-animal.is-moving[data-animal='ordek'] .farm-animal__art,
+.farm-animal.is-moving[data-animal='balik'] .farm-animal__art {
+  animation-name: farm-float;
+  animation-duration: 1.6s;
+}
+
+.farm-animal.is-moving[data-animal='ari'] .farm-animal__art {
+  animation-name: farm-hover;
+  animation-duration: 1.1s;
 }
 
 .farm-animal[data-animal='inek'] .farm-animal__art { animation-delay: -0.6s; }
@@ -2256,107 +2118,66 @@ ul {
 .farm-animal[data-animal='balik'] .farm-animal__art { animation-delay: -0.4s; }
 .farm-animal[data-animal='ari'] .farm-animal__art { animation-delay: -1.9s; }
 
-@keyframes farm-idle {
+@keyframes farm-rest {
   0%,
   100% {
-    transform: translate(0, 0) rotate(0deg);
-  }
-  25% {
-    transform: translate(-1.2%, -2.2%) rotate(-1.2deg);
+    transform: scaleY(1);
   }
   50% {
-    transform: translate(1.2%, 0.4%) rotate(1deg);
-  }
-  75% {
-    transform: translate(-0.8%, -3.2%) rotate(-0.8deg);
+    transform: scaleY(1.022);
   }
 }
 
-@keyframes farm-sway {
+@keyframes farm-walk {
   0%,
   100% {
-    transform: translateX(0) rotate(0deg);
+    transform: translateY(0);
   }
-  30% {
-    transform: translateX(-2.4%) rotate(-1.8deg);
-  }
-  70% {
-    transform: translateX(2.4%) rotate(1.8deg);
+  50% {
+    transform: translateY(-2.4px);
   }
 }
 
-@keyframes farm-wag {
+@keyframes farm-hop-move {
   0%,
   100% {
-    transform: rotate(0deg);
+    transform: translateY(0);
   }
-  25% {
-    transform: rotate(-2.2deg);
-  }
-  75% {
-    transform: rotate(2.2deg);
+  45% {
+    transform: translateY(-5px);
   }
 }
 
 @keyframes farm-peck {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: translateY(0);
   }
-  30% {
-    transform: translateY(-2px) rotate(-2deg);
+  28% {
+    transform: translateY(1.5px) scaleY(0.97);
   }
-  60% {
-    transform: translateY(1px) rotate(1.6deg);
-  }
-}
-
-@keyframes farm-waddle {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  25% {
-    transform: translateY(-1px) rotate(-2.6deg);
-  }
-  75% {
-    transform: translateY(-1px) rotate(2.6deg);
+  44% {
+    transform: translateY(0) scaleY(1);
   }
 }
 
-@keyframes farm-hop {
+@keyframes farm-float {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  35% {
-    transform: translateY(-7px) rotate(-1.5deg);
-  }
-  55% {
-    transform: translateY(0) rotate(0deg);
-  }
-  70% {
-    transform: translateY(-3px) rotate(1.5deg);
-  }
-}
-
-@keyframes farm-swim {
-  0%,
-  100% {
-    transform: translateX(0) rotate(0deg);
+    transform: translateY(0);
   }
   50% {
-    transform: translateX(5px) rotate(-2deg);
+    transform: translateY(-2px);
   }
 }
 
 @keyframes farm-hover {
   0%,
   100% {
-    transform: translateY(0) rotate(-2deg);
+    transform: translateY(0);
   }
   50% {
-    transform: translateY(-7px) rotate(3deg);
+    transform: translateY(-4px);
   }
 }
 
@@ -2937,8 +2758,8 @@ ul {
   }
 
   .farm-animal {
-    left: var(--mx);
-    top: var(--my);
+    left: calc(var(--mx) + var(--roam-x, 0%));
+    top: calc(var(--my) + var(--roam-y, 0%));
     width: calc(clamp(54px, 15.6cqw, 118px) * var(--size, 1));
   }
 
