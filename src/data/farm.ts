@@ -242,11 +242,10 @@ export type FarmFoodId =
   | 'ot'
   | 'cimen'
   | 'havuc'
-  | 'ekmek'
+  | 'solucan'
   | 'misir'
   | 'yaprak'
   | 'kemik'
-  | 'yosun'
   | 'cicek';
 
 export interface FarmFood {
@@ -257,15 +256,14 @@ export interface FarmFood {
 }
 
 export const FARM_FOODS: FarmFood[] = [
-  { id: 'yem', name: 'Yem', label: 'Tavuk' },
-  { id: 'ot', name: 'Ot', label: 'İnek' },
-  { id: 'cimen', name: 'Çimen', label: 'Koyun' },
+  { id: 'yem', name: 'Yem', label: 'Kümes hayvanları' },
+  { id: 'ot', name: 'Ot', label: 'İnek, Koyun, Keçi' },
+  { id: 'cimen', name: 'Çimen', label: 'Koyun, İnek, Keçi' },
   { id: 'havuc', name: 'Havuç', label: 'At, Tavşan' },
-  { id: 'ekmek', name: 'Ekmek', label: 'Ördek' },
-  { id: 'misir', name: 'Mısır', label: 'Kümes hayvanları' },
-  { id: 'yaprak', name: 'Yaprak', label: 'Keçi' },
+  { id: 'solucan', name: 'Solucan', label: 'Ördek, Balık' },
+  { id: 'misir', name: 'Mısır', label: 'Kümes hayvanları, At' },
+  { id: 'yaprak', name: 'Yaprak', label: 'Keçi, İnek, Koyun' },
   { id: 'kemik', name: 'Kemik', label: 'Köpek' },
-  { id: 'yosun', name: 'Yosun', label: 'Balık' },
   { id: 'cicek', name: 'Çiçek', label: 'Arı' },
 ];
 
@@ -280,16 +278,16 @@ export const FARM_FOOD_BY_ID: Record<FarmFoodId, FarmFood> = Object.fromEntries(
  */
 export const FARM_ANIMALS: FarmAnimal[] = [
   { id: 'tavuk', name: 'Tavuk', emoji: '🐔', home: 'kumes', need: 1, size: 0.96, food: 'yem', extraFoods: ['misir'], ox: -10.5, oy: 1.5, mox: -14, moy: 1, rx: 1.5, ry: 1.4 },
-  { id: 'inek', name: 'İnek', emoji: '🐄', home: 'ahir', need: 3, size: 1.2, food: 'ot', ox: 0, oy: 0, mox: 0, moy: 0, rx: 3.2, ry: 2.0 },
-  { id: 'koyun', name: 'Koyun', emoji: '🐑', home: 'agil', need: 5, size: 1.08, food: 'cimen', ox: 0, oy: 0, mox: 0, moy: 0, rx: 3.0, ry: 1.8 },
-  { id: 'at', name: 'At', emoji: '🐴', home: 'tavla', need: 7, size: 1.14, food: 'havuc', ox: 0, oy: 0, mox: 0, moy: 0, rx: 2.2, ry: 1.6 },
-  { id: 'ordek', name: 'Ördek', emoji: '🦆', home: 'gol', need: 9, size: 0.92, food: 'ekmek', ox: -6.0, oy: -0.5, mox: -7.5, moy: -0.5, rx: 1.8, ry: 2.4 },
-  { id: 'horoz', name: 'Horoz', emoji: '🐓', home: 'kumes', need: 11, size: 0.98, food: 'misir', ox: -4.5, oy: -2, mox: -6, moy: -2.5, rx: 1.6, ry: 1.2 },
-  { id: 'keci', name: 'Keçi', emoji: '🐐', home: 'kecievi', need: 13, size: 1.04, food: 'yaprak', ox: 0, oy: 0, mox: 0, moy: 0, rx: 2.0, ry: 1.5 },
+  { id: 'inek', name: 'İnek', emoji: '🐄', home: 'ahir', need: 3, size: 1.2, food: 'ot', extraFoods: ['cimen', 'yaprak'], ox: 0, oy: 0, mox: 0, moy: 0, rx: 3.2, ry: 2.0 },
+  { id: 'koyun', name: 'Koyun', emoji: '🐑', home: 'agil', need: 5, size: 1.08, food: 'cimen', extraFoods: ['ot', 'yaprak'], ox: 0, oy: 0, mox: 0, moy: 0, rx: 3.0, ry: 1.8 },
+  { id: 'at', name: 'At', emoji: '🐴', home: 'tavla', need: 7, size: 1.14, food: 'havuc', extraFoods: ['misir'], ox: 0, oy: 0, mox: 0, moy: 0, rx: 2.2, ry: 1.6 },
+  { id: 'ordek', name: 'Ördek', emoji: '🦆', home: 'gol', need: 9, size: 0.92, food: 'solucan', ox: -6.0, oy: -0.5, mox: -7.5, moy: -0.5, rx: 1.8, ry: 2.4 },
+  { id: 'horoz', name: 'Horoz', emoji: '🐓', home: 'kumes', need: 11, size: 0.98, food: 'misir', extraFoods: ['yem'], ox: -4.5, oy: -2, mox: -6, moy: -2.5, rx: 1.6, ry: 1.2 },
+  { id: 'keci', name: 'Keçi', emoji: '🐐', home: 'kecievi', need: 13, size: 1.04, food: 'yaprak', extraFoods: ['ot', 'cimen'], ox: 0, oy: 0, mox: 0, moy: 0, rx: 2.0, ry: 1.5 },
   { id: 'kopek', name: 'Köpek', emoji: '🐕', home: 'kulube', need: 15, size: 1.0, food: 'kemik', ox: 0, oy: 0, mox: 0, moy: 0, rx: 3.2, ry: 1.4 },
-  { id: 'civciv', name: 'Civciv', emoji: '🐤', home: 'kumes', need: 17, size: 0.84, food: 'misir', ox: 0.2, oy: 2, mox: 1, moy: 2, rx: 1.1, ry: 1.4 },
-  { id: 'balik', name: 'Balık', emoji: '🐟', home: 'gol', need: 19, size: 0.78, food: 'yosun', ox: 6.0, oy: 0.5, mox: 7.5, moy: 0.5, rx: 1.8, ry: 2.2 },
-  { id: 'hindi', name: 'Hindi', emoji: '🦃', home: 'kumes', need: 21, size: 0.94, food: 'misir', ox: 9.2, oy: 2, mox: 15.5, moy: 1.5, rx: 1.6, ry: 1.4 },
+  { id: 'civciv', name: 'Civciv', emoji: '🐤', home: 'kumes', need: 17, size: 0.84, food: 'misir', extraFoods: ['yem'], ox: 0.2, oy: 2, mox: 1, moy: 2, rx: 1.1, ry: 1.4 },
+  { id: 'balik', name: 'Balık', emoji: '🐟', home: 'gol', need: 19, size: 0.78, food: 'solucan', ox: 6.0, oy: 0.5, mox: 7.5, moy: 0.5, rx: 1.8, ry: 2.2 },
+  { id: 'hindi', name: 'Hindi', emoji: '🦃', home: 'kumes', need: 21, size: 0.94, food: 'misir', extraFoods: ['yem'], ox: 9.2, oy: 2, mox: 15.5, moy: 1.5, rx: 1.6, ry: 1.4 },
   { id: 'tavsan', name: 'Tavşan', emoji: '🐰', home: 'yuva', need: 23, size: 0.88, food: 'havuc', ox: 0, oy: 0, mox: 0, moy: 0, rx: 2.2, ry: 1.4 },
   { id: 'ari', name: 'Arı', emoji: '🐝', home: 'kovan', need: 25, size: 0.48, food: 'cicek', ox: -3.2, oy: -0.5, mox: -3.5, moy: 0, rx: 2.2, ry: 2.4 },
 ];

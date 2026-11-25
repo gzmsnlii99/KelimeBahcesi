@@ -523,7 +523,7 @@ export function Farm() {
     setWrongFeed({
       key: seqRef.current,
       text: 'Yanlış yiyecek!',
-      hint: `${targetAnimal.name} ${givenFood.name.toLocaleLowerCase('tr')} yemez 💛`,
+      hint: 'Tekrar dene 💛',
     });
     setNote(`${givenFood.name}, ${targetAnimal.name} için değil! Tekrar dene.`);
     wrongTimer.current = window.setTimeout(

@@ -94,16 +94,36 @@ export function Havuc(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-/** Ekmek: altın renkli somun. */
-export function Ekmek(props: SVGProps<SVGSVGElement>) {
+/** Solucan: sevimli pembe solucan. */
+export function Solucan(props: SVGProps<SVGSVGElement>) {
   return (
     <FoodFrame {...props}>
-      <path d="M9 43c-4-14 5-26 21-26s25 12 21 26c-1 5-5 8-10 8H19c-5 0-9-3-10-8z" fill="#e0a94e" />
-      <path d="M11 40c-2-11 6-20 19-20s21 9 19 20c-1 4-4 6-8 6H19c-4 0-7-2-8-6z" fill="#f0c778" />
-      <g stroke="#c58a33" strokeWidth="3" strokeLinecap="round">
-        <path d="M20 24l5 12M30 21l5 15M40 23l4 12" />
+      {/* gövde kıvrımı */}
+      <path
+        d="M12 44 C12 34 21 34 23 41 C25 48 33 48 35 38 C37 28 38 19 46 19"
+        fill="none"
+        stroke="#e07488"
+        strokeWidth="10"
+        strokeLinecap="round"
+      />
+      <path
+        d="M12 44 C12 34 21 34 23 41 C25 48 33 48 35 38 C37 28 38 19 46 19"
+        fill="none"
+        stroke="#f497a9"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+      />
+      {/* boğum çizgileri */}
+      <g stroke="#d46077" strokeWidth="1.6" strokeLinecap="round" opacity="0.75">
+        <path d="M16 37l2 4M26 42l2 4M33 34l4 1M36 25l4 1" />
       </g>
-      <path d="M14 46c9 4 23 4 32 0" stroke="#c58a33" strokeWidth="2.4" strokeLinecap="round" opacity="0.6" fill="none" />
+      {/* kafa ve gözler */}
+      <circle cx="47" cy="19" r="5.8" fill="#f497a9" stroke="#e07488" strokeWidth="1.4" />
+      <circle cx="46" cy="17.5" r="1.2" fill="#3b2f2a" />
+      <circle cx="49.5" cy="17.5" r="1.2" fill="#3b2f2a" />
+      <path d="M46.5 21c1.2 1 2.4 1 3.4 0" stroke="#9b4355" strokeWidth="1.2" strokeLinecap="round" fill="none" />
+      {/* parlaklık */}
+      <path d="M14 40c1-2 2.5-3 4-2.5" stroke="#ffd2dc" strokeWidth="1.8" strokeLinecap="round" fill="none" />
     </FoodFrame>
   );
 }
@@ -188,25 +208,6 @@ export function Kemik(props: SVGProps<SVGSVGElement>) {
         <circle cx="44" cy="40" r="6" />
       </g>
       <path d="M24 28h12" stroke="#e6ddcc" strokeWidth="2.4" strokeLinecap="round" transform="rotate(-32 30 30)" />
-    </FoodFrame>
-  );
-}
-
-/** Yosun: suda dalgalanan yeşil yosun. */
-export function Yosun(props: SVGProps<SVGSVGElement>) {
-  return (
-    <FoodFrame {...props}>
-      <g fill="none" strokeLinecap="round" strokeWidth="5">
-        <path d="M20 52c-5-9 5-13 1-22-3-7-1-12 4-16" stroke="#3f8f4f" />
-        <path d="M31 52c-4-10 5-14 1-23-3-7 0-11 4-15" stroke="#69b95e" />
-        <path d="M42 52c-4-9 4-14 1-21-2-6 0-10 4-13" stroke="#4fae63" />
-      </g>
-      <g fill="#bfe8fa" opacity="0.9">
-        <circle cx="15" cy="20" r="3.2" />
-        <circle cx="47" cy="27" r="2.4" />
-        <circle cx="43" cy="12" r="2" />
-      </g>
-      <ellipse cx="30" cy="53" rx="16" ry="3.4" fill="#5aa9d6" opacity="0.45" />
     </FoodFrame>
   );
 }

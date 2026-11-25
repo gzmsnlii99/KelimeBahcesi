@@ -3,14 +3,13 @@ import type { FarmFoodId } from '../../data/farm';
 import {
   Cicek,
   Cimen,
-  Ekmek,
   Havuc,
   Kemik,
   Misir,
   Ot,
+  Solucan,
   Yaprak,
   Yem,
-  Yosun,
 } from './FarmFoodArt';
 
 /** Yiyecek kimliği → çizim. */
@@ -22,10 +21,9 @@ export const FARM_FOOD_ART: Record<
   ot: Ot,
   cimen: Cimen,
   havuc: Havuc,
-  ekmek: Ekmek,
+  solucan: Solucan,
   misir: Misir,
   yaprak: Yaprak,
   kemik: Kemik,
-  yosun: Yosun,
   cicek: Cicek,
 };
