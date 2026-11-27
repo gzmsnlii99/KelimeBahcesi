@@ -3,6 +3,7 @@
 let currentAudio: HTMLAudioElement | null = null;
 let pendingAudioStop: (() => void) | null = null;
 let speakToken = 0;
+let neuralApiDisabled = import.meta.env.BASE_URL !== '/';
 const urlCache = new Map<string, string>();
 const CACHE_LIMIT = 80;
 
@@ -59,6 +60,7 @@ function speakBrowser(
 }
 
 async function fetchNeuralUrl(text: string, rate: number): Promise<string> {
+  if (neuralApiDisabled) throw new Error('Statik yayında /api/tts yok');
   const key = cacheKey(text, rate);
   const hit = urlCache.get(key);
   if (hit) return hit;
@@ -69,7 +71,10 @@ async function fetchNeuralUrl(text: string, rate: number): Promise<string> {
     voice: 'tr-TR-EmelNeural',
   });
   const res = await fetch(`/api/tts?${params.toString()}`);
-  if (!res.ok) throw new Error(`TTS ${res.status}`);
+  if (!res.ok) {
+    if (res.status === 404) neuralApiDisabled = true;
+    throw new Error(`TTS ${res.status}`);
+  }
   const blob = await res.blob();
   if (!blob.size) throw new Error('Boş ses');
   const url = URL.createObjectURL(blob);

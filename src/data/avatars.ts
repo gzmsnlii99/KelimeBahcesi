@@ -25,3 +25,11 @@ export const DEFAULT_AVATAR = AVATAR_OPTIONS[0].src;
 export function isAvatarImage(value: string): boolean {
   return value.startsWith('/') || value.startsWith('http');
 }
+
+/** GitHub Pages gibi alt dizin yayınlarında avatar yolunu BASE_URL ile birleştirir. */
+export function resolveAvatarSrc(value: string): string {
+  if (value.startsWith('/avatars/')) {
+    return `${import.meta.env.BASE_URL}${value.slice(1)}`;
+  }
+  return value;
+}

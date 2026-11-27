@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Match } from './activities/Match';
 import { Categorize } from './activities/Categorize';
 import { Say } from './activities/Say';
@@ -39,10 +39,13 @@ function AppShell() {
   );
 }
 
+const useHashRouter = import.meta.env.BASE_URL !== '/';
+
 export default function App() {
+  const Router = useHashRouter ? HashRouter : BrowserRouter;
   return (
-    <BrowserRouter>
+    <Router>
       <AppShell />
-    </BrowserRouter>
+    </Router>
   );
 }

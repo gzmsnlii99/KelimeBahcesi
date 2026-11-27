@@ -1,4 +1,4 @@
-import { isAvatarImage } from '../data/avatars';
+import { isAvatarImage, resolveAvatarSrc } from '../data/avatars';
 
 interface AvatarProps {
   value: string;
@@ -10,7 +10,7 @@ export function Avatar({ value, className }: AvatarProps) {
   if (isAvatarImage(value)) {
     return (
       <img
-        src={value}
+        src={resolveAvatarSrc(value)}
         alt=""
         aria-hidden="true"
         draggable={false}
