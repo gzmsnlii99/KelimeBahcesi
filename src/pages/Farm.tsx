@@ -729,15 +729,14 @@ export function Farm() {
       <section className={`farm-banner farm-banner--${stage}`} aria-live="polite">
         <div className="farm-banner__row">
           <h2>{bannerTitle}</h2>
-          {stage === 'feed' ? (
-            <span className="farm-yem" aria-label={`${farm.yem} yem`}>
-              🌾 {farm.yem} yem
-            </span>
-          ) : stage === 'collect' ? (
+          {stage === 'collect' ? (
             <span className="farm-yem" aria-label={`Oyna'da ${progress} doğru cevap`}>
               ⭐ {progress} doğru
             </span>
           ) : null}
+          <span className="farm-yem" aria-label={`${farm.yem} yem`}>
+            🌾 {farm.yem} yem
+          </span>
         </div>
         <p className="farm-banner__hint">{note || bannerHint}</p>
       </section>
