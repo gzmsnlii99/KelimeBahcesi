@@ -68,10 +68,7 @@ import {
   type FarmAnimalStatus,
   type FarmStage,
 } from '../lib/farm';
-import {
-  countCorrectAnswers,
-  learnedWildAnimals,
-} from '../lib/progress';
+import { countCorrectAnswers } from '../lib/progress';
 import { playApplause, playSoftTone, speak } from '../lib/speech';
 import {
   emptyFarm,
@@ -370,7 +367,6 @@ export function Farm() {
   const navigate = useNavigate();
   const profile = useAppStore(selectActiveProfile);
   const wordStats = useAppStore((s) => s.wordStats);
-  const words = useAppStore((s) => s.words);
   const settings = useAppStore((s) => s.settings);
   const storedFarm = useAppStore((s) =>
     s.activeProfileId ? s.farms[s.activeProfileId] : undefined,
@@ -420,12 +416,7 @@ export function Farm() {
   const unlocked = animals.filter((a) => a.unlocked);
   const allUnlocked = unlocked.length === FARM_ANIMAL_COUNT;
   const allPlaced = animals.every((a) => a.placed);
-  const wildWords = useMemo(() => words.filter((w) => w.wild && !w.hidden), [words]);
-  const wild = profile
-    ? learnedWildAnimals(words, wordStats, profile.id)
-    : { learned: 0, total: wildWords.length };
-  const wildReady = wild.total === 0 || wild.learned >= wild.total;
-  const stage = getFarmStage(farm, allUnlocked, allPlaced, wildReady);
+  const stage = getFarmStage(farm, allUnlocked, allPlaced);
   const feeding = stage === 'feed' || stage === 'hunger';
   const placedAnimals = animals.filter((a) => a.placed);
   const hungryCount = placedAnimals.filter((a) => isHungry(a.fullness)).length;
@@ -678,9 +669,7 @@ export function Farm() {
 
   const bannerTitle =
     stage === 'collect'
-      ? allUnlocked && allPlaced
-        ? `Vahşi hayvanlar ${wild.learned} / ${wild.total}`
-        : `${unlocked.length} / ${FARM_ANIMAL_COUNT} hayvan`
+      ? `${unlocked.length} / ${FARM_ANIMAL_COUNT} hayvan`
       : stage === 'feed'
         ? 'Besleme zamanı! 🍎'
         : hungryCount > 0
@@ -689,13 +678,9 @@ export function Farm() {
 
   const bannerHint =
     stage === 'collect'
-      ? allUnlocked && allPlaced
-        ? wild.total > 0
-          ? `Beslemeyi açmak için Oyna'da tüm vahşi hayvanları öğren. ${wild.learned} / ${wild.total} öğrenildi.`
-          : 'Tüm hayvanlar kazanıldı! Profillerine dokun; her biri kendi yuvasına yerleşsin.'
-        : nextAnimal
-          ? `Oyna'da doğru cevap yap. Sıradaki: ${nextAnimal.name} (${nextAnimal.need} doğru cevap).`
-          : 'Tüm hayvanlar kazanıldı! Profillerine dokun; her biri kendi yuvasına yerleşsin.'
+      ? nextAnimal
+        ? `Oyna'da doğru cevap yap. Sıradaki: ${nextAnimal.name} (${nextAnimal.need} doğru cevap).`
+        : 'Tüm hayvanlar kazanıldı! Profillerine dokun; her biri kendi yuvasına yerleşsin.'
       : stage === 'feed'
         ? 'Yiyeceği sürükleyip doğru hayvana götür! Her besleme 1 yem.'
         : 'Her ziyarette acıkırlar. Yiyecek panelinden doğru yiyeceği hayvana götür.';
@@ -929,41 +914,6 @@ export function Farm() {
           })}
         </div>
       </section>
-
-      {stage === 'collect' && allUnlocked && allPlaced && wildWords.length > 0 ? (
-        <section className="farm-wild" aria-label="Vahşi hayvanlar">
-          <div className="farm-wild__head">
-            <h2>Vahşi Hayvanlar</h2>
-            <span className="farm-wild__count">
-              {wild.learned} / {wild.total} öğrenildi
-            </span>
-          </div>
-          <p className="farm-wild__hint">
-            Hepsini Oyna'da öğrenince çiftlikteki hayvanları besleyebilirsin. 🌾
-          </p>
-          <div className="farm-wild__grid">
-            {wildWords.map((word) => {
-              const learned = wordStats.some(
-                (s) => s.profileId === profile.id && s.wordId === word.id && s.learned,
-              );
-              return (
-                <div
-                  key={word.id}
-                  className={`farm-wild__item ${learned ? 'is-learned' : ''}`}
-                >
-                  <span className="farm-wild__emoji" aria-hidden="true">
-                    {word.emoji}
-                  </span>
-                  <span className="farm-wild__name">{word.text}</span>
-                  <span className="farm-wild__badge" aria-hidden="true">
-                    {learned ? '✓' : '🌱'}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      ) : null}
       </div>
       </div>
     </div>

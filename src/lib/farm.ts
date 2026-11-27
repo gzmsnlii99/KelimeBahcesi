@@ -16,11 +16,9 @@ export function getFarmStage(
   farm: FarmState,
   allUnlocked: boolean,
   allPlaced: boolean,
-  wildLearned: boolean,
 ): FarmStage {
   if (farm.hungerStage) return 'hunger';
-  // Besleme, vahşi hayvanlar Oyna'da öğrenildikten sonra açılır.
-  if (allUnlocked && allPlaced && wildLearned) return 'feed';
+  if (allUnlocked && allPlaced) return 'feed';
   return 'collect';
 }
 
