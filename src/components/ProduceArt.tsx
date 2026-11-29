@@ -4,6 +4,67 @@ type ArtProps = SVGProps<SVGSVGElement>;
 
 /** Emoji karşılığı olmayan veya karışabilecek meyve/sebzeler için özgün SVG çizimler. */
 export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement> = {
+  biber: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      {/* Arkadaki çarliston biber */}
+      <path d="M44 10c3-2 6-1 8 1" stroke="#3F7C20" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      <path
+        d="M40 12c2.8-2.2 6.8-.5 7 3.2-2.2 1.8-5.5 1-7-3.2z"
+        fill="#5CA432"
+        stroke="#3A721C"
+        strokeWidth="1"
+      />
+      <path
+        d="M39 14c4-2 8.5.5 9.5 5 1 6.5-1.5 15.5-7 25-3.2 5.4-6.8 9.2-9.5 8.5-2.5-.6-2.5-4.5-1.2-9.5 2.4-9 4.2-24 8.2-29z"
+        fill="#9AD348"
+        stroke="#4D8A24"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M42.5 19c1.2 5.5-.5 13-4.8 21.5"
+        stroke="#D4F58C"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity="0.7"
+        fill="none"
+      />
+
+      {/* Öndeki ana çarliston biber */}
+      <path d="M17 11c-2.5-3.2-6-4-8.5-2.5" stroke="#3F7C20" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+      <path
+        d="M14 14.5c2-3.8 7-4 9.5-.5-2 2.4-6.5 2.8-9.5.5z"
+        fill="#5CA432"
+        stroke="#3A721C"
+        strokeWidth="1.1"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14 16c4.5-2.5 10.5-.2 12.2 5 2 6 3 16 10.5 24.5 4.2 4.8 7 8 4.8 10.6-2 2.4-6.8 1-11.8-3.8C20.2 43.2 13.8 31 11.5 22.5c-.8-3 .2-5.2 2.5-6.5z"
+        fill="#ADE256"
+        stroke="#4E8B24"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      {/* Çarliston biber parlaklığı ve hafif oluk çizgisi */}
+      <path
+        d="M16 21c1.8 6.5 6.8 16.5 13.5 24"
+        stroke="#E4FCAA"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        opacity="0.75"
+        fill="none"
+      />
+      <path
+        d="M21.5 19.5c1.5 6.2 4.5 14 9 20.5"
+        stroke="#7CB832"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        opacity="0.55"
+        fill="none"
+      />
+    </svg>
+  ),
   salatalik: (p) => {
     const SeedCore = ({ cx, cy, r = 1 }: { cx: number; cy: number; r?: number }) => (
       <g transform={`translate(${cx} ${cy}) scale(${r})`}>
