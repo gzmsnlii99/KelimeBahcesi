@@ -156,7 +156,7 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 12;
+const SCHEMA_VERSION = 13;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -475,6 +475,8 @@ export const useAppStore = create<AppState>()(
       replaceAllData: (data) => {
         set({
           ...data,
+          words: mergeDefaultWords(data.words),
+          wordStats: data.wordStats.filter((st) => st.wordId !== 'enginar'),
           therapistUnlocked: false,
         });
       },
@@ -511,6 +513,7 @@ export const useAppStore = create<AppState>()(
           ...data,
           version: SCHEMA_VERSION,
           words: mergeDefaultWords(data.words),
+          wordStats: (data.wordStats ?? []).filter((st) => st.wordId !== 'enginar'),
           settings: mergedSettings,
           perfectActivityRuns: data.perfectActivityRuns ?? {},
         };
@@ -518,6 +521,21 @@ export const useAppStore = create<AppState>()(
     },
   ),
 );
+
+// İlk yükleme ve HMR sırasında kaldırılmış varsayılan kelimelerin anında temizlenmesi için.
+{
+  const live = useAppStore.getState();
+  const merged = mergeDefaultWords(live.words);
+  const wordsChanged =
+    merged.length !== live.words.length || merged.some((w, i) => w !== live.words[i]);
+  const hasRemovedStat = live.wordStats.some((st) => st.wordId === 'enginar');
+  if (wordsChanged || hasRemovedStat) {
+    useAppStore.setState({
+      words: merged,
+      wordStats: live.wordStats.filter((st) => st.wordId !== 'enginar'),
+    });
+  }
+}
 
 export function selectActiveProfile(state: AppState): Profile | null {
   if (!state.activeProfileId) return null;
