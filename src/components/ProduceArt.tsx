@@ -437,12 +437,104 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
   ),
   maydanoz: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
-      <path d="M32 56V26M32 42L20 28M32 38l12-12" stroke="#2E7D32" strokeWidth="2.8" strokeLinecap="round" />
-      <circle cx="19" cy="24" r="7" fill="#43A047" />
-      <circle cx="24" cy="18" r="6" fill="#66BB6A" />
-      <circle cx="32" cy="18" r="7.5" fill="#4CAF50" />
-      <circle cx="44" cy="23" r="7" fill="#43A047" />
-      <circle cx="39" cy="17" r="6" fill="#66BB6A" />
+      {/* Arka koyu yeşil iki yaprak ve sapları */}
+      <path
+        d="M30 40c-2-8-6-16-10-22M34 40c2-8 6-16 10-22"
+        stroke="#1E1D1A"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M30 40c-2-8-6-16-10-22M34 40c2-8 6-16 10-22"
+        stroke="#36883B"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Sol arka yaprak */}
+      <path
+        d="M21 23c-4 0-7-2-7-5 0-2 1-3 3-3-1-3 0-6 2-7 2-1 4 1 5 4 1-2 3-3 5-1 2 2 1 6-1 8 2 1 2 4-1 5-2 1-4 0-6-1z"
+        fill="#449C48"
+        stroke="#1E1D1A"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      {/* Sağ arka yaprak */}
+      <path
+        d="M43 23c4 0 7-2 7-5 0-2-1-3-3-3 1-3 0-6-2-7-2-1-4 1-5 4-1-2-3-3-5-1-2 2-1 6 1 8-2 1-2 4 1 5 2 1 4 0 6-1z"
+        fill="#449C48"
+        stroke="#1E1D1A"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+
+      {/* Alt demet sapları */}
+      <path
+        d="M29 42c-2 5-5 10-7 13M31 42c-1 6-2 11-2 15M33 42c0 6 1 11 2 15M35 42c2 5 5 10 7 13"
+        stroke="#1E1D1A"
+        strokeWidth="4.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M29 42c-2 5-5 10-7 13M31 42c-1 6-2 11-2 15M33 42c0 6 1 11 2 15M35 42c2 5 5 10 7 13"
+        stroke="#48A849"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* Üst demet sapları */}
+      <path
+        d="M29 40c-4-7-8-12-13-16M35 40c4-7 8-12 13-16M32 40V22"
+        stroke="#1E1D1A"
+        strokeWidth="3.8"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M29 40c-4-7-8-12-13-16M35 40c4-7 8-12 13-16M32 40V22"
+        stroke="#7EC448"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        fill="none"
+      />
+
+      {/* Belindeki beyaz ip sargısı */}
+      <rect x="26.5" y="38.2" width="11" height="2" rx="1" fill="#F6F7F2" stroke="#1E1D1A" strokeWidth="1" />
+      <rect x="26.2" y="40" width="11.6" height="2" rx="1" fill="#F6F7F2" stroke="#1E1D1A" strokeWidth="1" />
+      <rect x="26.8" y="41.8" width="10.4" height="2" rx="1" fill="#E8ECE4" stroke="#1E1D1A" strokeWidth="1" />
+
+      {/* Ön sol parlak yeşil yaprak */}
+      <path
+        d="M19 29c-2 4-6 6-9 4-2-1-2-3 0-5-3 0-5-2-4-4 1-2 3-2 5-1-3-3-6-7-4-9 2-2 5-1 7 2 0-3 2-5 4-4 2 1 3 5 2 8 3-1 5 2 4 5-1 2-3 3-5 4z"
+        fill="#8AC449"
+        stroke="#1E1D1A"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path d="M18 27l-7-7M15 24l-5 1M15 24l1-5" stroke="#D2F096" strokeWidth="1.1" strokeLinecap="round" fill="none" />
+
+      {/* Ön sağ parlak yeşil yaprak */}
+      <path
+        d="M45 29c2 4 6 6 9 4 2-1 2-3 0-5 3 0 5-2 4-4-1-2-3-2-5-1 3-3 6-7 4-9-2-2-5-1-7 2 0-3-2-5-4-4-2 1-3 5-2 8-3-1-5 2-4 5 1 2 3 3 5 4z"
+        fill="#8AC449"
+        stroke="#1E1D1A"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path d="M46 27l7-7M49 24l5 1M49 24l-1-5" stroke="#D2F096" strokeWidth="1.1" strokeLinecap="round" fill="none" />
+
+      {/* Ön orta büyük maydanoz yaprağı */}
+      <path
+        d="M32 23c-4 1-8 0-9-3 0-1 1-2 2-2-3-1-5-3-4-5 1-2 3-2 5-1-2-3-2-7 0-8 1-1 3 0 4 2 0-3 2-5 4-5s4 2 4 5c1-2 3-3 4-2 2 1 2 5 0 8 2-1 4-1 5 1 1 2-1 4-4 5 1 0 2 1 2 2-1 3-5 4-9 3z"
+        fill="#92CE50"
+        stroke="#1E1D1A"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <path d="M32 23V11M32 22l-6-4M32 22l6-4" stroke="#D7F3A0" strokeWidth="1.2" strokeLinecap="round" fill="none" />
     </svg>
   ),
 };
