@@ -1,5 +1,5 @@
 import type { CategoryId, FoodSubcategoryId } from '../data/categories';
-import type { Word, WordLevel } from '../data/words';
+import { getWordSubCategory, type Word, type WordLevel } from '../data/words';
 import type { Session, WordStat } from '../store/useAppStore';
 
 export type GrowthStage = 0 | 1 | 2 | 3;
@@ -82,7 +82,7 @@ export function getUnlockedLevel(
     ? words.filter((w) => categories.includes(w.category))
     : words;
   if (subCategory) {
-    scoped = scoped.filter((w) => w.subCategory === subCategory);
+    scoped = scoped.filter((w) => getWordSubCategory(w) === subCategory);
   }
   const hasSolved = (w: Word) =>
     stats.some(
@@ -152,7 +152,7 @@ export function pickWeightedWords(
     pool = pool.filter((w) => options.categories!.includes(w.category));
   }
   if (options.subCategory) {
-    pool = pool.filter((w) => w.subCategory === options.subCategory);
+    pool = pool.filter((w) => getWordSubCategory(w) === options.subCategory);
   }
   if (pool.length === 0) return [];
 

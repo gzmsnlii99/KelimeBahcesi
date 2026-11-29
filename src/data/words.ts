@@ -151,4 +151,13 @@ export const DEFAULT_WORDS: Word[] = RAW.map(
 /** Vahşi hayvan kelimeleri (çiftlik tamamlanınca Oyna'da açılır). */
 export const WILD_WORDS: Word[] = DEFAULT_WORDS.filter((w) => w.wild);
 
+const DEFAULT_SUBCATEGORY_BY_ID = new Map<string, FoodSubcategoryId>(
+  DEFAULT_WORDS.filter((w) => w.subCategory).map((w) => [w.id, w.subCategory!]),
+);
+
+/** Kayıtlı kelimede henüz yoksa varsayılan kelimeden alt kategoriyi çözer. */
+export function getWordSubCategory(word: Word): FoodSubcategoryId | undefined {
+  return word.subCategory ?? DEFAULT_SUBCATEGORY_BY_ID.get(word.id);
+}
+
 export const DEFAULT_WORD_COUNT = DEFAULT_WORDS.length;
