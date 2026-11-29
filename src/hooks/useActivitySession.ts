@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { parseCategoryParam } from '../lib/activity';
+import { FOOD_SUBCATEGORY_BY_ID, type FoodSubcategoryId } from '../data/categories';
 import { isFarmComplete } from '../lib/farm';
 import {
   areNormalAnimalsCompleted,
@@ -28,8 +29,14 @@ export function useActivitySession(activity: ActivityType) {
   const awardProgressRewards = useAppStore((s) => s.awardProgressRewards);
   const recordPerfectActivityRun = useAppStore((s) => s.recordPerfectActivityRun);
 
-  const categoryKey = params.get('category') ?? 'all';
-  const categories = parseCategoryParam(params.get('category'));
+  const rawCategory = params.get('category') ?? 'all';
+  const rawSub = params.get('sub');
+  const foodSubcategory =
+    rawCategory === 'yiyecekler' && rawSub && rawSub in FOOD_SUBCATEGORY_BY_ID
+      ? (rawSub as FoodSubcategoryId)
+      : undefined;
+  const categoryKey = foodSubcategory ? `${rawCategory}:${foodSubcategory}` : rawCategory;
+  const categories = parseCategoryParam(rawCategory);
   const startedAt = useRef(new Date().toISOString());
   const sessionCorrect = useRef(0);
   const sessionAttempts = useRef(0);
@@ -61,6 +68,7 @@ export function useActivitySession(activity: ActivityType) {
     return {
       questions: pickWeightedWords(pool, wordStats, profile.id, questionCount, {
         categories,
+        subCategory: foodSubcategory,
         maxLevel: profile.maxLevel,
         recentSessions: sessions,
       }),
@@ -155,7 +163,9 @@ export function useActivitySession(activity: ActivityType) {
         newlyLearned: newlyLearnedRef.current,
         newBadges,
         perfect: leveledUp || perfect,
-        replayPath: `/play/${activity}?category=${categoryKey}`,
+        replayPath: foodSubcategory
+          ? `/play/${activity}?category=${rawCategory}&sub=${foodSubcategory}`
+          : `/play/${activity}?category=${rawCategory}`,
       },
       replace: true,
     });
@@ -164,9 +174,11 @@ export function useActivitySession(activity: ActivityType) {
     addSession,
     awardProgressRewards,
     categoryKey,
+    foodSubcategory,
     navigate,
     profile,
     questions,
+    rawCategory,
     recordPerfectActivityRun,
     total,
   ]);

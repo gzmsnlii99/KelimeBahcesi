@@ -156,7 +156,7 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -188,12 +188,20 @@ function emptyPersisted(): PersistedSlice {
   };
 }
 
+const DEFAULT_WORD_BY_ID = new Map(DEFAULT_WORDS.map((w) => [w.id, w]));
+
 /**
- * Yeni sürümde eklenen varsayılan kelimeleri eski kayda ekler.
+ * Yeni sürümde eklenen varsayılan kelimeleri ve alt kategorileri eski kayda ekler.
  * Mevcut kelimelerin gizleme/özel düzenlemelerine dokunmaz.
  */
 function mergeDefaultWords(existing: Word[] | undefined): Word[] {
-  const current = existing?.length ? existing : [];
+  const current = (existing?.length ? existing : []).map((w) => {
+    if (w.isCustom) return w;
+    const def = DEFAULT_WORD_BY_ID.get(w.id);
+    return def?.subCategory && w.subCategory !== def.subCategory
+      ? { ...w, subCategory: def.subCategory }
+      : w;
+  });
   const ids = new Set(current.map((w) => w.id));
   const missing = DEFAULT_WORDS.filter((w) => !ids.has(w.id)).map((w) => ({ ...w }));
   return [...current, ...missing];

@@ -1,4 +1,4 @@
-import type { CategoryId } from '../data/categories';
+import type { CategoryId, FoodSubcategoryId } from '../data/categories';
 import type { Word, WordLevel } from '../data/words';
 import type { Session, WordStat } from '../store/useAppStore';
 
@@ -76,10 +76,14 @@ export function getUnlockedLevel(
   profileId: string,
   profileMaxLevel: WordLevel,
   categories?: CategoryId[],
+  subCategory?: FoodSubcategoryId,
 ): WordLevel {
-  const scoped = categories?.length
+  let scoped = categories?.length
     ? words.filter((w) => categories.includes(w.category))
     : words;
+  if (subCategory) {
+    scoped = scoped.filter((w) => w.subCategory === subCategory);
+  }
   const hasSolved = (w: Word) =>
     stats.some(
       (s) => s.profileId === profileId && s.wordId === w.id && (s.learned || s.correct >= 1),
@@ -128,6 +132,7 @@ export function pickWeightedWords(
   count: number,
   options: {
     categories?: CategoryId[];
+    subCategory?: FoodSubcategoryId;
     maxLevel: WordLevel;
     recentSessions?: Session[];
   },
@@ -138,12 +143,16 @@ export function pickWeightedWords(
     profileId,
     options.maxLevel,
     options.categories,
+    options.subCategory,
   );
   let pool = words.filter(
     (w) => !w.hidden && w.level <= unlocked && w.level <= options.maxLevel,
   );
   if (options.categories?.length) {
     pool = pool.filter((w) => options.categories!.includes(w.category));
+  }
+  if (options.subCategory) {
+    pool = pool.filter((w) => w.subCategory === options.subCategory);
   }
   if (pool.length === 0) return [];
 

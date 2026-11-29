@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
 import { SoundToggle } from '../components/SoundToggle';
-import { CATEGORY_BY_ID, type CategoryId } from '../data/categories';
+import { formatCategoryKeyLabel } from '../data/categories';
 import {
   BADGE_LABELS,
   useAppStore,
@@ -70,10 +70,7 @@ export function SessionEnd() {
     })
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
-  const categoryLabel =
-    !state.categoryKey || state.categoryKey === 'all'
-      ? 'Tüm Kategoriler'
-      : (CATEGORY_BY_ID[state.categoryKey as CategoryId]?.name ?? state.categoryKey);
+  const categoryLabel = formatCategoryKeyLabel(state.categoryKey);
   const timestampText = formatDateTime(state.finishedAt);
 
   return (

@@ -2,7 +2,11 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
 import { SoundToggle } from '../components/SoundToggle';
-import { CATEGORIES, CATEGORY_BY_ID, type CategoryId } from '../data/categories';
+import {
+  CATEGORIES,
+  FOOD_SUBCATEGORIES,
+  formatCategoryKeyLabel,
+} from '../data/categories';
 import {
   selectActiveProfile,
   useAppStore,
@@ -33,7 +37,7 @@ export function Reports() {
   const words = useAppStore((s) => s.words);
 
   const [activityFilter, setActivityFilter] = useState<'all' | ActivityType>('all');
-  const [categoryFilter, setCategoryFilter] = useState<'all' | CategoryId>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
 
   const wordById = useMemo(() => new Map(words.map((w) => [w.id, w])), [words]);
 
@@ -43,7 +47,10 @@ export function Reports() {
       .filter((s) => s.profileId === profile.id)
       .filter((s) => (activityFilter === 'all' ? true : s.activity === activityFilter))
       .filter((s) =>
-        categoryFilter === 'all' ? true : (s.categoryKey ?? 'all') === categoryFilter,
+        categoryFilter === 'all'
+          ? true
+          : (s.categoryKey ?? 'all') === categoryFilter ||
+            (s.categoryKey ?? '').startsWith(`${categoryFilter}:`),
       )
       .slice()
       .reverse();
@@ -115,13 +122,18 @@ export function Reports() {
         </select>
         <select
           value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value as 'all' | CategoryId)}
+          onChange={(e) => setCategoryFilter(e.target.value)}
           aria-label="Kategori filtresi"
         >
           <option value="all">Tüm kategoriler</option>
           {CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>
               {c.emoji} {c.name}
+            </option>
+          ))}
+          {FOOD_SUBCATEGORIES.map((sub) => (
+            <option key={sub.id} value={`yiyecekler:${sub.id}`}>
+              {sub.emoji} Yiyecekler · {sub.name}
             </option>
           ))}
         </select>
@@ -137,10 +149,7 @@ export function Reports() {
       ) : (
         <ul className="reports-list" aria-label="Tarihli etkinlik raporları">
           {profileSessions.map((sess) => {
-            const catLabel =
-              !sess.categoryKey || sess.categoryKey === 'all'
-                ? 'Tüm Kategoriler'
-                : (CATEGORY_BY_ID[sess.categoryKey as CategoryId]?.name ?? sess.categoryKey);
+            const catLabel = formatCategoryKeyLabel(sess.categoryKey);
             const correctList = (sess.correctWords ?? [])
               .map((id) => wordById.get(id))
               .filter((w): w is NonNullable<typeof w> => Boolean(w));

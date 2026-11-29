@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { CATEGORIES, type CategoryId } from '../data/categories';
+import {
+  CATEGORIES,
+  FOOD_SUBCATEGORIES,
+  type CategoryId,
+  type FoodSubcategoryId,
+} from '../data/categories';
 import { BigButton } from '../components/BigButton';
 import { SoundToggle } from '../components/SoundToggle';
 import type { ActivityType } from '../store/useAppStore';
@@ -25,6 +30,7 @@ export function PlaySelect() {
   const simpleMode = useAppStore((s) => s.settings.simpleMode);
   const [activity, setActivity] = useState<ActivityType | null>(null);
   const [category, setCategory] = useState<CategoryId | 'all'>('all');
+  const [foodSubcategory, setFoodSubcategory] = useState<FoodSubcategoryId | 'all'>('all');
 
   useEffect(() => {
     if (!profile) navigate('/');
@@ -32,10 +38,19 @@ export function PlaySelect() {
 
   if (!profile) return null;
 
+  const selectCategory = (next: CategoryId | 'all') => {
+    setCategory(next);
+    if (next !== 'yiyecekler') {
+      setFoodSubcategory('all');
+    }
+  };
+
   const start = () => {
     if (!activity) return;
     const cat = category === 'all' ? 'all' : category;
-    navigate(`/play/${activity}?category=${cat}`);
+    const subQuery =
+      category === 'yiyecekler' && foodSubcategory !== 'all' ? `&sub=${foodSubcategory}` : '';
+    navigate(`/play/${activity}?category=${cat}${subQuery}`);
   };
 
   return (
@@ -93,7 +108,7 @@ export function PlaySelect() {
               type="button"
               className={`category-card ${category === 'all' ? 'is-selected' : ''}`}
               style={{ backgroundColor: '#E8F5EE' }}
-              onClick={() => setCategory('all')}
+              onClick={() => selectCategory('all')}
               aria-pressed={category === 'all'}
             >
               <span aria-hidden="true">🌈</span>
@@ -106,16 +121,56 @@ export function PlaySelect() {
                 type="button"
                 className={`category-card ${category === c.id ? 'is-selected' : ''}`}
                 style={{ backgroundColor: c.colors.ground }}
-                onClick={() => setCategory(c.id)}
+                onClick={() => selectCategory(c.id)}
                 aria-pressed={category === c.id}
                 aria-label={c.name}
               >
                 <span aria-hidden="true">{c.emoji}</span>
                 <span>{c.name}</span>
+                {c.id === 'yiyecekler' ? (
+                  <span className="category-card__sub">3 alt başlık</span>
+                ) : null}
               </button>
             </li>
           ))}
         </ul>
+
+        {category === 'yiyecekler' ? (
+          <div className="subcategory-panel" aria-labelledby="food-sub-heading">
+            <h3 id="food-sub-heading" className="subcategory-panel__title">
+              Yiyecekler ve İçecekler — Alt Başlıklar
+            </h3>
+            <ul className="subcategory-grid">
+              <li>
+                <button
+                  type="button"
+                  className={`subcategory-card ${foodSubcategory === 'all' ? 'is-selected' : ''}`}
+                  style={{ backgroundColor: '#FFF0F0' }}
+                  onClick={() => setFoodSubcategory('all')}
+                  aria-pressed={foodSubcategory === 'all'}
+                >
+                  <span aria-hidden="true">🍽️</span>
+                  <span>Tümü</span>
+                </button>
+              </li>
+              {FOOD_SUBCATEGORIES.map((sub) => (
+                <li key={sub.id}>
+                  <button
+                    type="button"
+                    className={`subcategory-card ${foodSubcategory === sub.id ? 'is-selected' : ''}`}
+                    style={{ backgroundColor: sub.ground }}
+                    onClick={() => setFoodSubcategory(sub.id)}
+                    aria-pressed={foodSubcategory === sub.id}
+                    aria-label={sub.name}
+                  >
+                    <span aria-hidden="true">{sub.emoji}</span>
+                    <span>{sub.name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
 
       <div className="bottom-actions">

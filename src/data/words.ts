@@ -1,4 +1,4 @@
-import type { CategoryId } from './categories';
+import type { CategoryId, FoodSubcategoryId } from './categories';
 
 export type WordLevel = 1 | 2 | 3;
 
@@ -7,6 +7,7 @@ export interface Word {
   text: string;
   emoji: string;
   category: CategoryId;
+  subCategory?: FoodSubcategoryId;
   level: WordLevel;
   /** Varsayılan kelimeler gizlenebilir, silinmez. */
   isCustom?: boolean;
@@ -36,6 +37,7 @@ type RawWord = [
   category: CategoryId,
   level: WordLevel,
   wild?: boolean,
+  subCategory?: FoodSubcategoryId,
 ];
 
 const RAW: RawWord[] = [
@@ -76,16 +78,16 @@ const RAW: RawWord[] = [
   ['kutup ayısı', '🐻‍❄️', 'hayvanlar', 3, true],
   ['gergedan', '🦏', 'hayvanlar', 3, true],
   // yiyecekler
-  ['elma', '🍎', 'yiyecekler', 1],
-  ['muz', '🍌', 'yiyecekler', 1],
-  ['ekmek', '🍞', 'yiyecekler', 1],
-  ['süt', '🥛', 'yiyecekler', 1],
-  ['yumurta', '🥚', 'yiyecekler', 1],
-  ['peynir', '🧀', 'yiyecekler', 2],
-  ['havuç', '🥕', 'yiyecekler', 2],
-  ['portakal', '🍊', 'yiyecekler', 2],
-  ['üzüm', '🍇', 'yiyecekler', 2],
-  ['çilek', '🍓', 'yiyecekler', 3],
+  ['elma', '🍎', 'yiyecekler', 1, false, 'meyve-sebze'],
+  ['muz', '🍌', 'yiyecekler', 1, false, 'meyve-sebze'],
+  ['ekmek', '🍞', 'yiyecekler', 1, false, 'yemekler'],
+  ['süt', '🥛', 'yiyecekler', 1, false, 'icecekler'],
+  ['yumurta', '🥚', 'yiyecekler', 1, false, 'yemekler'],
+  ['peynir', '🧀', 'yiyecekler', 2, false, 'yemekler'],
+  ['havuç', '🥕', 'yiyecekler', 2, false, 'meyve-sebze'],
+  ['portakal', '🍊', 'yiyecekler', 2, false, 'meyve-sebze'],
+  ['üzüm', '🍇', 'yiyecekler', 2, false, 'meyve-sebze'],
+  ['çilek', '🍓', 'yiyecekler', 3, false, 'meyve-sebze'],
   // tasitlar
   ['araba', '🚗', 'tasitlar', 1],
   ['otobüs', '🚌', 'tasitlar', 1],
@@ -132,16 +134,19 @@ const RAW: RawWord[] = [
   ['yaprak', '🍃', 'doga', 3],
 ];
 
-export const DEFAULT_WORDS: Word[] = RAW.map(([text, emoji, category, level, wild]) => ({
-  id: toWordId(text),
-  text,
-  emoji,
-  category,
-  level,
-  isCustom: false,
-  hidden: false,
-  ...(wild ? { wild: true } : {}),
-}));
+export const DEFAULT_WORDS: Word[] = RAW.map(
+  ([text, emoji, category, level, wild, subCategory]) => ({
+    id: toWordId(text),
+    text,
+    emoji,
+    category,
+    ...(subCategory ? { subCategory } : {}),
+    level,
+    isCustom: false,
+    hidden: false,
+    ...(wild ? { wild: true } : {}),
+  }),
+);
 
 /** Vahşi hayvan kelimeleri (çiftlik tamamlanınca Oyna'da açılır). */
 export const WILD_WORDS: Word[] = DEFAULT_WORDS.filter((w) => w.wild);
