@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
 import { SoundToggle } from '../components/SoundToggle';
+import { WordArt } from '../components/WordArt';
 import { formatCategoryKeyLabel } from '../data/categories';
 import {
   BADGE_LABELS,
@@ -121,7 +122,7 @@ export function SessionEnd() {
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: i * 0.03, duration: 0.25, ease: 'easeOut' }}
               >
-                <span aria-hidden="true">{w.emoji}</span>
+                <WordArt wordId={w.id} emoji={w.emoji} />
                 <span>{w.text}</span>
               </motion.li>
             ))}
@@ -143,7 +144,7 @@ export function SessionEnd() {
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: i * 0.03, duration: 0.25, ease: 'easeOut' }}
               >
-                <span aria-hidden="true">{word.emoji}</span>
+                <WordArt wordId={word.id} emoji={word.emoji} />
                 <span>{word.text}</span>
                 <span className="report-chip__count">{mistakes} yanlış</span>
               </motion.li>

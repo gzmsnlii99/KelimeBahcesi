@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
 import { SoundToggle } from '../components/SoundToggle';
+import { WordArt } from '../components/WordArt';
 import { CATEGORY_BY_ID, type CategoryId } from '../data/categories';
 import { getGrowthStage, learnedInCategory, stageEmoji } from '../lib/progress';
 import { speak } from '../lib/speech';
@@ -83,7 +84,6 @@ export function GardenZone() {
               (s) => s.profileId === profile.id && s.wordId === w.id,
             );
             const stage = getGrowthStage(st);
-            const display = stage === 3 ? w.emoji : stageEmoji(stage);
             const label =
               stage === 0
                 ? `${w.text} — boş toprak`
@@ -106,7 +106,11 @@ export function GardenZone() {
                 whileTap={settings.simpleMode || stage === 0 ? undefined : { scale: 1.2, y: -6 }}
                 transition={{ duration: 0.25, ease: 'easeOut' }}
               >
-                <span aria-hidden="true">{display}</span>
+                {stage === 3 ? (
+                  <WordArt wordId={w.id} emoji={w.emoji} />
+                ) : (
+                  <span aria-hidden="true">{stageEmoji(stage)}</span>
+                )}
               </motion.button>
             );
           })}

@@ -18,6 +18,7 @@ import { BigButton } from '../components/BigButton';
 import { GrowthPop } from '../components/GrowthPop';
 import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
+import { WordArt } from '../components/WordArt';
 import { WrongAnswerPop } from '../components/WrongAnswerPop';
 import { CATEGORY_BY_ID, type CategoryId } from '../data/categories';
 import {
@@ -31,6 +32,7 @@ import { useActivitySession } from '../hooks/useActivitySession';
 import { useAppStore } from '../store/useAppStore';
 
 function DraggableCard({
+  id,
   emoji,
   wilted,
   selected,
@@ -65,7 +67,7 @@ function DraggableCard({
     >
       <span className="word-card__plate" aria-hidden="true" />
       <span className="word-card__emoji" aria-hidden="true">
-        {emoji}
+        <WordArt wordId={id} emoji={emoji} />
       </span>
       <span className="categorize-card__hint">👆 Sürükle</span>
     </button>
@@ -287,6 +289,7 @@ export function Categorize() {
         </DndContext>
         <GrowthPop
           active={showGrowth && feedback === 'correct'}
+          wordId={current.id}
           emoji={current.emoji}
           simple={settings.simpleMode}
           text={hint || 'Harika!'}

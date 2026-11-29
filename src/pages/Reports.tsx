@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
 import { SoundToggle } from '../components/SoundToggle';
+import { WordArt } from '../components/WordArt';
 import {
   CATEGORIES,
   FOOD_SUBCATEGORIES,
@@ -187,7 +188,7 @@ export function Reports() {
                               key={w.id}
                               className="grown-list__item report-chip report-chip--ok"
                             >
-                              <span aria-hidden="true">{w.emoji}</span>
+                              <WordArt wordId={w.id} emoji={w.emoji} />
                               <span>{w.text}</span>
                             </li>
                           ))}
@@ -206,7 +207,7 @@ export function Reports() {
                               key={word.id}
                               className="grown-list__item report-chip report-chip--warn"
                             >
-                              <span aria-hidden="true">{word.emoji}</span>
+                              <WordArt wordId={word.id} emoji={word.emoji} />
                               <span>{word.text}</span>
                               <span className="report-chip__count">{mistakes}</span>
                             </li>

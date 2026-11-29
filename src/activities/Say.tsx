@@ -6,6 +6,7 @@ import { BigButton } from '../components/BigButton';
 import { GrowthPop } from '../components/GrowthPop';
 import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
+import { WordArt } from '../components/WordArt';
 import {
   getSpeechRecognitionCtor,
   isSpeechRecognitionSupported,
@@ -423,7 +424,7 @@ export function Say() {
             }
             transition={{ duration: 0.35, ease: 'easeOut' }}
           >
-            <span aria-hidden="true">{current.emoji}</span>
+            <WordArt wordId={current.id} emoji={current.emoji} />
             {feedback === 'correct' && !settings.simpleMode ? <SoftPetals active /> : null}
           </motion.div>
           <p className="say-prompt">Bu ne? Söyle!</p>
@@ -492,6 +493,7 @@ export function Say() {
 
         <GrowthPop
           active={showGrowth && feedback === 'correct'}
+          wordId={current.id}
           emoji={current.emoji}
           simple={settings.simpleMode}
         />

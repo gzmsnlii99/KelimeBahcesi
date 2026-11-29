@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { motion } from 'framer-motion';
+import { WordArt } from './WordArt';
 
 type NativeBtn = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -7,6 +8,7 @@ type NativeBtn = Omit<
 >;
 
 interface WordCardProps extends NativeBtn {
+  wordId?: string;
   emoji: string;
   label?: string;
   selected?: boolean;
@@ -18,6 +20,7 @@ interface WordCardProps extends NativeBtn {
 
 /** Büyük dokunmatik oyun kartı — basınca çöker, doğru/yanlış halleri. */
 export function WordCard({
+  wordId,
   emoji,
   label,
   selected = false,
@@ -53,7 +56,7 @@ export function WordCard({
       >
         <span className="word-card__plate" aria-hidden="true" />
         <span className="word-card__emoji" aria-hidden="true">
-          {emoji}
+          <WordArt wordId={wordId} emoji={emoji} />
         </span>
         {label ? <span className="word-card__label">{label}</span> : null}
         {state === 'correct' ? (

@@ -1,0 +1,287 @@
+import type { SVGProps } from 'react';
+
+type ArtProps = SVGProps<SVGSVGElement>;
+
+/** Emoji karşılığı olmayan veya karışabilecek meyve/sebzeler için özgün SVG çizimler. */
+export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement> = {
+  mandalina: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <circle cx="29" cy="36" r="18" fill="#FF8C24" />
+      <circle cx="24" cy="30" r="7" fill="#FFA94D" opacity="0.55" />
+      <path d="M29 18c1-5 5-8 8-9" stroke="#5D4037" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      <path d="M30 17c5-6 13-5 15 0-5 4-11 4-15 0z" fill="#4CAF50" />
+      <path d="M40 44c4-8 14-8 17 0-3 8-13 9-17 0z" fill="#FF9E3D" stroke="#FFF3E0" strokeWidth="1.5" />
+      <path d="M42 44h13M48 39v10" stroke="#FFF3E0" strokeWidth="1.2" opacity="0.8" />
+    </svg>
+  ),
+  erik: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <ellipse cx="32" cy="36" rx="17" ry="19" fill="#6A2C91" />
+      <path d="M32 18c0 12 1 24 0 36" stroke="#4D1C6E" strokeWidth="2" opacity="0.55" fill="none" />
+      <ellipse cx="24" cy="29" rx="5" ry="9" fill="#9C6ADE" opacity="0.45" transform="rotate(-15 24 29)" />
+      <path d="M32 18c0-5 2-9 5-11" stroke="#5D4037" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+      <path d="M33 14c6-5 13-3 14 2-5 3-11 2-14-2z" fill="#5CB85C" />
+    </svg>
+  ),
+  kayisi: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <circle cx="27" cy="36" r="16" fill="#FF9E44" />
+      <circle cx="38" cy="37" r="15" fill="#FF8736" />
+      <circle cx="24" cy="31" r="6" fill="#FFC078" opacity="0.65" />
+      <path d="M33 22c-1 9-1 19 0 29" stroke="#E06D1F" strokeWidth="2" opacity="0.6" fill="none" />
+      <path d="M33 21c0-5 2-8 4-10" stroke="#5D4037" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      <path d="M34 17c5-4 11-2 12 2-4 3-9 2-12-2z" fill="#66BB6A" />
+    </svg>
+  ),
+  incir: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path
+        d="M25 14c3 0 5 5 8 10 5 7 9 11 9 18 0 9-7 15-17 15S8 51 8 42c0-7 4-11 9-18 3-5 5-10 8-10z"
+        fill="#5C2D6E"
+      />
+      <ellipse cx="19" cy="39" rx="4" ry="8" fill="#8B5A9E" opacity="0.4" />
+      <path
+        d="M42 25c2 0 4 4 6 8 4 5 7 8 7 14 0 7-5 11-13 11s-13-4-13-11c0-6 3-9 7-14 2-4 4-8 6-8z"
+        fill="#6D3880"
+      />
+      <path
+        d="M42 30c3 5 9 9 9 16 0 5-4 8-9 8s-9-3-9-8c0-7 6-11 9-16z"
+        fill="#F8BBD0"
+      />
+      <path
+        d="M42 34c2 4 6 7 6 12 0 4-3 6-6 6s-6-2-6-6c0-5 4-8 6-12z"
+        fill="#E91E63"
+        opacity="0.78"
+      />
+      <circle cx="40" cy="44" r="1" fill="#FFF8E1" />
+      <circle cx="44" cy="46" r="1" fill="#FFF8E1" />
+      <circle cx="42" cy="49" r="1" fill="#FFF8E1" />
+    </svg>
+  ),
+  nar: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M25 15l3-6 4 4 4-4 3 6z" fill="#C62828" />
+      <circle cx="32" cy="36" r="20" fill="#D32F2F" />
+      <circle cx="24" cy="29" r="6" fill="#EF5350" opacity="0.55" />
+      <path d="M35 34c7 0 13 5 13 12-6 5-14 4-17-3 0-5 2-8 4-9z" fill="#FFEBEE" />
+      <circle cx="37" cy="40" r="2.3" fill="#B71C1C" />
+      <circle cx="42" cy="41" r="2.3" fill="#C62828" />
+      <circle cx="39" cy="45" r="2.3" fill="#B71C1C" />
+      <circle cx="44" cy="45" r="2.1" fill="#D32F2F" />
+    </svg>
+  ),
+  ayva: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path
+        d="M32 16c9 0 15 6 15 15 0 4 3 7 3 12 0 9-8 14-18 14s-18-5-18-14c0-5 3-8 3-12 0-9 6-15 15-15z"
+        fill="#F4C430"
+      />
+      <ellipse cx="25" cy="31" rx="5" ry="9" fill="#FFE885" opacity="0.6" />
+      <path d="M32 16c0-4 2-7 4-9" stroke="#5D4037" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      <path d="M33 14c6-5 12-3 14 2-5 3-10 2-14-2z" fill="#5CB85C" />
+    </svg>
+  ),
+  visne: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M22 36c3-12 7-19 13-24M43 37c-2-11-5-18-8-25" stroke="#558B2F" strokeWidth="2.4" fill="none" />
+      <path d="M35 12c6-4 12-2 13 3-5 3-10 1-13-3z" fill="#689F38" />
+      <circle cx="21" cy="44" r="11" fill="#7B0D22" />
+      <circle cx="43" cy="45" r="11" fill="#66071A" />
+      <circle cx="17" cy="40" r="3" fill="#C2185B" opacity="0.55" />
+      <circle cx="39" cy="41" r="3" fill="#AD1457" opacity="0.55" />
+    </svg>
+  ),
+  dut: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M32 14c7-5 14-3 15 3-5 4-11 2-15-3z" fill="#66BB6A" />
+      <path d="M31 10v9" stroke="#558B2F" strokeWidth="2.5" strokeLinecap="round" />
+      {[
+        [28, 22, '#F3E5F5'],
+        [35, 22, '#E1BEE7'],
+        [25, 29, '#FFF8E1'],
+        [32, 28, '#CE93D8'],
+        [38, 29, '#F3E5F5'],
+        [26, 36, '#E1BEE7'],
+        [33, 35, '#FFF8E1'],
+        [38, 36, '#BA68C8'],
+        [28, 43, '#CE93D8'],
+        [35, 43, '#E1BEE7'],
+        [31, 49, '#BA68C8'],
+      ].map(([cx, cy, fill], idx) => (
+        <circle
+          key={idx}
+          cx={cx as number}
+          cy={cy as number}
+          r="5"
+          fill={fill as string}
+          stroke="#9C27B0"
+          strokeOpacity="0.22"
+        />
+      ))}
+    </svg>
+  ),
+  bogurtlen: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M22 17l10-6 10 6-4 5H26z" fill="#43A047" />
+      {[
+        [26, 24],
+        [33, 23],
+        [39, 25],
+        [23, 31],
+        [30, 30],
+        [37, 31],
+        [42, 32],
+        [24, 38],
+        [31, 37],
+        [38, 38],
+        [27, 45],
+        [34, 45],
+        [31, 51],
+      ].map(([cx, cy], idx) => (
+        <g key={idx}>
+          <circle cx={cx} cy={cy} r="5.2" fill="#2A1B3D" />
+          <circle cx={cx - 1.5} cy={cy - 1.5} r="1.5" fill="#7E57C2" opacity="0.65" />
+        </g>
+      ))}
+    </svg>
+  ),
+  karnabahar: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M12 36c-3 11 5 18 16 17-3-7-8-13-16-17z" fill="#66BB6A" />
+      <path d="M52 36c3 11-5 18-16 17 3-7 8-13 16-17z" fill="#4CAF50" />
+      <path d="M20 44c4 9 20 9 24 0z" fill="#81C784" />
+      {[
+        [24, 24, 9],
+        [34, 21, 10],
+        [42, 26, 8],
+        [19, 32, 8],
+        [29, 31, 10],
+        [39, 33, 9],
+        [25, 39, 8],
+        [35, 39, 8],
+      ].map(([cx, cy, r], idx) => (
+        <circle
+          key={idx}
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill="#FFFDF5"
+          stroke="#E0D8C3"
+          strokeWidth="1.5"
+        />
+      ))}
+    </svg>
+  ),
+  ispanak: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M24 38c-12-8-12-24 0-28 10 4 10 20 0 28z" fill="#2E7D32" />
+      <path d="M40 38c12-8 12-24 0-28-10 4-10 20 0 28z" fill="#388E3C" />
+      <path d="M32 42c-11-9-10-28 0-33 10 5 11 24 0 33z" fill="#43A047" />
+      <path d="M24 38l6 17M40 38l-6 17M32 40v16" stroke="#2E7D32" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="27" y="45" width="10" height="4" rx="2" fill="#E53935" />
+    </svg>
+  ),
+  kabak: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path
+        d="M16 44c-4-4-2-10 4-15l18-16c5-4 11-3 14 1 4 4 3 10-2 15L32 45c-6 5-12 3-16-1z"
+        fill="#7CB342"
+      />
+      <path d="M22 40L44 20" stroke="#AED581" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+      <path d="M47 13l5-4" stroke="#558B2F" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="15" cy="46" r="4.5" fill="#FBC02D" />
+    </svg>
+  ),
+  'taze-fasulye': (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M12 42c8-15 22-24 38-26 3 0 4 3 2 5-14 4-26 12-34 25-2 3-7 0-6-4z" fill="#43A047" />
+      <path d="M18 49c8-14 22-22 36-23 3 0 4 3 2 5-13 4-24 11-32 22-2 3-7 0-6-4z" fill="#66BB6A" />
+      <path d="M12 31c7-11 18-17 30-19 2 0 3 3 1 4-10 3-19 9-26 18-2 2-6 0-5-3z" fill="#2E7D32" />
+    </svg>
+  ),
+  lahana: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <circle cx="32" cy="34" r="21" fill="#81C784" />
+      <path d="M15 26c8-9 22-10 32-3" stroke="#C8E6C9" strokeWidth="2.5" fill="none" />
+      <path d="M13 38c11-10 26-9 38 2" stroke="#E8F5E9" strokeWidth="2.5" fill="none" />
+      <path d="M22 50c7-11 16-15 26-13" stroke="#66BB6A" strokeWidth="2.5" fill="none" />
+      <path d="M32 13v20" stroke="#A5D6A7" strokeWidth="2" opacity="0.8" />
+    </svg>
+  ),
+  pirasa: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M22 10l6 18h-9zM33 8l5 20h-9zM43 12l-6 16h9z" fill="#43A047" />
+      <rect x="24" y="26" width="9" height="28" rx="4" fill="#F1F8E9" stroke="#C5E1A5" />
+      <rect x="31" y="25" width="9" height="29" rx="4" fill="#FFFDE7" stroke="#DCEDC8" />
+      <path d="M25 54l-2 4M29 54v4M35 54v4M39 54l2 4" stroke="#BCAAA4" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  ),
+  turp: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M27 20c-6-6-5-13 0-14 4 0 5 7 4 14z" fill="#4CAF50" />
+      <path d="M35 20c6-6 5-13 0-14-4 0-5 7-4 14z" fill="#66BB6A" />
+      <circle cx="32" cy="35" r="16" fill="#E53935" />
+      <circle cx="26" cy="29" r="5" fill="#FF8A80" opacity="0.55" />
+      <path d="M29 50c1 5 3 8 3 10 0-2 2-5 3-10z" fill="#FFF8E1" />
+    </svg>
+  ),
+  pancar: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M26 20c-7-7-5-14 0-15 4 0 6 8 5 15z" fill="#388E3C" />
+      <path d="M37 20c7-7 5-14 0-15-4 0-6 8-5 15z" fill="#43A047" />
+      <path d="M29 19l2-12M35 19l-2-12" stroke="#AD1457" strokeWidth="1.8" />
+      <path d="M16 33c0-9 7-15 16-15s16 6 16 15c0 10-10 17-16 24-6-7-16-14-16-24z" fill="#880E4F" />
+      <circle cx="25" cy="29" r="5" fill="#C2185B" opacity="0.5" />
+    </svg>
+  ),
+  kereviz: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M26 22V9M32 21V7M38 22V10" stroke="#66BB6A" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="25" cy="9" r="4" fill="#4CAF50" />
+      <circle cx="32" cy="7" r="4.5" fill="#66BB6A" />
+      <circle cx="39" cy="10" r="4" fill="#43A047" />
+      <ellipse cx="32" cy="39" rx="17" ry="15" fill="#E6D5B8" stroke="#C5AE8A" strokeWidth="1.5" />
+      <path d="M23 44c5 2 13 2 18 0M25 53l-2 4M32 54v4M39 53l2 4" stroke="#A1887F" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+    </svg>
+  ),
+  enginar: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <rect x="29" y="45" width="6" height="12" rx="2" fill="#558B2F" />
+      <path d="M32 11c8 7 12 16 12 25 0 9-5 13-12 13s-12-4-12-13c0-9 4-18 12-25z" fill="#689F38" />
+      <path d="M32 11c-4 5-7 11-7 16h14c0-5-3-11-7-16z" fill="#9C27B0" opacity="0.45" />
+      <path d="M17 31c6 2 10 9 10 17-7 0-12-6-10-17z" fill="#7CB342" />
+      <path d="M47 31c-6 2-10 9-10 17 7 0 12-6 10-17z" fill="#8BC34A" />
+      <path d="M23 23c6 2 9 8 9 15-6 0-11-6-9-15zM41 23c-6 2-9 8-9 15 6 0 11-6 9-15z" fill="#9CCC65" />
+    </svg>
+  ),
+  balkabagi: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M32 18c0-6 3-10 7-11" stroke="#4E6E2E" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <path d="M34 15c6-4 11-1 11 3-4 2-8 1-11-3z" fill="#66BB6A" />
+      <ellipse cx="21" cy="36" rx="12" ry="17" fill="#EF6C00" />
+      <ellipse cx="43" cy="36" rx="12" ry="17" fill="#EF6C00" />
+      <ellipse cx="32" cy="36" rx="11" ry="18" fill="#FB8C00" />
+      <ellipse cx="29" cy="30" rx="4" ry="8" fill="#FFB74D" opacity="0.55" />
+    </svg>
+  ),
+  bamya: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M20 17l5-5 5 5-2 4h-6z" fill="#558B2F" />
+      <path d="M21 20h8l-2 29c-1 5-3 5-4 0z" fill="#7CB342" />
+      <path d="M25 20v29" stroke="#9CCC65" strokeWidth="1.6" />
+      <path d="M35 19l5-5 5 5-2 4h-6z" fill="#33691E" />
+      <path d="M36 22h8l-2 29c-1 5-3 5-4 0z" fill="#689F38" />
+      <path d="M40 22v29" stroke="#8BC34A" strokeWidth="1.6" />
+    </svg>
+  ),
+  maydanoz: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      <path d="M32 56V26M32 42L20 28M32 38l12-12" stroke="#2E7D32" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="19" cy="24" r="7" fill="#43A047" />
+      <circle cx="24" cy="18" r="6" fill="#66BB6A" />
+      <circle cx="32" cy="18" r="7.5" fill="#4CAF50" />
+      <circle cx="44" cy="23" r="7" fill="#43A047" />
+      <circle cx="39" cy="17" r="6" fill="#66BB6A" />
+    </svg>
+  ),
+};

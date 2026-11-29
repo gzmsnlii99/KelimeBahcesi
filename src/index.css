@@ -3155,3 +3155,11 @@ ul {
   outline: 4px solid var(--primary);
   transform: translateY(-2px);
 }
+
+.word-art-svg {
+  width: 1.05em;
+  height: 1.05em;
+  display: inline-block;
+  vertical-align: -0.15em;
+  flex: 0 0 auto;
+}

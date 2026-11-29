@@ -17,7 +17,7 @@ import {
 import { prefetchSpeech } from '../lib/speech';
 import { useActivitySession } from '../hooks/useActivitySession';
 import { useAppStore } from '../store/useAppStore';
-import type { Word } from '../data/words';
+import { getWordSubCategory, type Word } from '../data/words';
 
 export function Match() {
   const navigate = useNavigate();
@@ -50,14 +50,26 @@ export function Match() {
 
   const choices: Word[] = useMemo(() => {
     if (!current) return [];
-    const baseDistractors = current.category === 'hayvanlar' ? 1 : 2;
+    const currentSub = getWordSubCategory(current);
+    const isProgressiveGroup =
+      current.category === 'hayvanlar' || currentSub === 'meyve-sebze';
+    const baseDistractors = isProgressiveGroup ? 1 : 2;
     const distractorCount = getDistractorCount(perfectRuns, baseDistractors);
     const visiblePool = wildUnlocked ? words : words.filter((w) => !w.wild);
 
-    // Hayvan sorularında çeldiricileri öncelikle hayvanlardan seç.
+    // Hayvanlar ve meyve-sebze sorularında 2 seçenekle başlar, çeldiricileri kendi grubundan seçer.
     if (current.category === 'hayvanlar') {
       const animals = visiblePool.filter((w) => w.category === 'hayvanlar');
       const picked = pickDistractors(current, animals, distractorCount, true);
+      const distractors =
+        picked.length >= distractorCount
+          ? picked
+          : pickDistractors(current, visiblePool, distractorCount, false);
+      return shuffle([current, ...distractors]);
+    }
+    if (currentSub === 'meyve-sebze') {
+      const produce = visiblePool.filter((w) => getWordSubCategory(w) === 'meyve-sebze');
+      const picked = pickDistractors(current, produce, distractorCount, true);
       const distractors =
         picked.length >= distractorCount
           ? picked
@@ -193,8 +205,9 @@ export function Match() {
                     transition={{ duration: 0.38, ease: 'easeOut' }}
                   >
                     <WordCard
+                      wordId={w.id}
                       emoji={w.emoji}
-                      aria-label={`Seçenek ${w.emoji}`}
+                      aria-label={`Seçenek ${w.text}`}
                       state={cardState}
                       index={i}
                       simple={settings.simpleMode}
@@ -212,6 +225,7 @@ export function Match() {
 
           <GrowthPop
             active={showGrowth && feedback === 'correct'}
+            wordId={current.id}
             emoji={current.emoji}
             simple={settings.simpleMode}
           />

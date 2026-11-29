@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import { WordArt } from './WordArt';
 
 interface GrowthPopProps {
   active: boolean;
+  wordId?: string;
   emoji: string;
   simple?: boolean;
   text?: string;
@@ -10,6 +12,7 @@ interface GrowthPopProps {
 /** Doğru cevapta kısa filizlenme kutlaması. */
 export function GrowthPop({
   active,
+  wordId,
   emoji,
   simple = false,
   text = 'Harika!',
@@ -34,7 +37,7 @@ export function GrowthPop({
               animate={{ scale: 1, y: 0 }}
               transition={{ delay: 0.08, duration: 0.4, ease: 'easeOut' }}
             >
-              {emoji}
+              {wordId ? <WordArt wordId={wordId} emoji={emoji} /> : emoji}
             </motion.span>
           </div>
           <p className="growth-pop__text">{text}</p>
