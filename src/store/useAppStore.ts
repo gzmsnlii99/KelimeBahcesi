@@ -68,7 +68,7 @@ export interface Settings {
   soundEnabled: boolean;
   simpleMode: boolean;
   hardMode: boolean;
-  questionsPerSession: 5 | 8 | 12 | 13;
+  questionsPerSession: 5 | 8 | 10 | 12;
   pin: string;
   /** İfade edici dil: kendi sesini geri dinle (MediaRecorder). */
   playbackOwnVoice: boolean;
@@ -156,14 +156,14 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
   soundEnabled: true,
   simpleMode: false,
   hardMode: false,
-  questionsPerSession: 13,
+  questionsPerSession: 10,
   pin: '1234',
   playbackOwnVoice: false,
 });
@@ -500,9 +500,9 @@ export const useAppStore = create<AppState>()(
       migrate: (persisted, version) => {
         const data = (persisted ?? {}) as Partial<PersistedSlice>;
         const mergedSettings = { ...defaultSettings(), ...data.settings };
-        // Eski sürümlerden gelen soru sayısını 13'e sabitle.
-        if (version < 6) {
-          mergedSettings.questionsPerSession = 13;
+        // Tüm kategorilerde oturum soru sayısını 10'a çek.
+        if (version < 9) {
+          mergedSettings.questionsPerSession = 10;
         }
         return {
           ...emptyPersisted(),

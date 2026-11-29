@@ -206,4 +206,35 @@ export function getWordSubCategory(word: Word): FoodSubcategoryId | undefined {
   return word.subCategory ?? DEFAULT_SUBCATEGORY_BY_ID.get(word.id);
 }
 
+const FRUIT_WORD_IDS = new Set([
+  'elma',
+  'muz',
+  'cilek',
+  'portakal',
+  'armut',
+  'karpuz',
+  'uzum',
+  'kiraz',
+  'kavun',
+  'seftali',
+  'mandalina',
+  'erik',
+  'limon',
+  'kayisi',
+  'ananas',
+  'kivi',
+  'incir',
+  'nar',
+  'ayva',
+  'visne',
+  'dut',
+  'bogurtlen',
+]);
+
+/** Meyveler ve Sebzeler alt kategorisindeki bir kelimenin meyve mi sebze mi olduğunu döndürür. */
+export function getProduceGroup(word: Word): 'fruit' | 'vegetable' | undefined {
+  if (getWordSubCategory(word) !== 'meyve-sebze') return undefined;
+  return FRUIT_WORD_IDS.has(word.id) ? 'fruit' : 'vegetable';
+}
+
 export const DEFAULT_WORD_COUNT = DEFAULT_WORDS.length;

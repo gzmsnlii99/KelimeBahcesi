@@ -1,5 +1,10 @@
 import type { CategoryId, FoodSubcategoryId } from '../data/categories';
-import { getWordSubCategory, type Word, type WordLevel } from '../data/words';
+import {
+  getProduceGroup,
+  getWordSubCategory,
+  type Word,
+  type WordLevel,
+} from '../data/words';
 import type { Session, WordStat } from '../store/useAppStore';
 
 export type GrowthStage = 0 | 1 | 2 | 3;
@@ -171,6 +176,15 @@ export function pickWeightedWords(
 
   const maxSlotsPerWord = Math.max(1, Math.min(3, Math.floor(count / 4) || 1));
 
+  // Meyveler ve Sebzeler alt kategorisinde önce meyveler ağırlıklı, ardından sebzeler öne çıkar.
+  const hasUnsolvedFruit =
+    options.subCategory === 'meyve-sebze' &&
+    pool.some((w) => {
+      if (getProduceGroup(w) !== 'fruit') return false;
+      const st = stats.find((s) => s.profileId === profileId && s.wordId === w.id);
+      return !st || (!st.learned && st.correct < 1);
+    });
+
   const weighted = pool.map((w) => {
     const st = stats.find((s) => s.profileId === profileId && s.wordId === w.id);
     const wrongCount = st ? Math.max(0, st.attempts - st.correct) : 0;
@@ -186,6 +200,21 @@ export function pickWeightedWords(
       weight = wrongCount > 0 ? 1.2 : 0.5;
     } else {
       weight = st.correct >= 1 ? 2.5 : 4;
+    }
+
+    if (options.subCategory === 'meyve-sebze') {
+      const group = getProduceGroup(w);
+      if (hasUnsolvedFruit) {
+        if (group === 'fruit') {
+          weight *= !st || st.correct < 1 ? 4.5 : 1.1;
+        } else if (group === 'vegetable') {
+          weight *= 0.35;
+        }
+      } else if (group === 'vegetable') {
+        weight *= !st || st.correct < 1 ? 4.5 : 1.6;
+      } else if (group === 'fruit') {
+        weight *= 0.35;
+      }
     }
 
     let slots = 1;
