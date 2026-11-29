@@ -71,6 +71,22 @@ export function learnedWildAnimals(
   return { learned, total: wild.length };
 }
 
+/** Meyveler (profil seviyesindeki) en az bir kez doğru yapıldı mı? */
+export function areFruitsCompleted(
+  words: Word[],
+  stats: WordStat[],
+  profileId: string,
+  maxLevel: WordLevel,
+): boolean {
+  const fruits = words.filter(
+    (w) => getProduceGroup(w) === 'fruit' && !w.hidden && w.level <= maxLevel,
+  );
+  if (fruits.length === 0) return true;
+  return fruits.every((w) =>
+    stats.some((s) => s.profileId === profileId && s.wordId === w.id && s.correct >= 1),
+  );
+}
+
 /**
  * Seviye 1'in %80'i doğru yapılınca seviye 2, sonra seviye 3 açılır.
  * Kategori seçiliyse yalnızca o kategorilerdeki kelimelere göre değerlendirir.
@@ -88,6 +104,12 @@ export function getUnlockedLevel(
     : words;
   if (subCategory) {
     scoped = scoped.filter((w) => getWordSubCategory(w) === subCategory);
+  }
+  if (subCategory === 'meyve-sebze') {
+    const fruitsDone = areFruitsCompleted(words, stats, profileId, profileMaxLevel);
+    scoped = scoped.filter(
+      (w) => getProduceGroup(w) === (fruitsDone ? 'vegetable' : 'fruit'),
+    );
   }
   const hasSolved = (w: Word) =>
     stats.some(
@@ -159,6 +181,13 @@ export function pickWeightedWords(
   if (options.subCategory) {
     pool = pool.filter((w) => getWordSubCategory(w) === options.subCategory);
   }
+  const fruitsDone =
+    options.subCategory === 'meyve-sebze'
+      ? areFruitsCompleted(words, stats, profileId, options.maxLevel)
+      : false;
+  if (options.subCategory === 'meyve-sebze' && !fruitsDone) {
+    pool = pool.filter((w) => getProduceGroup(w) === 'fruit');
+  }
   if (pool.length === 0) return [];
 
   const recentMistakesByWord = new Map<string, number>();
@@ -175,15 +204,6 @@ export function pickWeightedWords(
   }
 
   const maxSlotsPerWord = Math.max(1, Math.min(3, Math.floor(count / 4) || 1));
-
-  // Meyveler ve Sebzeler alt kategorisinde önce meyveler ağırlıklı, ardından sebzeler öne çıkar.
-  const hasUnsolvedFruit =
-    options.subCategory === 'meyve-sebze' &&
-    pool.some((w) => {
-      if (getProduceGroup(w) !== 'fruit') return false;
-      const st = stats.find((s) => s.profileId === profileId && s.wordId === w.id);
-      return !st || (!st.learned && st.correct < 1);
-    });
 
   const weighted = pool.map((w) => {
     const st = stats.find((s) => s.profileId === profileId && s.wordId === w.id);
@@ -202,18 +222,13 @@ export function pickWeightedWords(
       weight = st.correct >= 1 ? 2.5 : 4;
     }
 
-    if (options.subCategory === 'meyve-sebze') {
+    // Meyveler tamamlandıktan sonra sebzeler öne çıkar (meyveler düşük ağırlıkta destek olarak kalır).
+    if (options.subCategory === 'meyve-sebze' && fruitsDone) {
       const group = getProduceGroup(w);
-      if (hasUnsolvedFruit) {
-        if (group === 'fruit') {
-          weight *= !st || st.correct < 1 ? 4.5 : 1.1;
-        } else if (group === 'vegetable') {
-          weight *= 0.35;
-        }
-      } else if (group === 'vegetable') {
+      if (group === 'vegetable') {
         weight *= !st || st.correct < 1 ? 4.5 : 1.6;
       } else if (group === 'fruit') {
-        weight *= 0.35;
+        weight *= 0.25;
       }
     }
 
