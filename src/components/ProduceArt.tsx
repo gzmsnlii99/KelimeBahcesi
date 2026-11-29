@@ -227,13 +227,76 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
   ),
   kabak: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
-      <path
-        d="M16 44c-4-4-2-10 4-15l18-16c5-4 11-3 14 1 4 4 3 10-2 15L32 45c-6 5-12 3-16-1z"
-        fill="#7CB342"
+      {/* Alttaki küçük açık renk çiçek ucu */}
+      <ellipse
+        cx="52.5"
+        cy="54"
+        rx="3.4"
+        ry="1.8"
+        fill="#CBCF8E"
+        stroke="#5E7A26"
+        strokeWidth="1"
+        transform="rotate(-42 52.5 54)"
       />
-      <path d="M22 40L44 20" stroke="#AED581" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
-      <path d="M47 13l5-4" stroke="#558B2F" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="15" cy="46" r="4.5" fill="#FBC02D" />
+      {/* Üst soldaki oluklu kalın sap */}
+      <path
+        d="M9.5 11.5l5-4.5c2-1 4 1 5.2 3.8l-6.4 5.6c-2.8-1-4.8-3-3.8-4.9z"
+        fill="#6EB917"
+        stroke="#366E0E"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path d="M12 10l4 4M14 8.5l4 4" stroke="#366E0E" strokeWidth="1" strokeLinecap="round" />
+      {/* Açık fıstık yeşili gövde (üst soldan alt sağa kalınlaşan form) */}
+      <path
+        d="M12.5 15.5c3.5-3.2 8.8-2.2 12.2 2.4 4.2 5.8 7.5 10.5 14 15.8 7.4 6 15.2 11.4 14.5 18.8-.5 5.2-6.2 8.2-12.5 6.4-7.2-2-13.8-9.8-20.5-19.2-5.4-7.6-12.6-19.8-7.7-24.2z"
+        fill="#B8DF84"
+        stroke="#4D8818"
+        strokeWidth="1.4"
+      />
+      {/* Dalgalı uzunlamasına koyu yeşil çizgiler */}
+      <path
+        d="M14 18.5c2.2 7.5 6.5 14.5 12 22 4.5 6.2 9.5 11.2 15.2 14.2"
+        stroke="#86CA22"
+        strokeWidth="2.3"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M16.5 16.5c3.5 6.8 6.8 12.8 11.8 19.5 5.6 7.4 12.2 13.8 19.5 17.5"
+        stroke="#7EC21D"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M19.5 15.5c4.5 1.8 7.8 7.2 12 13.2 4.8 6.8 12.5 12 18.2 21.8"
+        stroke="#7AC01A"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M23.5 16c4 4.2 8.2 9.8 15 15.2 6.2 5 11.5 9.8 12.6 15.8"
+        stroke="#84C820"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Sol kenar parlaklığı ve alt gölge */}
+      <path
+        d="M14.5 23.5c2.8 8.2 10.2 19.8 18.8 28.5"
+        stroke="#E4F9B8"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        opacity="0.55"
+        fill="none"
+      />
+      <path
+        d="M35 55.2c7.5 2.5 15.2.5 16.8-5.8-.8 3.6-8.5 7-16.8 5.8z"
+        fill="#8DC250"
+        opacity="0.45"
+      />
     </svg>
   ),
   'taze-fasulye': (p) => (
