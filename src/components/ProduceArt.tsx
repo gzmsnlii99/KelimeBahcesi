@@ -6,12 +6,29 @@ type ArtProps = SVGProps<SVGSVGElement>;
 export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement> = {
   mandalina: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
-      <circle cx="29" cy="36" r="18" fill="#FF8C24" />
-      <circle cx="24" cy="30" r="7" fill="#FFA94D" opacity="0.55" />
-      <path d="M29 18c1-5 5-8 8-9" stroke="#5D4037" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-      <path d="M30 17c5-6 13-5 15 0-5 4-11 4-15 0z" fill="#4CAF50" />
-      <path d="M40 44c4-8 14-8 17 0-3 8-13 9-17 0z" fill="#FF9E3D" stroke="#FFF3E0" strokeWidth="1.5" />
-      <path d="M42 44h13M48 39v10" stroke="#FFF3E0" strokeWidth="1.2" opacity="0.8" />
+      {/* Yatay basık bütün mandalina */}
+      <ellipse cx="21" cy="38" rx="16.5" ry="13.5" fill="#FF7B14" />
+      <ellipse cx="16" cy="32" rx="5.5" ry="3.2" fill="#FFAB4A" opacity="0.6" transform="rotate(-15 16 32)" />
+      <circle cx="27" cy="35" r="0.85" fill="#D85600" opacity="0.35" />
+      <circle cx="24" cy="43" r="0.85" fill="#D85600" opacity="0.35" />
+      <circle cx="15" cy="41" r="0.85" fill="#D85600" opacity="0.35" />
+      <path d="M21 25c0-4 2-7 4-9" stroke="#5D4037" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      <path d="M22 22c5-5 11-3 12 1-4 3-9 2-12-1z" fill="#43A047" />
+      {/* Yanında hilal şeklinde mandalina dilimi */}
+      <path
+        d="M44 26 C 58 30, 58 47, 42 51 C 46 43, 46 34, 44 26 Z"
+        fill="#FF9626"
+        stroke="#FFF4DF"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M45 34l7-2M46 39h8M45 43l6 2"
+        stroke="#FFE5C2"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        opacity="0.8"
+      />
     </svg>
   ),
   kavun: (p) => (
