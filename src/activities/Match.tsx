@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ActivityChrome } from '../components/ActivityChrome';
 import { BigButton } from '../components/BigButton';
-import { GrowthPop } from '../components/GrowthPop';
 import { ListenButton } from '../components/ListenButton';
 import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
@@ -41,7 +40,6 @@ export function Match() {
 
   const [shakeId, setShakeId] = useState<string | null>(null);
   const [speaking, setSpeaking] = useState(false);
-  const [showGrowth, setShowGrowth] = useState(false);
   const [roundKey, setRoundKey] = useState(0);
 
   const perfectRuns = profile
@@ -89,7 +87,6 @@ export function Match() {
 
   useEffect(() => {
     setShakeId(null);
-    setShowGrowth(false);
     setRoundKey((k) => k + 1);
     if (current) {
       prefetchSpeech([current.text], { enabled: settings.soundEnabled });
@@ -126,7 +123,6 @@ export function Match() {
   const onPick = (word: Word) => {
     if (locked) return;
     if (word.id === current.id) {
-      setShowGrowth(true);
       markCorrect(current);
     } else {
       setShakeId(word.id);
@@ -225,12 +221,6 @@ export function Match() {
             </motion.div>
           </AnimatePresence>
 
-          <GrowthPop
-            active={showGrowth && feedback === 'correct'}
-            wordId={current.id}
-            emoji={current.emoji}
-            simple={settings.simpleMode}
-          />
           <WrongAnswerPop active={feedback === 'gentle'} simple={settings.simpleMode} />
         </div>
       </PlayScene>

@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ActivityChrome } from '../components/ActivityChrome';
 import { BigButton } from '../components/BigButton';
-import { GrowthPop } from '../components/GrowthPop';
 import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
 import { WordArt } from '../components/WordArt';
@@ -59,7 +58,6 @@ export function Say() {
   const [autoFailed, setAutoFailed] = useState(false);
   const [statusNote, setStatusNote] = useState('');
   const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
-  const [showGrowth, setShowGrowth] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -95,7 +93,6 @@ export function Say() {
     setAutoFailed(false);
     setStatusNote('');
     setListening(false);
-    setShowGrowth(false);
     handledRef.current = true;
     finalTextsRef.current = [];
     lastInterimRef.current = '';
@@ -155,7 +152,6 @@ export function Say() {
 
   const succeed = () => {
     if (!current) return;
-    setShowGrowth(true);
     markCorrect(current);
   };
 
@@ -490,13 +486,6 @@ export function Say() {
             <audio controls src={playbackUrl} aria-label="Kendi sesini dinle" />
           ) : null}
         </div>
-
-        <GrowthPop
-          active={showGrowth && feedback === 'correct'}
-          wordId={current.id}
-          emoji={current.emoji}
-          simple={settings.simpleMode}
-        />
       </PlayScene>
     </div>
   );

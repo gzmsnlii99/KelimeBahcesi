@@ -15,7 +15,6 @@ import { useNavigate } from 'react-router-dom';
 import { ActivityChrome } from '../components/ActivityChrome';
 import { Basket } from '../components/Basket';
 import { BigButton } from '../components/BigButton';
-import { GrowthPop } from '../components/GrowthPop';
 import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
 import { WordArt } from '../components/WordArt';
@@ -125,7 +124,6 @@ export function Categorize() {
   const [cardSelected, setCardSelected] = useState(false);
   const [wilted, setWilted] = useState(false);
   const [wrongBasket, setWrongBasket] = useState<CategoryId | null>(null);
-  const [showGrowth, setShowGrowth] = useState(false);
 
   const perfectRuns = profile
     ? (perfectActivityRuns[profile.id]?.[`categorize:${categoryKey}`] ?? 0)
@@ -146,7 +144,6 @@ export function Categorize() {
     setCardSelected(false);
     setWilted(false);
     setWrongBasket(null);
-    setShowGrowth(false);
   }, [current?.id]);
 
   useEffect(() => {
@@ -187,7 +184,6 @@ export function Categorize() {
     if (locked) return;
     const feedbackText = buildCategorizePhrase(current, cat);
     if (cat === current.category) {
-      setShowGrowth(true);
       markCorrect(current, {
         spokenText: feedbackText,
         hintText: feedbackText,
@@ -287,13 +283,6 @@ export function Categorize() {
             </div>
           </div>
         </DndContext>
-        <GrowthPop
-          active={showGrowth && feedback === 'correct'}
-          wordId={current.id}
-          emoji={current.emoji}
-          simple={settings.simpleMode}
-          text={hint || 'Harika!'}
-        />
         <WrongAnswerPop
           active={feedback === 'gentle'}
           simple={settings.simpleMode}
