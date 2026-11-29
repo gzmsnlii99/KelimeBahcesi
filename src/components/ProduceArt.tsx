@@ -4,6 +4,103 @@ type ArtProps = SVGProps<SVGSVGElement>;
 
 /** Emoji karşılığı olmayan veya karışabilecek meyve/sebzeler için özgün SVG çizimler. */
 export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement> = {
+  salatalik: (p) => {
+    const SeedCore = ({ cx, cy, r = 1 }: { cx: number; cy: number; r?: number }) => (
+      <g transform={`translate(${cx} ${cy}) scale(${r})`}>
+        <ellipse cx="0" cy="-2.2" rx="1.3" ry="2.2" fill="#BBD89B" />
+        <ellipse cx="1.9" cy="1.2" rx="1.3" ry="2.2" fill="#BBD89B" transform="rotate(120 1.9 1.2)" />
+        <ellipse cx="-1.9" cy="1.2" rx="1.3" ry="2.2" fill="#BBD89B" transform="rotate(-120 -1.9 1.2)" />
+        {[0, 60, 120, 180, 240, 300].map((deg) => (
+          <ellipse
+            key={deg}
+            cx="0"
+            cy="-2.6"
+            rx="0.7"
+            ry="1.4"
+            fill="#F4FCE2"
+            transform={`rotate(${deg})`}
+          />
+        ))}
+      </g>
+    );
+
+    return (
+      <svg viewBox="0 0 64 64" {...p}>
+        {/* Bütün kesik salatalık gövdesi */}
+        <path
+          d="M5 17C5 10.5 14 9 23 11.5l14.5 4.2-6.5 22-14-4.5C9.2 30.5 5 24 5 17z"
+          fill="#1E581B"
+        />
+        <path
+          d="M8.5 13.5c5-1.2 12 0 18.5 2"
+          stroke="#75B852"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          opacity="0.75"
+          fill="none"
+        />
+        <path
+          d="M8 19.5c5.5 1.4 11 2.8 15.5 4.2M9.5 23.5c4.5 1.5 9.2 2.8 13.5 4"
+          stroke="#133D12"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          opacity="0.65"
+          fill="none"
+        />
+        {/* Salatalığın kesik yüzeyi */}
+        <ellipse
+          cx="33.5"
+          cy="27"
+          rx="8.5"
+          ry="11"
+          fill="#DCF1C1"
+          stroke="#3E862B"
+          strokeWidth="1.4"
+          transform="rotate(-12 33.5 27)"
+        />
+        <SeedCore cx={33.5} cy={27} r={1} />
+
+        {/* Sağ üstteki dilim */}
+        <ellipse cx="49" cy="30" rx="10" ry="9" fill="#1A4F17" />
+        <ellipse
+          cx="48.5"
+          cy="27.5"
+          rx="10"
+          ry="8.8"
+          fill="#DCF1C1"
+          stroke="#3E862B"
+          strokeWidth="1.4"
+        />
+        <SeedCore cx={48.5} cy={27.5} r={0.95} />
+
+        {/* Orta öndeki dilim */}
+        <ellipse cx="36.5" cy="43.5" rx="9.8" ry="8.8" fill="#1A4F17" />
+        <ellipse
+          cx="36.5"
+          cy="40.8"
+          rx="9.8"
+          ry="8.8"
+          fill="#E1F4C8"
+          stroke="#3E862B"
+          strokeWidth="1.4"
+        />
+        <SeedCore cx={36.5} cy={40.8} r={0.95} />
+
+        {/* Sağ alttaki ön dilim */}
+        <ellipse cx="48.8" cy="48.2" rx="9.6" ry="8.8" fill="#1A4F17" />
+        <ellipse
+          cx="48.2"
+          cy="45.6"
+          rx="9.6"
+          ry="8.8"
+          fill="#E3F5CA"
+          stroke="#3E862B"
+          strokeWidth="1.4"
+        />
+        <SeedCore cx={48.2} cy={45.6} r={0.92} />
+      </svg>
+    );
+  },
   mandalina: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
       {/* Yatay basık bütün mandalina */}
