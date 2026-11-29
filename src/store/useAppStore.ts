@@ -156,7 +156,7 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,

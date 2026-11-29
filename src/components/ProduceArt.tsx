@@ -14,13 +14,39 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
       <path d="M42 44h13M48 39v10" stroke="#FFF3E0" strokeWidth="1.2" opacity="0.8" />
     </svg>
   ),
+  kavun: (p) => (
+    <svg viewBox="0 0 64 64" {...p}>
+      {/* Kırkağaç kavunu: hafif oval sarı kabuk üzerinde koyu yeşil alacalı benek ve çizgiler */}
+      <path d="M9 28c-3-1-5-4-4-7" stroke="#6D4C41" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <ellipse cx="31" cy="31" rx="23" ry="16" fill="#E8C643" />
+      <path
+        d="M14 23c6-3 15-4 24-2 5 1 10 3 13 6M11 32c10 2 22 2 35-1M16 40c9 2 20 1 29-3"
+        stroke="#2E5E24"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeDasharray="6 4 9 3"
+        opacity="0.82"
+        fill="none"
+      />
+      <ellipse cx="22" cy="24" rx="4" ry="2.2" fill="#2E5E24" opacity="0.72" />
+      <ellipse cx="38" cy="25" rx="5" ry="2.4" fill="#3B7A2E" opacity="0.75" />
+      <ellipse cx="28" cy="36" rx="4.5" ry="2.2" fill="#2E5E24" opacity="0.7" />
+      <ellipse cx="44" cy="35" rx="3.5" ry="2" fill="#3B7A2E" opacity="0.75" />
+      {/* Önde açık fildişi-yeşilimsi dilim */}
+      <path d="M22 44c6 12 24 14 33 2l-4-4c-7 7-18 6-24-1z" fill="#3B7A2E" />
+      <path d="M25 42c6 10 20 11 27 1l-12-3z" fill="#F4F6DC" />
+      <circle cx="38" cy="45" r="1.2" fill="#E0A96D" />
+      <circle cx="42" cy="44" r="1.2" fill="#E0A96D" />
+    </svg>
+  ),
   erik: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
-      <ellipse cx="32" cy="36" rx="17" ry="19" fill="#6A2C91" />
-      <path d="M32 18c0 12 1 24 0 36" stroke="#4D1C6E" strokeWidth="2" opacity="0.55" fill="none" />
-      <ellipse cx="24" cy="29" rx="5" ry="9" fill="#9C6ADE" opacity="0.45" transform="rotate(-15 24 29)" />
-      <path d="M32 18c0-5 2-9 5-11" stroke="#5D4037" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-      <path d="M33 14c6-5 13-3 14 2-5 3-11 2-14-2z" fill="#5CB85C" />
+      {/* Yeşil erik (can erik) */}
+      <circle cx="32" cy="37" r="18" fill="#6AC43E" />
+      <path d="M32 20c-1 11-1 23 0 34" stroke="#4D9E27" strokeWidth="2" opacity="0.55" fill="none" />
+      <ellipse cx="24" cy="30" rx="5" ry="8" fill="#B2F27A" opacity="0.55" transform="rotate(-18 24 30)" />
+      <path d="M32 20c0-6 2-10 5-12" stroke="#6D4C41" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      <path d="M33 15c6-5 13-3 14 2-5 3-11 2-14-2z" fill="#43A047" />
     </svg>
   ),
   kayisi: (p) => (
@@ -93,20 +119,21 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
   ),
   dut: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
+      {/* Beyazlı pembeli dut */}
       <path d="M32 14c7-5 14-3 15 3-5 4-11 2-15-3z" fill="#66BB6A" />
       <path d="M31 10v9" stroke="#558B2F" strokeWidth="2.5" strokeLinecap="round" />
       {[
-        [28, 22, '#F3E5F5'],
-        [35, 22, '#E1BEE7'],
-        [25, 29, '#FFF8E1'],
-        [32, 28, '#CE93D8'],
-        [38, 29, '#F3E5F5'],
-        [26, 36, '#E1BEE7'],
-        [33, 35, '#FFF8E1'],
-        [38, 36, '#BA68C8'],
-        [28, 43, '#CE93D8'],
-        [35, 43, '#E1BEE7'],
-        [31, 49, '#BA68C8'],
+        [27, 22, '#FFFDF7'],
+        [35, 22, '#F8BBD0'],
+        [24, 29, '#F48FB1'],
+        [31, 28, '#FFFDF7'],
+        [38, 29, '#FFF3E4'],
+        [25, 36, '#FFFDF7'],
+        [32, 35, '#F8BBD0'],
+        [38, 36, '#F48FB1'],
+        [27, 43, '#F8BBD0'],
+        [35, 43, '#FFFDF7'],
+        [31, 49, '#F48FB1'],
       ].map(([cx, cy, fill], idx) => (
         <circle
           key={idx}
@@ -114,7 +141,7 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
           cy={cy as number}
           r="5"
           fill={fill as string}
-          stroke="#9C27B0"
+          stroke="#EC407A"
           strokeOpacity="0.22"
         />
       ))}

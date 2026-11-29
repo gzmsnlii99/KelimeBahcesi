@@ -77,58 +77,62 @@ const RAW: RawWord[] = [
   ['su aygırı', '🦛', 'hayvanlar', 3, true],
   ['kutup ayısı', '🐻‍❄️', 'hayvanlar', 3, true],
   ['gergedan', '🦏', 'hayvanlar', 3, true],
-  // yiyecekler — meyveler ve sebzeler (kolay → orta → zor)
-  // Seviye 1 (15 temel meyve ve sebze)
-  ['elma', '🍎', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['muz', '🍌', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['çilek', '🍓', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['portakal', '🍊', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['armut', '🍐', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['karpuz', '🍉', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['üzüm', '🍇', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['kiraz', '🍒', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['havuç', '🥕', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['domates', '🍅', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['salatalık', '🥒', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['patates', '🥔', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['biber', '🫑', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['mısır', '🌽', 'yiyecekler', 1, false, 'meyve-sebze'],
-  ['soğan', '🧅', 'yiyecekler', 1, false, 'meyve-sebze'],
-  // Seviye 2 (17 orta meyve ve sebze)
-  ['kavun', '🍈', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['şeftali', '🍑', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['mandalina', '🍊', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['erik', '🟣', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['limon', '🍋', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['kayısı', '🟠', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['ananas', '🍍', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['kivi', '🥝', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['bezelye', '🫛', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['marul', '🥬', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['sarımsak', '🧄', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['brokoli', '🥦', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['ıspanak', '🥬', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['kabak', '🥒', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['patlıcan', '🍆', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['lahana', '🥬', 'yiyecekler', 2, false, 'meyve-sebze'],
-  ['mantar', '🍄', 'yiyecekler', 2, false, 'meyve-sebze'],
-  // Seviye 3 (16 ileri meyve ve sebze)
-  ['incir', '🟣', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['nar', '🔴', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['ayva', '🟡', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['vişne', '🍒', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['dut', '🟣', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['böğürtlen', '🫐', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['karnabahar', '🥦', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['taze fasulye', '🫛', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['pırasa', '🌱', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['turp', '🔴', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['pancar', '🟣', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['kereviz', '🥬', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['enginar', '🌿', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['balkabağı', '🎃', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['bamya', '🫛', 'yiyecekler', 3, false, 'meyve-sebze'],
-  ['maydanoz', '🌿', 'yiyecekler', 3, false, 'meyve-sebze'],
+  // yiyecekler — meyveler (22 meyve: kolay → orta → zor)
+  // Seviye 1 (8 temel meyve)
+  ['elma', '🍎', 'yiyecekler', 1, false, 'meyveler'],
+  ['muz', '🍌', 'yiyecekler', 1, false, 'meyveler'],
+  ['çilek', '🍓', 'yiyecekler', 1, false, 'meyveler'],
+  ['portakal', '🍊', 'yiyecekler', 1, false, 'meyveler'],
+  ['armut', '🍐', 'yiyecekler', 1, false, 'meyveler'],
+  ['karpuz', '🍉', 'yiyecekler', 1, false, 'meyveler'],
+  ['üzüm', '🍇', 'yiyecekler', 1, false, 'meyveler'],
+  ['kiraz', '🍒', 'yiyecekler', 1, false, 'meyveler'],
+  // Seviye 2 (8 orta meyve)
+  ['kavun', '🍈', 'yiyecekler', 2, false, 'meyveler'],
+  ['şeftali', '🍑', 'yiyecekler', 2, false, 'meyveler'],
+  ['mandalina', '🍊', 'yiyecekler', 2, false, 'meyveler'],
+  ['erik', '🍏', 'yiyecekler', 2, false, 'meyveler'],
+  ['limon', '🍋', 'yiyecekler', 2, false, 'meyveler'],
+  ['kayısı', '🟠', 'yiyecekler', 2, false, 'meyveler'],
+  ['ananas', '🍍', 'yiyecekler', 2, false, 'meyveler'],
+  ['kivi', '🥝', 'yiyecekler', 2, false, 'meyveler'],
+  // Seviye 3 (6 ileri meyve)
+  ['incir', '🟣', 'yiyecekler', 3, false, 'meyveler'],
+  ['nar', '🔴', 'yiyecekler', 3, false, 'meyveler'],
+  ['ayva', '🟡', 'yiyecekler', 3, false, 'meyveler'],
+  ['vişne', '🍒', 'yiyecekler', 3, false, 'meyveler'],
+  ['dut', '🩷', 'yiyecekler', 3, false, 'meyveler'],
+  ['böğürtlen', '🫐', 'yiyecekler', 3, false, 'meyveler'],
+  // yiyecekler — sebzeler (26 sebze: kolay → orta → zor)
+  // Seviye 1 (7 temel sebze)
+  ['havuç', '🥕', 'yiyecekler', 1, false, 'sebzeler'],
+  ['domates', '🍅', 'yiyecekler', 1, false, 'sebzeler'],
+  ['salatalık', '🥒', 'yiyecekler', 1, false, 'sebzeler'],
+  ['patates', '🥔', 'yiyecekler', 1, false, 'sebzeler'],
+  ['biber', '🫑', 'yiyecekler', 1, false, 'sebzeler'],
+  ['mısır', '🌽', 'yiyecekler', 1, false, 'sebzeler'],
+  ['soğan', '🧅', 'yiyecekler', 1, false, 'sebzeler'],
+  // Seviye 2 (9 orta sebze)
+  ['bezelye', '🫛', 'yiyecekler', 2, false, 'sebzeler'],
+  ['marul', '🥬', 'yiyecekler', 2, false, 'sebzeler'],
+  ['sarımsak', '🧄', 'yiyecekler', 2, false, 'sebzeler'],
+  ['brokoli', '🥦', 'yiyecekler', 2, false, 'sebzeler'],
+  ['ıspanak', '🥬', 'yiyecekler', 2, false, 'sebzeler'],
+  ['kabak', '🥒', 'yiyecekler', 2, false, 'sebzeler'],
+  ['patlıcan', '🍆', 'yiyecekler', 2, false, 'sebzeler'],
+  ['lahana', '🥬', 'yiyecekler', 2, false, 'sebzeler'],
+  ['mantar', '🍄', 'yiyecekler', 2, false, 'sebzeler'],
+  // Seviye 3 (10 ileri sebze)
+  ['karnabahar', '🥦', 'yiyecekler', 3, false, 'sebzeler'],
+  ['taze fasulye', '🫛', 'yiyecekler', 3, false, 'sebzeler'],
+  ['pırasa', '🌱', 'yiyecekler', 3, false, 'sebzeler'],
+  ['turp', '🔴', 'yiyecekler', 3, false, 'sebzeler'],
+  ['pancar', '🟣', 'yiyecekler', 3, false, 'sebzeler'],
+  ['kereviz', '🥬', 'yiyecekler', 3, false, 'sebzeler'],
+  ['enginar', '🌿', 'yiyecekler', 3, false, 'sebzeler'],
+  ['balkabağı', '🎃', 'yiyecekler', 3, false, 'sebzeler'],
+  ['bamya', '🫛', 'yiyecekler', 3, false, 'sebzeler'],
+  ['maydanoz', '🌿', 'yiyecekler', 3, false, 'sebzeler'],
   // yemekler ve içecekler (kullanıcı listesiyle netleştirilecek)
   ['ekmek', '🍞', 'yiyecekler', 1, false, 'yemekler'],
   ['süt', '🥛', 'yiyecekler', 1, false, 'icecekler'],
@@ -206,35 +210,12 @@ export function getWordSubCategory(word: Word): FoodSubcategoryId | undefined {
   return word.subCategory ?? DEFAULT_SUBCATEGORY_BY_ID.get(word.id);
 }
 
-const FRUIT_WORD_IDS = new Set([
-  'elma',
-  'muz',
-  'cilek',
-  'portakal',
-  'armut',
-  'karpuz',
-  'uzum',
-  'kiraz',
-  'kavun',
-  'seftali',
-  'mandalina',
-  'erik',
-  'limon',
-  'kayisi',
-  'ananas',
-  'kivi',
-  'incir',
-  'nar',
-  'ayva',
-  'visne',
-  'dut',
-  'bogurtlen',
-]);
-
-/** Meyveler ve Sebzeler alt kategorisindeki bir kelimenin meyve mi sebze mi olduğunu döndürür. */
+/** Meyveler ve Sebzeler ayrımını döndürür. */
 export function getProduceGroup(word: Word): 'fruit' | 'vegetable' | undefined {
-  if (getWordSubCategory(word) !== 'meyve-sebze') return undefined;
-  return FRUIT_WORD_IDS.has(word.id) ? 'fruit' : 'vegetable';
+  const sub = getWordSubCategory(word);
+  if (sub === 'meyveler') return 'fruit';
+  if (sub === 'sebzeler') return 'vegetable';
+  return undefined;
 }
 
 export const DEFAULT_WORD_COUNT = DEFAULT_WORDS.length;

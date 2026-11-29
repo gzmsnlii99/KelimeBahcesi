@@ -52,12 +52,14 @@ export function Match() {
     if (!current) return [];
     const currentSub = getWordSubCategory(current);
     const isProgressiveGroup =
-      current.category === 'hayvanlar' || currentSub === 'meyve-sebze';
+      current.category === 'hayvanlar' ||
+      currentSub === 'meyveler' ||
+      currentSub === 'sebzeler';
     const baseDistractors = isProgressiveGroup ? 1 : 2;
     const distractorCount = getDistractorCount(perfectRuns, baseDistractors);
     const visiblePool = wildUnlocked ? words : words.filter((w) => !w.wild);
 
-    // Hayvanlar ve meyve-sebze sorularında 2 seçenekle başlar, çeldiricileri kendi grubundan seçer.
+    // Hayvanlar, meyveler ve sebzelerde 2 seçenekle başlar; çeldiricileri kendi grubundan seçer.
     if (current.category === 'hayvanlar') {
       const animals = visiblePool.filter((w) => w.category === 'hayvanlar');
       const picked = pickDistractors(current, animals, distractorCount, true);
@@ -67,9 +69,9 @@ export function Match() {
           : pickDistractors(current, visiblePool, distractorCount, false);
       return shuffle([current, ...distractors]);
     }
-    if (currentSub === 'meyve-sebze') {
-      const produce = visiblePool.filter((w) => getWordSubCategory(w) === 'meyve-sebze');
-      const picked = pickDistractors(current, produce, distractorCount, true);
+    if (currentSub === 'meyveler' || currentSub === 'sebzeler') {
+      const sameSub = visiblePool.filter((w) => getWordSubCategory(w) === currentSub);
+      const picked = pickDistractors(current, sameSub, distractorCount, true);
       const distractors =
         picked.length >= distractorCount
           ? picked

@@ -62,7 +62,7 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-export type FoodSubcategoryId = 'meyve-sebze' | 'yemekler' | 'icecekler';
+export type FoodSubcategoryId = 'meyveler' | 'sebzeler' | 'yemekler' | 'icecekler';
 
 export interface FoodSubcategory {
   id: FoodSubcategoryId;
@@ -73,10 +73,16 @@ export interface FoodSubcategory {
 
 export const FOOD_SUBCATEGORIES: FoodSubcategory[] = [
   {
-    id: 'meyve-sebze',
-    name: 'Meyveler ve Sebzeler',
+    id: 'meyveler',
+    name: 'Meyveler',
     emoji: '🍎',
     ground: '#FFE0E0',
+  },
+  {
+    id: 'sebzeler',
+    name: 'Sebzeler',
+    emoji: '🥕',
+    ground: '#E4F5D8',
   },
   {
     id: 'yemekler',
@@ -102,13 +108,15 @@ export const CATEGORY_BY_ID: Record<CategoryId, Category> = Object.fromEntries(
   CATEGORIES.map((c) => [c.id, c]),
 ) as Record<CategoryId, Category>;
 
-/** Kategori anahtarından ("yiyecekler" veya "yiyecekler:yemekler") okunabilir etiket üretir. */
+/** Kategori anahtarından ("yiyecekler" veya "yiyecekler:meyveler") okunabilir etiket üretir. */
 export function formatCategoryKeyLabel(key?: string): string {
   if (!key || key === 'all') return 'Tüm Kategoriler';
   const [catId, subId] = key.split(':');
   const catName = CATEGORY_BY_ID[catId as CategoryId]?.name;
   if (!catName) return key;
   if (!subId) return catName;
-  const subName = FOOD_SUBCATEGORY_BY_ID[subId as FoodSubcategoryId]?.name;
+  const subName =
+    FOOD_SUBCATEGORY_BY_ID[subId as FoodSubcategoryId]?.name ??
+    (subId === 'meyve-sebze' ? 'Meyveler ve Sebzeler' : undefined);
   return subName ? `${catName} · ${subName}` : catName;
 }

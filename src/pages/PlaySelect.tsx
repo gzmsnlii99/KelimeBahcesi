@@ -129,7 +129,7 @@ export function PlaySelect() {
                   <span aria-hidden="true">{c.emoji}</span>
                   <span>{c.name}</span>
                   {c.id === 'yiyecekler' ? (
-                    <span className="category-card__sub">3 alt başlık</span>
+                    <span className="category-card__sub">4 alt başlık</span>
                   ) : null}
                 </button>
               </li>
