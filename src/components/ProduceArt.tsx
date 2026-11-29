@@ -301,9 +301,73 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
   ),
   'taze-fasulye': (p) => (
     <svg viewBox="0 0 64 64" {...p}>
-      <path d="M12 42c8-15 22-24 38-26 3 0 4 3 2 5-14 4-26 12-34 25-2 3-7 0-6-4z" fill="#43A047" />
-      <path d="M18 49c8-14 22-22 36-23 3 0 4 3 2 5-13 4-24 11-32 22-2 3-7 0-6-4z" fill="#66BB6A" />
-      <path d="M12 31c7-11 18-17 30-19 2 0 3 3 1 4-10 3-19 9-26 18-2 2-6 0-5-3z" fill="#2E7D32" />
+      {/* Arkada sağdan ve soldan görünen alt fasulyeler */}
+      <path
+        d="M5 36c4 0 8 1 13 3l-2 4C10 43 6 40 5 36z"
+        fill="#88BC4B"
+        stroke="#222C16"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M59 36c-4 0-8 1-13 3l2 4c6 0 10-3 11-7z"
+        fill="#7EB241"
+        stroke="#222C16"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6 30c5-.5 10 0 15 2l-2 4c-5 0-10-2.5-13-6z"
+        fill="#7EB241"
+        stroke="#222C16"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M57 31c-4-1-9 0-14 2l2 3.5c5 0 9.5-2 12-5.5z"
+        fill="#88BC4B"
+        stroke="#222C16"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+
+      {/* Üst sıradaki fasulye */}
+      <path
+        d="M10 22c1 4 8 9 19 9.5 11 .4 20-4.2 20.8-9.5.4-2.4-1.5-3.2-4-2-4.2 2-7.5 3.6-11.5 4.2-4 .6-8.2-.2-12.5-1.2-3.8-.8-7.5-1.4-10.2-3-1.2-.8-2 .6-1.6 2z"
+        fill="#A4CF5E"
+        stroke="#222C16"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="22" cy="26.5" rx="2.8" ry="1.1" fill="#C7E68A" opacity="0.7" />
+      <ellipse cx="37" cy="27" rx="3.2" ry="1.1" fill="#C7E68A" opacity="0.65" />
+
+      {/* Orta sıradaki fasulye */}
+      <path
+        d="M8.5 28.5c2 4.5 10 9.5 22 9.5s21-5 22.5-11c.5-2.3-1.4-3-3.8-1.6-4.5 2.6-8.8 4.4-13.8 5.2-5 .8-10 .2-15-1-4-1-8.2-1.8-11-3.2-1.2-.6-1.5 1-.9 2.1z"
+        fill="#92C34E"
+        stroke="#222C16"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="24" cy="33.5" rx="3" ry="1.1" fill="#BBE07C" opacity="0.6" />
+      <ellipse cx="40" cy="32.5" rx="3" ry="1.1" fill="#BBE07C" opacity="0.6" />
+
+      {/* En öndeki fasulye */}
+      <path
+        d="M13 35.5c1.5 5 9.8 10.5 22.2 10.2 12.2-.3 19.6-6.2 20-12.4.1-2.2-1.8-2.6-4.2-1.2-4.4 2.6-8.8 4.6-14 5.4-5.2.8-10.8.2-15.6-.8-3.6-.8-6-1.6-7.6-2.4-.9-.5-1.1.4-.8 1.2z"
+        fill="#7EB03F"
+        stroke="#222C16"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M19 42.2c9 3.6 24.5 3 32.5-4.8-7 5-20.5 6.8-32.5 4.8z"
+        fill="#5D8C28"
+        opacity="0.45"
+      />
+      <ellipse cx="26" cy="40.5" rx="3" ry="1.1" fill="#A6D466" opacity="0.6" />
+      <ellipse cx="42" cy="38.5" rx="3.2" ry="1.1" fill="#A6D466" opacity="0.55" />
     </svg>
   ),
   lahana: (p) => (
