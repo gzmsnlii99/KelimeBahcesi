@@ -3163,3 +3163,15 @@ ul {
   vertical-align: -0.15em;
   flex: 0 0 auto;
 }
+
+.category-grid {
+  grid-auto-flow: row dense;
+}
+
+.category-sub-row {
+  grid-column: 1 / -1;
+}
+
+.category-sub-row .subcategory-panel {
+  margin-top: 0;
+}
