@@ -129,7 +129,6 @@ const RAW: RawWord[] = [
   ['turp', '🔴', 'yiyecekler', 3, false, 'sebzeler'],
   ['pancar', '🟣', 'yiyecekler', 3, false, 'sebzeler'],
   ['kereviz', '🥬', 'yiyecekler', 3, false, 'sebzeler'],
-  ['enginar', '🌿', 'yiyecekler', 3, false, 'sebzeler'],
   ['balkabağı', '🎃', 'yiyecekler', 3, false, 'sebzeler'],
   ['bamya', '🫛', 'yiyecekler', 3, false, 'sebzeler'],
   ['maydanoz', '🌿', 'yiyecekler', 3, false, 'sebzeler'],

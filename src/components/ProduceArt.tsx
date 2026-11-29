@@ -532,16 +532,6 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
       <path d="M23 44c5 2 13 2 18 0M25 53l-2 4M32 54v4M39 53l2 4" stroke="#A1887F" strokeWidth="1.8" strokeLinecap="round" fill="none" />
     </svg>
   ),
-  enginar: (p) => (
-    <svg viewBox="0 0 64 64" {...p}>
-      <rect x="29" y="45" width="6" height="12" rx="2" fill="#558B2F" />
-      <path d="M32 11c8 7 12 16 12 25 0 9-5 13-12 13s-12-4-12-13c0-9 4-18 12-25z" fill="#689F38" />
-      <path d="M32 11c-4 5-7 11-7 16h14c0-5-3-11-7-16z" fill="#9C27B0" opacity="0.45" />
-      <path d="M17 31c6 2 10 9 10 17-7 0-12-6-10-17z" fill="#7CB342" />
-      <path d="M47 31c-6 2-10 9-10 17 7 0 12-6 10-17z" fill="#8BC34A" />
-      <path d="M23 23c6 2 9 8 9 15-6 0-11-6-9-15zM41 23c-6 2-9 8-9 15 6 0 11-6 9-15z" fill="#9CCC65" />
-    </svg>
-  ),
   balkabagi: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
       <path d="M32 18c0-6 3-10 7-11" stroke="#4E6E2E" strokeWidth="3.5" strokeLinecap="round" fill="none" />

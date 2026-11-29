@@ -156,7 +156,7 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 11;
+const SCHEMA_VERSION = 12;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -195,15 +195,17 @@ const DEFAULT_WORD_BY_ID = new Map(DEFAULT_WORDS.map((w) => [w.id, w]));
  * Mevcut kelimelerin gizleme/özel düzenlemelerine dokunmaz.
  */
 function mergeDefaultWords(existing: Word[] | undefined): Word[] {
-  const current = (existing?.length ? existing : []).map((w) => {
-    if (w.isCustom) return w;
-    const def = DEFAULT_WORD_BY_ID.get(w.id);
-    if (!def) return w;
-    if (def.subCategory && (w.subCategory !== def.subCategory || w.level !== def.level)) {
-      return { ...w, subCategory: def.subCategory, level: def.level };
-    }
-    return w;
-  });
+  const current = (existing?.length ? existing : [])
+    .filter((w) => w.isCustom || DEFAULT_WORD_BY_ID.has(w.id))
+    .map((w) => {
+      if (w.isCustom) return w;
+      const def = DEFAULT_WORD_BY_ID.get(w.id);
+      if (!def) return w;
+      if (def.subCategory && (w.subCategory !== def.subCategory || w.level !== def.level)) {
+        return { ...w, subCategory: def.subCategory, level: def.level };
+      }
+      return w;
+    });
   const ids = new Set(current.map((w) => w.id));
   const missing = DEFAULT_WORDS.filter((w) => !ids.has(w.id)).map((w) => ({ ...w }));
   return [...current, ...missing];
