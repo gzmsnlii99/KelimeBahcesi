@@ -156,7 +156,7 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -501,7 +501,7 @@ export const useAppStore = create<AppState>()(
         const data = (persisted ?? {}) as Partial<PersistedSlice>;
         const mergedSettings = { ...defaultSettings(), ...data.settings };
         // Tüm kategorilerde oturum soru sayısını 10'a çek.
-        if (version < 9) {
+        if (version < 10) {
           mergedSettings.questionsPerSession = 10;
         }
         return {

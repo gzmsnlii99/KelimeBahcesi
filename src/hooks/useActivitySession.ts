@@ -64,8 +64,7 @@ export function useActivitySession(activity: ActivityType) {
       isFarmComplete(state.farms[profile.id]) ||
       areNormalAnimalsCompleted(words, wordStats, profile.id, profile.maxLevel);
     const pool = unlockedWild ? words : words.filter((w) => !w.wild);
-    const questionCount =
-      (settings.questionsPerSession as number) === 13 ? 10 : settings.questionsPerSession;
+    const questionCount = 10;
     return {
       questions: pickWeightedWords(pool, wordStats, profile.id, questionCount, {
         categories,
