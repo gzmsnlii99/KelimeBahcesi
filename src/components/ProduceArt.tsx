@@ -245,11 +245,63 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
   ),
   lahana: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
-      <circle cx="32" cy="34" r="21" fill="#81C784" />
-      <path d="M15 26c8-9 22-10 32-3" stroke="#C8E6C9" strokeWidth="2.5" fill="none" />
-      <path d="M13 38c11-10 26-9 38 2" stroke="#E8F5E9" strokeWidth="2.5" fill="none" />
-      <path d="M22 50c7-11 16-15 26-13" stroke="#66BB6A" strokeWidth="2.5" fill="none" />
-      <path d="M32 13v20" stroke="#A5D6A7" strokeWidth="2" opacity="0.8" />
+      {/* Dış koyu yeşil dalgalı yapraklar */}
+      <path
+        d="M19 16c2-5 7-7 11-5 4-2 9-2 12 2 4-1 7 2 7 6 4 0 8 3 8 8 3 3 3 8 0 11 2 4 0 9-4 11-2 4-7 7-13 6-6 3-14 3-20 0-6 1-11-2-13-6-4-2-6-7-4-11-3-3-3-8 0-11 0-5 4-8 8-8 0-2 4-3 8-3z"
+        fill="#39A424"
+        stroke="#1F5E14"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      {/* Ana yuvarlak açık yeşil göbek */}
+      <circle cx="31" cy="34" r="18.5" fill="#92D360" stroke="#1F5E14" strokeWidth="1.4" />
+      {/* Üstten sağa kıvrılan tepe yaprağı */}
+      <path
+        d="M24 16c10-3 20 1 25 11-4-1-8 0-13-3-4-2-8-5-12-8z"
+        fill="#A4DF72"
+        stroke="#1F5E14"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      {/* Sol üst parlaklık */}
+      <ellipse
+        cx="21"
+        cy="23"
+        rx="4.2"
+        ry="2"
+        fill="#D2F2A4"
+        opacity="0.7"
+        transform="rotate(-32 21 23)"
+      />
+      {/* Sol gövde damarları */}
+      <path
+        d="M22 50c-2-10-2-20 0-30M21 38l-6-7M21 31l7-6"
+        stroke="#DAF3B6"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Ön sağ üst üste binen dalgalı yaprak */}
+      <path
+        d="M29 53c-7-4-8-14-2-20 4-4 8-3 11-7 4-4 9-2 11 4 3 7 0 17-7 21-4 3-9 4-13 2z"
+        fill="#7AC549"
+        stroke="#1F5E14"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M32 52c6 1 11-1 14-6 2-4 3-9 2-14-1 8-6 15-16 20z"
+        fill="#539F29"
+        opacity="0.55"
+      />
+      {/* Ön yaprak damarları */}
+      <path
+        d="M38 52c2-7 3-14 3-22M40 43l6-5M39 39l-6-4"
+        stroke="#DAF3B6"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        fill="none"
+      />
     </svg>
   ),
   pirasa: (p) => (

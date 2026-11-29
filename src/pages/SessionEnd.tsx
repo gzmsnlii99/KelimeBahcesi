@@ -166,11 +166,14 @@ export function SessionEnd() {
       ) : null}
 
       <div className="bottom-actions session-end__actions">
-        <BigButton icon="📊" variant="accent" onClick={() => navigate('/reports')}>
-          Tüm Raporlar
-        </BigButton>
         <BigButton icon="▶️" onClick={() => navigate(state.replayPath)}>
           Tekrar oyna
+        </BigButton>
+        <BigButton icon="🎮" variant="surface" onClick={() => navigate('/play')}>
+          Oyuna git
+        </BigButton>
+        <BigButton icon="📊" variant="accent" onClick={() => navigate('/reports')}>
+          Tüm Raporlar
         </BigButton>
         <BigButton variant="ghost" size="md" onClick={() => navigate('/menu')}>
           Ana menü
