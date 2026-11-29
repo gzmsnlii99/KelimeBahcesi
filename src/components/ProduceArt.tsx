@@ -306,10 +306,75 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
   ),
   pirasa: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
-      <path d="M22 10l6 18h-9zM33 8l5 20h-9zM43 12l-6 16h9z" fill="#43A047" />
-      <rect x="24" y="26" width="9" height="28" rx="4" fill="#F1F8E9" stroke="#C5E1A5" />
-      <rect x="31" y="25" width="9" height="29" rx="4" fill="#FFFDE7" stroke="#DCEDC8" />
-      <path d="M25 54l-2 4M29 54v4M35 54v4M39 54l2 4" stroke="#BCAAA4" strokeWidth="1.6" strokeLinecap="round" />
+      {/* Alttaki ince kıvrımlı kökler */}
+      <path
+        d="M29 53c-2 3-5 4-4 7M31 53c0 3-2 5-1 8M33 53c1 3 0 6 2 8M35 53c2 2 5 3 5 7M32 53c2 3 4 5 3 8"
+        stroke="#1E1D1A"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Beyaz-krem pırasa gövdesi */}
+      <path
+        d="M28 33h8l1 18c0 2-1.5 2.5-5 2.5s-5-.5-5-2.5z"
+        fill="#FAF8E6"
+        stroke="#1E1D1A"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      {/* Ortadaki koyu yeşil yaprak */}
+      <path
+        d="M25 6l5 .5 2 18-4 1z"
+        fill="#429B46"
+        stroke="#1E1D1A"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      {/* Sol iç ve dış düz kesimli yeşil yapraklar */}
+      <path
+        d="M20 9l5.5.3L31 27l-4 3C23 23 21 16 20 9z"
+        fill="#8AC449"
+        stroke="#1E1D1A"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M14 12l6-.8 9 20-3.5 3C20 27 16 20 14 12z"
+        fill="#8AC449"
+        stroke="#1E1D1A"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      {/* Sağ iç yaprak */}
+      <path
+        d="M31.5 6.5l5 1.8L33 27l-3.5 1z"
+        fill="#8AC449"
+        stroke="#1E1D1A"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      {/* Boyun zikzak geçişi + sağa açılan yapraklar */}
+      <path
+        d="M38 9l5.5 1.5C41.5 19.5 38 27 33 33.5l-5-1.5c5-6.5 8-14 10-23z"
+        fill="#8AC449"
+        stroke="#1E1D1A"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M44 11.5l5.5 2C46.5 22.5 42.5 29.5 36 35l-3.2-2.5c5.5-5.8 8.8-12.8 11.2-21z"
+        fill="#8AC449"
+        stroke="#1E1D1A"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M28 31.5l8 .2v4.8l-1.8-2.8-2 3.8-2-3.2-2.2 3z"
+        fill="#8AC449"
+        stroke="#1E1D1A"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
     </svg>
   ),
   turp: (p) => (
