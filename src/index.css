@@ -3181,3 +3181,530 @@ ul {
 .category-sub-row .subcategory-panel {
   margin-top: 0;
 }
+
+
+/* ——— Meyve Bahçesi (Tarla & 2 Oyun) ——— */
+.orchard-screen {
+  gap: 0.75rem;
+}
+
+.orchard-games-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.orchard-game-tab {
+  min-height: 48px;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: transform var(--motion), background-color var(--motion);
+}
+
+.orchard-game-tab.is-active {
+  background: var(--primary);
+  color: #1f3d2a;
+  outline: 3px solid color-mix(in srgb, var(--primary-dark) 45%, white);
+}
+
+.orchard-game {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.orchard-banner {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.orchard-banner__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.orchard-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-btn);
+  background: #e9f7ec;
+  color: #214e2c;
+  font-size: 0.92rem;
+}
+
+.orchard-pill--harvest {
+  background: #fff0db;
+  color: #6b4114;
+}
+
+.orchard-banner__hint {
+  font-size: 0.96rem;
+  color: var(--ink-soft);
+}
+
+/* Tarla Sahnesi */
+.orchard-scene {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  min-height: 360px;
+  padding: 2.2rem 1rem 3.4rem;
+  background: linear-gradient(180deg, #cbe9fb 0%, #e5f5ff 44%, #95d47d 44%, #7ec264 100%);
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orchard-sky {
+  position: absolute;
+  inset: 0 0 56% 0;
+  pointer-events: none;
+}
+
+.orchard-sun {
+  position: absolute;
+  top: 14px;
+  right: 22px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3a1 0%, #ffd55a 70%);
+  box-shadow: 0 0 22px rgba(255, 213, 90, 0.7);
+}
+
+.orchard-cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  height: 18px;
+}
+
+.orchard-cloud--a {
+  top: 22px;
+  left: 12%;
+  width: 68px;
+}
+
+.orchard-cloud--b {
+  top: 38px;
+  left: 55%;
+  width: 52px;
+  opacity: 0.75;
+}
+
+.orchard-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 26%;
+  width: 100%;
+  height: 92px;
+  pointer-events: none;
+}
+
+.orchard-fence {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 39%;
+  height: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    #d6a066 0 10px,
+    transparent 10px 30px
+  );
+  border-top: 3px solid #b57b42;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* 8 Tarla Parseli */
+.orchard-plots {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 680px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 2.2rem;
+}
+
+.orchard-plot {
+  position: relative;
+  border-radius: 20px;
+  padding: 0.45rem 0.35rem 0.4rem;
+  background: linear-gradient(180deg, #9d6b43 0%, #805230 100%);
+  border: 3px solid #694122;
+  box-shadow: 0 5px 0 rgba(70, 40, 15, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 104px;
+  transition: transform var(--motion), box-shadow var(--motion);
+}
+
+.orchard-plot.stage-0 {
+  opacity: 0.92;
+}
+
+.orchard-plot.is-selected {
+  outline: 4px solid #fff3a1;
+  transform: translateY(-2px);
+}
+
+.orchard-plot.stage-4 {
+  background: linear-gradient(180deg, #a87549 0%, #865732 100%);
+  box-shadow:
+    0 0 0 3px rgba(255, 232, 130, 0.9),
+    0 6px 14px rgba(70, 40, 15, 0.3);
+}
+
+.orchard-plot.is-harvesting {
+  animation: orchardPop 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes orchardPop {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(-6px) scale(1.06);
+  }
+}
+
+.orchard-plot__soil {
+  width: 100%;
+  height: 64px;
+  display: grid;
+  place-items: center;
+}
+
+.orchard-crop__svg {
+  width: 72px;
+  height: 58px;
+  display: block;
+}
+
+.orchard-crop__ripe {
+  position: relative;
+  width: 62px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+}
+
+.orchard-crop__foliage {
+  position: absolute;
+  bottom: 2px;
+  width: 50px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.orchard-crop__leaf {
+  position: absolute;
+  bottom: 0;
+  width: 24px;
+  height: 14px;
+  background: #53b848;
+  border: 2px solid #2e7a28;
+  border-radius: 16px 0 16px 0;
+}
+
+.orchard-crop__leaf--l {
+  left: 2px;
+  transform: rotate(-18deg);
+}
+
+.orchard-crop__leaf--r {
+  right: 2px;
+  transform: scaleX(-1) rotate(-18deg);
+}
+
+.orchard-crop__produce {
+  position: relative;
+  z-index: 1;
+  font-size: 2.3rem;
+  line-height: 1;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.16));
+}
+
+.orchard-plot__tag {
+  background: rgba(255, 250, 240, 0.94);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.76rem;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.orchard-plot__tag--empty {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff6e8;
+}
+
+.orchard-drops {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.15rem;
+  pointer-events: none;
+}
+
+/* Çiftçi Karakteri */
+.orchard-farmer {
+  position: absolute;
+  z-index: 4;
+  width: 66px;
+  height: 78px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.orchard-farmer__svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.15));
+}
+
+/* Toprak Yol & Hasat Kamyonu */
+.orchard-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(180deg, #e5c496 0%, #d4ad79 100%);
+  border-top: 3px solid #b88c57;
+  z-index: 1;
+}
+
+.orchard-truck-wrap {
+  position: absolute;
+  right: 14%;
+  bottom: 6px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.orchard-truck {
+  position: relative;
+  width: 168px;
+}
+
+.orchard-truck__cargo {
+  position: absolute;
+  left: 12px;
+  top: -4px;
+  width: 86px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  justify-content: center;
+  z-index: 2;
+}
+
+.orchard-truck__item {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.orchard-truck__svg {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.18));
+}
+
+.orchard-wheel.is-spinning {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orchardWheelSpin 0.35s linear infinite;
+}
+
+@keyframes orchardWheelSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Aksiyon Düğmeleri */
+.orchard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+/* Tohumluk */
+.orchard-tray {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.orchard-tray__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.orchard-tray__title {
+  font-size: 1.1rem;
+}
+
+.orchard-tray__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.orchard-filter {
+  padding: 0.32rem 0.7rem;
+  border-radius: var(--radius-btn);
+  background: var(--bg);
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.orchard-filter.is-active {
+  background: var(--primary);
+  color: #1f3d2a;
+}
+
+.orchard-empty-cta {
+  background: #fff7e6;
+  border-radius: 18px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.orchard-seeds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.55rem;
+}
+
+.orchard-seed {
+  position: relative;
+  border-radius: 16px;
+  padding: 0.55rem 0.4rem;
+  min-height: 88px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f7ebd2 100%);
+  border: 2px solid #e2cfa8;
+  box-shadow: 0 3px 0 rgba(120, 90, 40, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-align: center;
+  transition: transform var(--motion);
+}
+
+.orchard-seed.is-unlocked:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.orchard-seed.is-locked {
+  opacity: 0.45;
+  filter: grayscale(0.45);
+}
+
+.orchard-seed__art {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.orchard-seed__name {
+  font-size: 0.8rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.orchard-seed__lock {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 0.75rem;
+}
+
+/* 2. Oyun Hazırlık Kartı */
+.orchard-coming-soon {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: 2rem 1.25rem;
+  max-width: 520px;
+  width: 100%;
+  margin: 0.5rem auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+}
+
+.orchard-coming-soon__icon {
+  font-size: 3rem;
+}
+
+@media (max-width: 600px) {
+  .orchard-plots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .orchard-farmer {
+    width: 54px;
+    height: 64px;
+  }
+
+  .orchard-truck {
+    width: 140px;
+  }
+}

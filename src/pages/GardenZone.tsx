@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
+import { OrchardGame } from '../components/orchard/OrchardGame';
 import { SoundToggle } from '../components/SoundToggle';
 import { WordArt } from '../components/WordArt';
 import { CATEGORY_BY_ID, type CategoryId } from '../data/categories';
@@ -8,7 +10,9 @@ import { getGrowthStage, learnedInCategory, stageEmoji } from '../lib/progress';
 import { speak } from '../lib/speech';
 import { selectActiveProfile, useAppStore } from '../store/useAppStore';
 
-/** Çiftlik dışındaki bahçe bölgeleri: kelime bahçesi (bitkiler). */
+type OrchardTab = 'game1' | 'game2';
+
+/** Çiftlik dışındaki bahçe bölgeleri: Meyve Bahçesi (2 oyunlu) ve diğer kelime bahçeleri. */
 export function GardenZone() {
   const navigate = useNavigate();
   const { category } = useParams();
@@ -16,6 +20,7 @@ export function GardenZone() {
   const words = useAppStore((s) => s.words);
   const wordStats = useAppStore((s) => s.wordStats);
   const settings = useAppStore((s) => s.settings);
+  const [orchardTab, setOrchardTab] = useState<OrchardTab>('game1');
 
   const cat = CATEGORY_BY_ID[category as CategoryId];
   if (!cat) return <Navigate to="/garden" replace />;
@@ -26,6 +31,63 @@ export function GardenZone() {
       <div className="screen">
         <p>Önce bir profil seç.</p>
         <BigButton onClick={() => navigate('/')}>Profil seç</BigButton>
+      </div>
+    );
+  }
+
+  if (cat.id === 'yiyecekler') {
+    return (
+      <div className="screen garden-screen orchard-screen">
+        <header className="topbar">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => navigate('/garden')}
+            aria-label="Bahçeye dön"
+          >
+            ←
+          </button>
+          <h1 className="topbar__title">{cat.gardenZone}</h1>
+          <SoundToggle />
+        </header>
+
+        <div className="orchard-games-nav" role="tablist" aria-label="Meyve Bahçesi oyunları">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={orchardTab === 'game1'}
+            className={`orchard-game-tab ${orchardTab === 'game1' ? 'is-active' : ''}`}
+            onClick={() => setOrchardTab('game1')}
+          >
+            <span aria-hidden="true">🌱</span> 1. Oyun: Tarla
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={orchardTab === 'game2'}
+            className={`orchard-game-tab ${orchardTab === 'game2' ? 'is-active' : ''}`}
+            onClick={() => setOrchardTab('game2')}
+          >
+            <span aria-hidden="true">🎮</span> 2. Oyun
+          </button>
+        </div>
+
+        {orchardTab === 'game1' ? (
+          <OrchardGame />
+        ) : (
+          <section className="orchard-coming-soon" aria-label="İkinci Meyve Bahçesi oyunu">
+            <span className="orchard-coming-soon__icon" aria-hidden="true">
+              🍓🧺
+            </span>
+            <h2>2. Oyun Çok Yakında!</h2>
+            <p className="ink-soft">
+              Meyve Bahçesi&apos;nin ikinci oyunu hazırlandığında burada oynayabileceksin.
+            </p>
+            <BigButton size="md" icon="🌱" onClick={() => setOrchardTab('game1')}>
+              1. Oyuna dön
+            </BigButton>
+          </section>
+        )}
       </div>
     );
   }

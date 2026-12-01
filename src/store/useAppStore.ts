@@ -1,6 +1,12 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CategoryId } from '../data/categories';
+import {
+  emptyOrchard,
+  normalizeOrchardPlots,
+  type OrchardState,
+  type PlotStage,
+} from '../data/orchard';
 import { DEFAULT_WORDS, type Word, type WordLevel } from '../data/words';
 import { FARM_ANIMALS } from '../data/farm';
 import { theme } from '../data/theme';
@@ -85,6 +91,7 @@ export interface AppState {
   badges: Record<string, string[]>;
   playStreak: Record<string, { lastPlayDate: string; days: number }>;
   farms: Record<string, FarmState>;
+  orchards: Record<string, OrchardState>;
   /** Profil + "activity:category" anahtarına göre %100 doğru bitirilen oturum sayısı. */
   perfectActivityRuns: Record<string, Record<string, number>>;
   therapistUnlocked: boolean;
@@ -129,6 +136,11 @@ export interface AppState {
   /** Açlık aşamasında her ziyarette hayvanları acıktırır. */
   resetFarmHunger: (profileId: string, animalIds: string[]) => void;
 
+  // Meyve Bahçesi (Tarla)
+  plantOrchardSeed: (profileId: string, plotIndex: number, wordId: string) => void;
+  waterOrchardPlots: (profileId: string, plotIndices: number[]) => void;
+  harvestOrchardPlots: (profileId: string, plotIndices: number[]) => void;
+
   // Toplu veri
   replaceAllData: (data: PersistedSlice) => void;
   clearAllData: () => void;
@@ -153,10 +165,11 @@ export type PersistedSlice = Pick<
   | 'badges'
   | 'playStreak'
   | 'farms'
+  | 'orchards'
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 13;
+const SCHEMA_VERSION = 14;
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -184,6 +197,7 @@ function emptyPersisted(): PersistedSlice {
     badges: {},
     playStreak: {},
     farms: {},
+    orchards: {},
     perfectActivityRuns: {},
   };
 }
@@ -248,6 +262,7 @@ export const useAppStore = create<AppState>()(
           badges: Object.fromEntries(Object.entries(s.badges).filter(([k]) => k !== id)),
           playStreak: Object.fromEntries(Object.entries(s.playStreak).filter(([k]) => k !== id)),
           farms: Object.fromEntries(Object.entries(s.farms).filter(([k]) => k !== id)),
+          orchards: Object.fromEntries(Object.entries(s.orchards).filter(([k]) => k !== id)),
           perfectActivityRuns: Object.fromEntries(
             Object.entries(s.perfectActivityRuns).filter(([k]) => k !== id),
           ),
@@ -472,11 +487,78 @@ export const useAppStore = create<AppState>()(
         });
       },
 
+      plantOrchardSeed: (profileId, plotIndex, wordId) => {
+        set((s) => {
+          const prev = s.orchards[profileId] ?? emptyOrchard();
+          const plots = normalizeOrchardPlots(prev.plots);
+          if (plotIndex < 0 || plotIndex >= plots.length) return s;
+          if (plots[plotIndex].stage !== 0) return s;
+          const nextPlots = plots.map((p, idx) =>
+            idx === plotIndex ? { index: idx, wordId, stage: 1 as PlotStage } : p,
+          );
+          return {
+            orchards: {
+              ...s.orchards,
+              [profileId]: { ...prev, plots: nextPlots },
+            },
+          };
+        });
+      },
+
+      waterOrchardPlots: (profileId, plotIndices) => {
+        if (!plotIndices.length) return;
+        const targetSet = new Set(plotIndices);
+        set((s) => {
+          const prev = s.orchards[profileId] ?? emptyOrchard();
+          const plots = normalizeOrchardPlots(prev.plots);
+          let changed = false;
+          const nextPlots = plots.map((p) => {
+            if (!targetSet.has(p.index) || p.stage < 1 || p.stage >= 4) return p;
+            changed = true;
+            return { ...p, stage: Math.min(4, p.stage + 1) as PlotStage };
+          });
+          if (!changed) return s;
+          return {
+            orchards: {
+              ...s.orchards,
+              [profileId]: { ...prev, plots: nextPlots },
+            },
+          };
+        });
+      },
+
+      harvestOrchardPlots: (profileId, plotIndices) => {
+        if (!plotIndices.length) return;
+        const targetSet = new Set(plotIndices);
+        set((s) => {
+          const prev = s.orchards[profileId] ?? emptyOrchard();
+          const plots = normalizeOrchardPlots(prev.plots);
+          let count = 0;
+          const nextPlots = plots.map((p) => {
+            if (!targetSet.has(p.index) || p.stage !== 4) return p;
+            count += 1;
+            return { index: p.index, wordId: null, stage: 0 as PlotStage };
+          });
+          if (count === 0) return s;
+          return {
+            orchards: {
+              ...s.orchards,
+              [profileId]: {
+                plots: nextPlots,
+                harvestedTotal: prev.harvestedTotal + count,
+              },
+            },
+          };
+        });
+      },
+
       replaceAllData: (data) => {
         set({
+          ...emptyPersisted(),
           ...data,
           words: mergeDefaultWords(data.words),
           wordStats: data.wordStats.filter((st) => st.wordId !== 'enginar'),
+          orchards: data.orchards ?? {},
           therapistUnlocked: false,
         });
       },
@@ -499,6 +581,7 @@ export const useAppStore = create<AppState>()(
         badges: state.badges,
         playStreak: state.playStreak,
         farms: state.farms,
+        orchards: state.orchards,
         perfectActivityRuns: state.perfectActivityRuns,
       }),
       migrate: (persisted, version) => {
@@ -515,6 +598,7 @@ export const useAppStore = create<AppState>()(
           words: mergeDefaultWords(data.words),
           wordStats: (data.wordStats ?? []).filter((st) => st.wordId !== 'enginar'),
           settings: mergedSettings,
+          orchards: data.orchards ?? {},
           perfectActivityRuns: data.perfectActivityRuns ?? {},
         };
       },
