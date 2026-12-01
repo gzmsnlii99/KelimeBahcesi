@@ -725,6 +725,12 @@ ul {
   outline: 4px solid var(--primary);
 }
 
+.basket.is-correct {
+  outline: 5px solid var(--success);
+  background: color-mix(in srgb, var(--success) 24%, white) !important;
+  transform: scale(1.04);
+}
+
 .basket.is-wrong {
   outline: 4px solid #e86a6a;
   background: color-mix(in srgb, #e86a6a 16%, white) !important;

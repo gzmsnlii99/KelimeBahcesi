@@ -5,7 +5,9 @@ let pendingAudioStop: (() => void) | null = null;
 let speakToken = 0;
 let neuralApiDisabled = import.meta.env.BASE_URL !== '/';
 const urlCache = new Map<string, string>();
+const inFlightCache = new Map<string, Promise<string>>();
 const CACHE_LIMIT = 80;
+const NEURAL_SPEAK_TIMEOUT_MS = 1200;
 
 function cacheKey(text: string, rate: number): string {
   return `${rate.toFixed(2)}|${text.trim()}`;
@@ -65,21 +67,51 @@ async function fetchNeuralUrl(text: string, rate: number): Promise<string> {
   const hit = urlCache.get(key);
   if (hit) return hit;
 
-  const params = new URLSearchParams({
-    text,
-    rate: String(rate),
-    voice: 'tr-TR-EmelNeural',
+  const existing = inFlightCache.get(key);
+  if (existing) return existing;
+
+  const request = (async () => {
+    const params = new URLSearchParams({
+      text,
+      rate: String(rate),
+      voice: 'tr-TR-EmelNeural',
+    });
+    const res = await fetch(`/api/tts?${params.toString()}`);
+    if (!res.ok) {
+      if (res.status === 404) neuralApiDisabled = true;
+      throw new Error(`TTS ${res.status}`);
+    }
+    const blob = await res.blob();
+    if (!blob.size) throw new Error('Boş ses');
+    const url = URL.createObjectURL(blob);
+    rememberUrl(key, url);
+    return url;
+  })().finally(() => {
+    inFlightCache.delete(key);
   });
-  const res = await fetch(`/api/tts?${params.toString()}`);
-  if (!res.ok) {
-    if (res.status === 404) neuralApiDisabled = true;
-    throw new Error(`TTS ${res.status}`);
-  }
-  const blob = await res.blob();
-  if (!blob.size) throw new Error('Boş ses');
-  const url = URL.createObjectURL(blob);
-  rememberUrl(key, url);
-  return url;
+
+  inFlightCache.set(key, request);
+  return request;
+}
+
+function fetchNeuralWithTimeout(text: string, rate: number, timeoutMs: number): Promise<string> {
+  const fetchPromise = fetchNeuralUrl(text, rate);
+  if (urlCache.has(cacheKey(text, rate))) return fetchPromise;
+  return new Promise<string>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error('TTS timeout'));
+    }, timeoutMs);
+    fetchPromise.then(
+      (url) => {
+        window.clearTimeout(timer);
+        resolve(url);
+      },
+      (err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
 }
 
 function stopAudio(): void {
@@ -154,7 +186,7 @@ export async function speak(
   }
 
   try {
-    const url = await fetchNeuralUrl(trimmed, rate);
+    const url = await fetchNeuralWithTimeout(trimmed, rate, NEURAL_SPEAK_TIMEOUT_MS);
     if (token !== speakToken) return;
     await playUrl(url, volume, token);
   } catch {

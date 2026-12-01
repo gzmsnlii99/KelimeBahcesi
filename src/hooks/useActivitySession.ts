@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { parseCategoryParam } from '../lib/activity';
 import { FOOD_SUBCATEGORY_BY_ID, type FoodSubcategoryId } from '../data/categories';
@@ -36,7 +36,7 @@ export function useActivitySession(activity: ActivityType) {
       ? (rawSub as FoodSubcategoryId)
       : undefined;
   const categoryKey = foodSubcategory ? `${rawCategory}:${foodSubcategory}` : rawCategory;
-  const categories = parseCategoryParam(rawCategory);
+  const categories = useMemo(() => parseCategoryParam(rawCategory), [rawCategory]);
   const startedAt = useRef(new Date().toISOString());
   const sessionCorrect = useRef(0);
   const sessionAttempts = useRef(0);
@@ -86,9 +86,9 @@ export function useActivitySession(activity: ActivityType) {
 
   // Sıradaki kelimenin sesini şimdiden hazırla: doğru cevapta anında çalsın.
   useEffect(() => {
-    if (!current) return;
+    if (!current || activity === 'categorize') return;
     prefetchSpeech([current.text], { enabled: settings.soundEnabled });
-  }, [current, settings.soundEnabled]);
+  }, [activity, current, settings.soundEnabled]);
 
   const speakWord = useCallback(
     (text: string) => {

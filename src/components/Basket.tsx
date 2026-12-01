@@ -6,6 +6,7 @@ interface BasketProps {
   color?: string;
   children?: ReactNode;
   selected?: boolean;
+  correct?: boolean;
   wrong?: boolean;
   onSelect?: () => void;
   droppable?: boolean;
@@ -18,6 +19,7 @@ export function Basket({
   color = '#E8F5E9',
   children,
   selected = false,
+  correct = false,
   wrong = false,
   onSelect,
   droppable = false,
@@ -25,7 +27,7 @@ export function Basket({
   return (
     <button
       type="button"
-      className={`basket ${selected ? 'is-selected' : ''} ${wrong ? 'is-wrong' : ''} ${droppable ? 'is-droppable' : ''}`}
+      className={`basket ${selected ? 'is-selected' : ''} ${correct ? 'is-correct' : ''} ${wrong ? 'is-wrong' : ''} ${droppable ? 'is-droppable' : ''}`}
       style={{ backgroundColor: color }}
       onClick={onSelect}
       aria-label={`${title} sepeti`}

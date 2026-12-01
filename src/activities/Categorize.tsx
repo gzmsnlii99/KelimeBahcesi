@@ -35,12 +35,14 @@ function DraggableCard({
   emoji,
   wilted,
   selected,
+  state,
   onSelect,
 }: {
   id: string;
   emoji: string;
   wilted: boolean;
   selected: boolean;
+  state: 'idle' | 'correct' | 'gentle';
   onSelect: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
@@ -56,7 +58,7 @@ function DraggableCard({
     <button
       ref={setNodeRef}
       type="button"
-      className={`word-card categorize-card ${selected ? 'is-selected' : ''} ${wilted ? 'is-wilted' : ''} ${isDragging ? 'is-dragging' : ''}`}
+      className={`word-card categorize-card ${selected ? 'is-selected' : ''} ${state !== 'idle' ? `is-${state}` : ''} ${wilted ? 'is-wilted' : ''} ${isDragging ? 'is-dragging' : ''}`}
       style={style}
       onClick={onSelect}
       aria-label="Kelime kartı — sürükle veya dokunarak seç"
@@ -68,6 +70,15 @@ function DraggableCard({
       <span className="word-card__emoji" aria-hidden="true">
         <WordArt wordId={id} emoji={emoji} />
       </span>
+      {state === 'correct' ? (
+        <span className="word-card__badge" aria-hidden="true">
+          ✓
+        </span>
+      ) : state === 'gentle' ? (
+        <span className="word-card__badge word-card__badge--gentle" aria-hidden="true">
+          ↻
+        </span>
+      ) : null}
       <span className="categorize-card__hint">👆 Sürükle</span>
     </button>
   );
@@ -78,6 +89,7 @@ function DropBasket({
   title,
   emoji,
   color,
+  correct,
   wrong,
   onSelect,
 }: {
@@ -85,6 +97,7 @@ function DropBasket({
   title: string;
   emoji: string;
   color: string;
+  correct: boolean;
   wrong: boolean;
   onSelect: () => void;
 }) {
@@ -96,6 +109,7 @@ function DropBasket({
         emoji={emoji}
         color={color}
         selected={isOver}
+        correct={correct}
         wrong={wrong}
         onSelect={onSelect}
         droppable
@@ -123,6 +137,7 @@ export function Categorize() {
 
   const [cardSelected, setCardSelected] = useState(false);
   const [wilted, setWilted] = useState(false);
+  const [correctBasket, setCorrectBasket] = useState<CategoryId | null>(null);
   const [wrongBasket, setWrongBasket] = useState<CategoryId | null>(null);
 
   const perfectRuns = profile
@@ -143,20 +158,26 @@ export function Categorize() {
   useEffect(() => {
     setCardSelected(false);
     setWilted(false);
+    setCorrectBasket(null);
     setWrongBasket(null);
   }, [current?.id]);
 
   useEffect(() => {
     if (!current || baskets.length === 0) return;
+    // Önce doğru sepet cümlesini ısıt ki doğru bırakmada ses anında başlasın.
+    const prioritized = [
+      current.category,
+      ...baskets.filter((catId) => catId !== current.category),
+    ];
     prefetchSpeech(
-      baskets.map((catId) => buildCategorizePhrase(current, catId)),
+      prioritized.map((catId) => buildCategorizePhrase(current, catId)),
       { enabled: settings.soundEnabled },
     );
   }, [current, baskets, settings.soundEnabled]);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 8 } }),
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
   );
 
   if (!profile) {
@@ -184,13 +205,14 @@ export function Categorize() {
     if (locked) return;
     const feedbackText = buildCategorizePhrase(current, cat);
     if (cat === current.category) {
+      setCorrectBasket(cat);
       markCorrect(current, {
         spokenText: feedbackText,
         hintText: feedbackText,
-        advanceDelayMs: settings.simpleMode ? 1100 : 1900,
+        advanceDelayMs: settings.simpleMode ? 750 : 1200,
       });
     } else {
-      const resetDelay = settings.simpleMode ? 1200 : 2100;
+      const resetDelay = settings.simpleMode ? 800 : 1250;
       setWrongBasket(cat);
       setWilted(true);
       markGentle({
@@ -236,13 +258,14 @@ export function Categorize() {
                     ? { opacity: [1, 0.45, 1], y: 0, filter: ['saturate(1)', 'saturate(0.4)', 'saturate(1)'] }
                     : { opacity: 1, y: 0 }
                 }
-                transition={{ duration: wilted ? 2 : 0.35, ease: 'easeOut' }}
+                transition={{ duration: wilted ? 1.2 : 0.25, ease: 'easeOut' }}
               >
                 <DraggableCard
                   id={current.id}
                   emoji={current.emoji}
                   wilted={wilted}
                   selected={cardSelected}
+                  state={feedback}
                   onSelect={() => setCardSelected(true)}
                 />
               </motion.div>
@@ -275,6 +298,7 @@ export function Categorize() {
                     title={cat.name}
                     emoji={cat.emoji}
                     color={cat.colors.ground}
+                    correct={correctBasket === id}
                     wrong={wrongBasket === id}
                     onSelect={() => tryBasket(id)}
                   />
