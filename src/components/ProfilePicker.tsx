@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CATEGORIES, type CategoryId } from '../data/categories';
-import { AVATAR_OPTIONS, DEFAULT_AVATAR } from '../data/avatars';
+import { AVATAR_OPTIONS, DEFAULT_AVATAR, resolveAvatarSrc } from '../data/avatars';
 import { useAppStore } from '../store/useAppStore';
 import { Avatar } from './Avatar';
 import { BigButton } from './BigButton';
@@ -129,7 +129,7 @@ export function ProfilePicker() {
                   aria-label={`Avatar: ${a.label}`}
                   title={a.label}
                 >
-                  <img src={a.src} alt="" aria-hidden="true" draggable={false} />
+                  <img src={resolveAvatarSrc(a.src)} alt="" aria-hidden="true" draggable={false} />
                 </button>
               ))}
             </div>
