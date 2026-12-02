@@ -214,42 +214,103 @@ export function OrchardBird() {
   );
 }
 
-/** Çiftlik köpeğiyle uyumlu tarzda dolaşan tarla kedisi SVG'si (sağa bakar). */
+/** Doğal 4-zamanlı yürüyüş için eklemli bacak ve kuyruk gruplarına sahip tarla köpeği SVG'si (sağa bakar). */
+export function OrchardDog() {
+  return (
+    <svg viewBox="0 0 120 100" className="orchard-critter__svg orchard-critter__svg--dog" aria-hidden="true">
+      {/* Uzak taraftaki bacaklar (sağ arka ve sağ ön) */}
+      <g className="critter-leg critter-leg--br">
+        <rect x="44" y="65" width="7" height="19" rx="3" fill="#9c6330" />
+        <rect x="44" y="80" width="7" height="6" rx="3" fill="#59371b" />
+      </g>
+      <g className="critter-leg critter-leg--fr">
+        <rect x="70" y="65" width="7" height="19" rx="3" fill="#9c6330" />
+        <rect x="70" y="80" width="7" height="6" rx="3" fill="#59371b" />
+      </g>
+
+      {/* Gövde, kuyruk ve baş (köpekte hafif sarkaç salınımı) */}
+      <g className="critter-body critter-body--dog">
+        <path className="critter-tail critter-tail--dog" d="M29 53c-8-7-11-15-9-23 5 4 9 8 11 14" fill="#b87a3f" />
+        <ellipse cx="55" cy="58" rx="26" ry="15.5" fill="#d99a5b" />
+        <ellipse cx="52" cy="61" rx="14" ry="8.5" fill="#eab77f" opacity="0.7" />
+        <rect x="63" y="46" width="18" height="6" rx="3" fill="#d94f3d" />
+        <circle cx="72" cy="52" r="3" fill="#f2c14e" />
+
+        <g className="critter-head critter-head--dog">
+          <circle cx="82" cy="44" r="14" fill="#d99a5b" />
+          <path className="critter-ear" d="M70 33c-7 2-9 12-4 19 3 4 8 3 8-2 0-6-1-11-4-17z" fill="#b87a3f" />
+          <ellipse cx="92" cy="51" rx="10" ry="8" fill="#f0d3b0" />
+          <ellipse cx="99" cy="49" rx="4" ry="3" fill="#3b2f2a" />
+          <circle cx="85" cy="41" r="2.2" fill="#3b2f2a" />
+          <circle cx="83" cy="40" r="0.8" fill="#fff" />
+          <path d="M92 57c2 3 5 3 7 0" stroke="#8a5533" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+          <path d="M94 63c2 4 7 4 9 0" stroke="#e8735f" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        </g>
+      </g>
+
+      {/* Yakın taraftaki bacaklar (sol arka ve sol ön) */}
+      <g className="critter-leg critter-leg--bl">
+        <rect x="36" y="66" width="7.5" height="20" rx="3" fill="#b87a3f" />
+        <rect x="36" y="81" width="7.5" height="6" rx="3" fill="#6b4423" />
+      </g>
+      <g className="critter-leg critter-leg--fl">
+        <rect x="62" y="66" width="7.5" height="20" rx="3" fill="#b87a3f" />
+        <rect x="62" y="81" width="7.5" height="6" rx="3" fill="#6b4423" />
+      </g>
+    </svg>
+  );
+}
+
+/** Düz ve sessiz adımlı ("direct-register") eklemli yürüyüşe sahip tarla kedisi SVG'si (sağa bakar). */
 export function OrchardCat() {
   return (
-    <svg viewBox="0 0 120 100" className="orchard-critter__svg" aria-hidden="true">
-      {/* Kuyruk */}
-      <path
-        d="M28 58c-12-8-14-22-6-28 5-3 9 1 6 6-4 7-2 15 4 19"
-        stroke="#E89A54"
-        strokeWidth="7"
-        strokeLinecap="round"
-        fill="none"
-      />
-      {/* Bacaklar */}
-      <rect x="38" y="68" width="7" height="19" rx="3.5" fill="#D9833C" />
-      <rect x="50" y="69" width="7" height="18" rx="3.5" fill="#D9833C" />
-      <rect x="64" y="69" width="7" height="18" rx="3.5" fill="#D9833C" />
-      <rect x="75" y="68" width="7" height="19" rx="3.5" fill="#D9833C" />
-      <ellipse cx="41.5" cy="87" rx="4.5" ry="2.5" fill="#FFF7EB" />
-      <ellipse cx="53.5" cy="87" rx="4.5" ry="2.5" fill="#FFF7EB" />
-      <ellipse cx="67.5" cy="87" rx="4.5" ry="2.5" fill="#FFF7EB" />
-      <ellipse cx="78.5" cy="87" rx="4.5" ry="2.5" fill="#FFF7EB" />
-      {/* Gövde & tekir çizgileri */}
-      <ellipse cx="58" cy="60" rx="23" ry="14" fill="#F2A663" />
-      <path d="M48 48v8M56 47v9M64 48v8" stroke="#C96F2B" strokeWidth="3" strokeLinecap="round" />
-      {/* Baş & kulaklar */}
-      <polygon points="73,37 78,21 87,32" fill="#F2A663" />
-      <polygon points="88,33 95,21 98,37" fill="#F2A663" />
-      <polygon points="76,34 79,25 84,32" fill="#F7B7C4" />
-      <polygon points="90,33 94,25 96,35" fill="#F7B7C4" />
-      <circle cx="85" cy="43" r="13.5" fill="#F2A663" />
-      <ellipse cx="89" cy="48" rx="7.5" ry="5.5" fill="#FFF7EB" />
-      <circle cx="82" cy="41" r="2.1" fill="#3B2F2A" />
-      <circle cx="92" cy="41" r="2.1" fill="#3B2F2A" />
-      <polygon points="87,45 89.5,48 84.5,48" fill="#F08090" />
-      {/* Bıyıklar */}
-      <path d="M76 47l-8-1M76 50l-8 2M98 47l8-1M98 50l8 2" stroke="#8A5533" strokeWidth="1.4" strokeLinecap="round" />
+    <svg viewBox="0 0 120 100" className="orchard-critter__svg orchard-critter__svg--cat" aria-hidden="true">
+      {/* Uzak taraftaki bacaklar (sağ arka ve sağ ön) */}
+      <g className="critter-leg critter-leg--br">
+        <rect x="46" y="66" width="6.5" height="20" rx="3" fill="#ba6b2c" />
+        <ellipse cx="49.2" cy="86" rx="4" ry="2.2" fill="#f2e6d5" />
+      </g>
+      <g className="critter-leg critter-leg--fr">
+        <rect x="72" y="66" width="6.5" height="20" rx="3" fill="#ba6b2c" />
+        <ellipse cx="75.2" cy="86" rx="4" ry="2.2" fill="#f2e6d5" />
+      </g>
+
+      {/* Gövde, denge kuyruğu ve sabit hizalı baş */}
+      <g className="critter-body critter-body--cat">
+        <path
+          className="critter-tail critter-tail--cat"
+          d="M34 57c-12-6-16-20-8-27 5-3 9 1 6 6-4 7-1 14 5 18"
+          stroke="#e89a54"
+          strokeWidth="6.5"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <ellipse cx="58" cy="59" rx="23.5" ry="13" fill="#f2a663" />
+        <path d="M48 48v8M56 47v9M64 48v8" stroke="#c96f2b" strokeWidth="3" strokeLinecap="round" />
+
+        <g className="critter-head critter-head--cat">
+          <polygon points="73,37 78,21 87,32" fill="#f2a663" />
+          <polygon points="88,33 95,21 98,37" fill="#f2a663" />
+          <polygon points="76,34 79,25 84,32" fill="#f7b7c4" />
+          <polygon points="90,33 94,25 96,35" fill="#f7b7c4" />
+          <circle cx="85" cy="43" r="13.5" fill="#f2a663" />
+          <ellipse cx="89" cy="48" rx="7.5" ry="5.5" fill="#fff7eb" />
+          <circle cx="82" cy="41" r="2.1" fill="#3b2f2a" />
+          <circle cx="92" cy="41" r="2.1" fill="#3b2f2a" />
+          <polygon points="87,45 89.5,48 84.5,48" fill="#f08090" />
+          <path d="M76 47l-8-1M76 50l-8 2M98 47l8-1M98 50l8 2" stroke="#8a5533" strokeWidth="1.4" strokeLinecap="round" />
+        </g>
+      </g>
+
+      {/* Yakın taraftaki bacaklar (sol arka ve sol ön) */}
+      <g className="critter-leg critter-leg--bl">
+        <rect x="38" y="67" width="7" height="20" rx="3.5" fill="#d9833c" />
+        <ellipse cx="41.5" cy="87" rx="4.5" ry="2.5" fill="#fff7eb" />
+      </g>
+      <g className="critter-leg critter-leg--fl">
+        <rect x="64" y="67" width="7" height="20" rx="3.5" fill="#d9833c" />
+        <ellipse cx="67.5" cy="87" rx="4.5" ry="2.5" fill="#fff7eb" />
+      </g>
     </svg>
   );
 }

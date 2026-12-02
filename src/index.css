@@ -3482,7 +3482,7 @@ ul {
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.14));
 }
 
-/* Aralarda bazen dolaşıp bostan başında bekleyen köpek ve kedi */
+/* Aralarda bostan kenarlarında doğal 4-zamanlı yürüyüşle gezip bekleyen köpek ve kedi */
 .orchard-critter {
   position: absolute;
   z-index: 5;
@@ -3502,19 +3502,138 @@ ul {
   height: 100%;
   display: block;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.16));
-  animation: orchardCritterStep 0.52s ease-in-out infinite alternate;
 }
 
-.orchard-critter.is-resting .orchard-critter__svg {
+/* 4-zamanlı yanal yürüyüş: Sol Arka → Sol Ön → Sağ Arka → Sağ Ön */
+.critter-leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+.orchard-critter__svg--dog .critter-leg {
+  animation: dogWalkStep 0.84s ease-in-out infinite;
+}
+
+.orchard-critter__svg--dog .critter-leg--bl {
+  animation-delay: 0s;
+}
+
+.orchard-critter__svg--dog .critter-leg--fl {
+  animation-delay: -0.21s;
+}
+
+.orchard-critter__svg--dog .critter-leg--br {
+  animation-delay: -0.42s;
+}
+
+.orchard-critter__svg--dog .critter-leg--fr {
+  animation-delay: -0.63s;
+}
+
+.orchard-critter__svg--cat .critter-leg {
+  animation: catWalkStep 0.96s ease-in-out infinite;
+}
+
+.orchard-critter__svg--cat .critter-leg--bl {
+  animation-delay: 0s;
+}
+
+.orchard-critter__svg--cat .critter-leg--fl {
+  animation-delay: -0.24s;
+}
+
+.orchard-critter__svg--cat .critter-leg--br {
+  animation-delay: -0.48s;
+}
+
+.orchard-critter__svg--cat .critter-leg--fr {
+  animation-delay: -0.72s;
+}
+
+/* Köpek: hafif sarkaç gövde ve baş salınımı + neşeli kuyruk sallama */
+.critter-body--dog {
+  animation: dogBodyPendulum 0.42s ease-in-out infinite alternate;
+}
+
+.critter-head--dog {
+  transform-box: fill-box;
+  transform-origin: 30% 70%;
+  animation: dogHeadBob 0.42s ease-in-out infinite alternate;
+}
+
+.critter-tail--dog {
+  transform-box: fill-box;
+  transform-origin: 90% 90%;
+  animation: dogTailWag 0.36s ease-in-out infinite alternate;
+}
+
+/* Kedi: düz ve sabit gövde/baş (sarkaçsız süzülme) + denge kuyruğu salınımı */
+.critter-tail--cat {
+  transform-box: fill-box;
+  transform-origin: 90% 90%;
+  animation: catTailBalance 1.2s ease-in-out infinite alternate;
+}
+
+/* Bostan kenarında durunca bacak ve gövde durur, sadece kuyruk hafifçe sallanır */
+.orchard-critter.is-resting .critter-leg,
+.orchard-critter.is-resting .critter-body--dog,
+.orchard-critter.is-resting .critter-head--dog {
   animation: none;
 }
 
-@keyframes orchardCritterStep {
+@keyframes dogWalkStep {
+  0%,
+  100% {
+    transform: rotate(-14deg) translateY(0);
+  }
+  50% {
+    transform: rotate(15deg) translateY(-1.8px);
+  }
+}
+
+@keyframes catWalkStep {
+  0%,
+  100% {
+    transform: rotate(-16deg) translateY(0);
+  }
+  50% {
+    transform: rotate(16deg) translateY(-1.2px);
+  }
+}
+
+@keyframes dogBodyPendulum {
   from {
-    transform: translateY(0) rotate(-1deg);
+    transform: translateY(0);
   }
   to {
-    transform: translateY(-2.5px) rotate(1deg);
+    transform: translateY(-1.8px);
+  }
+}
+
+@keyframes dogHeadBob {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes dogTailWag {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes catTailBalance {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
   }
 }
 

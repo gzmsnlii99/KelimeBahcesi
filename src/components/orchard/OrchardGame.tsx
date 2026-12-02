@@ -29,12 +29,12 @@ import { playApplause, playSoftTone, speak } from '../../lib/speech';
 import { selectActiveProfile, useAppStore } from '../../store/useAppStore';
 import { BigButton } from '../BigButton';
 import { ConfettiBurst } from '../ConfettiBurst';
-import { Dog } from '../farm/FarmAnimalArt';
 import { WordArt } from '../WordArt';
 import {
   BostanBedArt,
   OrchardBird,
   OrchardCat,
+  OrchardDog,
   OrchardFarmer,
   OrchardScarecrow,
   OrchardTerrain,
@@ -75,20 +75,32 @@ const BIRD_ROUTES: MotionWaypoint[][] = [
   ],
 ];
 
+// Bostanların içine girmeden yalnızca kenarlardaki yollar ve çim sınırları boyunca gezer.
+// Üst sıra bostanlar: y = 25%..51%, Alt sıra: y = 62%..87% (x = 8%..92%).
+// Güvenli kenar şeritleri: orta yol (top: 56%), alt yol (top: 91%), sol/sağ yol kenarı (left: 4.5% / 95%), üst kenar (top: 26%).
 const CRITTER_ROUTES: MotionWaypoint[][] = [
   [
-    { left: '-10%', top: '55%', facing: 1, moveMs: 0, pauseMs: 50 },
-    { left: '29%', top: '48%', facing: 1, moveMs: 3600, pauseMs: 2600 },
-    { left: '50%', top: '64%', facing: 1, moveMs: 3200, pauseMs: 2400 },
-    { left: '72%', top: '55%', facing: 1, moveMs: 3000, pauseMs: 1800 },
-    { left: '112%', top: '55%', facing: 1, moveMs: 3600, pauseMs: 0 },
+    { left: '-10%', top: '56%', facing: 1, moveMs: 0, pauseMs: 50 },
+    { left: '19%', top: '56%', facing: 1, moveMs: 3200, pauseMs: 2500 },
+    { left: '49%', top: '56%', facing: 1, moveMs: 3400, pauseMs: 2200 },
+    { left: '78%', top: '56%', facing: 1, moveMs: 3200, pauseMs: 2000 },
+    { left: '112%', top: '56%', facing: 1, moveMs: 3400, pauseMs: 0 },
   ],
   [
-    { left: '112%', top: '88%', facing: -1, moveMs: 0, pauseMs: 50 },
-    { left: '71%', top: '76%', facing: -1, moveMs: 3800, pauseMs: 2500 },
-    { left: '49%', top: '56%', facing: -1, moveMs: 3400, pauseMs: 2400 },
-    { left: '28%', top: '48%', facing: -1, moveMs: 3200, pauseMs: 2000 },
-    { left: '-10%', top: '55%', facing: -1, moveMs: 3600, pauseMs: 0 },
+    { left: '112%', top: '91%', facing: -1, moveMs: 0, pauseMs: 50 },
+    { left: '72%', top: '91%', facing: -1, moveMs: 3600, pauseMs: 2400 },
+    { left: '30%', top: '91%', facing: -1, moveMs: 3800, pauseMs: 2200 },
+    { left: '4.5%', top: '91%', facing: -1, moveMs: 3000, pauseMs: 600 },
+    { left: '4.5%', top: '56%', facing: 1, moveMs: 2800, pauseMs: 1200 },
+    { left: '-10%', top: '56%', facing: -1, moveMs: 2000, pauseMs: 0 },
+  ],
+  [
+    { left: '-10%', top: '26%', facing: 1, moveMs: 0, pauseMs: 50 },
+    { left: '28%', top: '26%', facing: 1, moveMs: 3600, pauseMs: 2400 },
+    { left: '66%', top: '26%', facing: 1, moveMs: 3800, pauseMs: 2200 },
+    { left: '95%', top: '26%', facing: 1, moveMs: 3000, pauseMs: 600 },
+    { left: '95%', top: '56%', facing: -1, moveMs: 2800, pauseMs: 1200 },
+    { left: '112%', top: '56%', facing: 1, moveMs: 2000, pauseMs: 0 },
   ],
 ];
 
@@ -875,7 +887,7 @@ export function OrchardGame() {
                   style={{ transform: critter.facing === 1 ? undefined : 'scaleX(-1)' }}
                 >
                   {critter.kind === 'dog' ? (
-                    <Dog className="orchard-critter__svg" />
+                    <OrchardDog />
                   ) : (
                     <OrchardCat />
                   )}
