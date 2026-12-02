@@ -27,7 +27,7 @@ import {
   type OrchardState,
 } from '../../data/orchard';
 import type { Word } from '../../data/words';
-import { playApplause, playSoftTone, speak } from '../../lib/speech';
+import { playApplause, playSoftTone, prefetchSpeech, speak } from '../../lib/speech';
 import { selectActiveProfile, useAppStore } from '../../store/useAppStore';
 import { BigButton } from '../BigButton';
 import { ConfettiBurst } from '../ConfettiBurst';
@@ -156,77 +156,139 @@ interface FarmerSegment {
   walking: boolean;
 }
 
+interface FarmerMotionState {
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  startAt: number;
+  durationMs: number;
+}
+
+function createStaticFarmerMotion(x: number, y: number): FarmerMotionState {
+  return { fromX: x, fromY: y, toX: x, toY: y, startAt: 0, durationMs: 0 };
+}
+
+function readFarmerCoord(motion: FarmerMotionState): { x: number; y: number } {
+  if (motion.durationMs <= 0) return { x: motion.toX, y: motion.toY };
+  const ratio = Math.max(0, Math.min(1, (Date.now() - motion.startAt) / motion.durationMs));
+  return {
+    x: motion.fromX + (motion.toX - motion.fromX) * ratio,
+    y: motion.fromY + (motion.toY - motion.fromY) * ratio,
+  };
+}
+
+function advanceFarmerMotion(
+  prev: FarmerMotionState,
+  seg: FarmerSegment,
+): FarmerMotionState {
+  return {
+    fromX: prev.toX,
+    fromY: prev.toY,
+    toX: seg.x,
+    toY: seg.y,
+    startAt: Date.now(),
+    durationMs: seg.moveMs,
+  };
+}
+
 /**
- * Çiftçiyi çimenlere basmadan yalnızca orta, sol ve alt toprak traktör yolları üzerinden
- * hedef bostanın ön kenarına götürüp aynı yoldan geri döndüren adım rotası.
+ * Çiftçiyi çimenlere basmadan yalnızca orta, sol ve alt toprak toprak yolları üzerinden
+ * mevcut konumundan (`fromPos`) hedef bostanın ön kenarına götürüp eve döndüren adım rotası.
  */
 function buildFarmerRoadRoute(
+  fromPos: { x: number; y: number },
   plotIndex: number,
   simpleMode: boolean,
 ): { outbound: FarmerSegment[]; inbound: FarmerSegment[] } {
   const col = plotIndex % 4;
   const row = Math.floor(plotIndex / 4);
   const targetX = 18.5 + col * 21;
-  const roadY = row === 0 ? 57.5 : 91.5;
+  const targetRoadY = row === 0 ? 57.5 : 91.5;
   const bedEdgeY = row === 0 ? 55.2 : 89.2;
   const msPerUnit = simpleMode ? 9 : 50;
-  const dur = (dx: number, dy: number) => Math.max(simpleMode ? 100 : 420, Math.round((dx + dy) * msPerUnit));
+  const dur = (dx: number, dy: number) =>
+    Math.max(simpleMode ? 80 : 320, Math.round((Math.abs(dx) + Math.abs(dy)) * msPerUnit));
 
-  if (row === 0) {
-    return {
-      outbound: [
-        { x: targetX, y: roadY, facing: 1, moveMs: dur(targetX - FARMER_HOME.x, 0), walking: true },
-        { x: targetX, y: bedEdgeY, facing: 1, moveMs: simpleMode ? 90 : 280, walking: true },
-      ],
-      inbound: [
-        { x: targetX, y: roadY, facing: -1, moveMs: simpleMode ? 90 : 280, walking: true },
-        {
-          x: FARMER_HOME.x,
-          y: FARMER_HOME.y,
-          facing: -1,
-          moveMs: dur(targetX - FARMER_HOME.x, 0),
-          walking: true,
-        },
-      ],
-    };
+  const outbound: FarmerSegment[] = [];
+  let curX = fromPos.x;
+  let curY = fromPos.y;
+
+  const pushStep = (nx: number, ny: number, forcedFacing?: 1 | -1, fixedMs?: number) => {
+    const dx = nx - curX;
+    const dy = ny - curY;
+    if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) return;
+    const facing: 1 | -1 = forcedFacing ?? (dx < -0.05 ? -1 : 1);
+    outbound.push({
+      x: nx,
+      y: ny,
+      facing,
+      moveMs: fixedMs ?? dur(dx, dy),
+      walking: true,
+    });
+    curX = nx;
+    curY = ny;
+  };
+
+  // Bostan kenarındaysa önce düz toprak yola in/çık.
+  if (Math.abs(curY - 55.2) < 1.5 && curX > FARMER_HOME.x + 1) {
+    pushStep(curX, 57.5, curX > targetX ? -1 : 1, simpleMode ? 80 : 240);
+  } else if (Math.abs(curY - 89.2) < 1.5 && curX > FARMER_HOME.x + 1) {
+    pushStep(curX, 91.5, curX > targetX ? -1 : 1, simpleMode ? 80 : 240);
   }
 
-  return {
-    outbound: [
-      {
-        x: FARMER_HOME.x,
-        y: roadY,
-        facing: 1,
-        moveMs: dur(0, roadY - FARMER_HOME.y),
-        walking: true,
-      },
-      {
-        x: targetX,
-        y: roadY,
-        facing: 1,
-        moveMs: dur(targetX - FARMER_HOME.x, 0),
-        walking: true,
-      },
-      { x: targetX, y: bedEdgeY, facing: 1, moveMs: simpleMode ? 90 : 280, walking: true },
-    ],
-    inbound: [
-      { x: targetX, y: roadY, facing: -1, moveMs: simpleMode ? 90 : 280, walking: true },
-      {
-        x: FARMER_HOME.x,
-        y: roadY,
-        facing: -1,
-        moveMs: dur(targetX - FARMER_HOME.x, 0),
-        walking: true,
-      },
-      {
-        x: FARMER_HOME.x,
-        y: FARMER_HOME.y,
-        facing: 1,
-        moveMs: dur(0, roadY - FARMER_HOME.y),
-        walking: true,
-      },
-    ],
-  };
+  const onVerticalConnector =
+    Math.abs(curX - FARMER_HOME.x) < 0.8 && curY > 58 && curY < 91;
+
+  if (onVerticalConnector) {
+    pushStep(FARMER_HOME.x, targetRoadY, 1);
+  } else if (curY < 74 && targetRoadY > 74) {
+    // Orta yoldan alt yola geçiş: yalnızca sol bağlantı yolunu kullan.
+    pushStep(FARMER_HOME.x, 57.5, -1);
+    pushStep(FARMER_HOME.x, 91.5, 1);
+  } else if (curY >= 74 && targetRoadY < 74) {
+    // Alt yoldan orta yola geçiş: yalnızca sol bağlantı yolunu kullan.
+    pushStep(FARMER_HOME.x, 91.5, -1);
+    pushStep(FARMER_HOME.x, 57.5, 1);
+  } else {
+    // Aynı yatay yol eksenine oturt.
+    pushStep(curX, targetRoadY);
+  }
+
+  pushStep(targetX, targetRoadY);
+  pushStep(targetX, bedEdgeY, 1, simpleMode ? 90 : 280);
+
+  const inbound: FarmerSegment[] =
+    row === 0
+      ? [
+          { x: targetX, y: 57.5, facing: -1, moveMs: simpleMode ? 90 : 280, walking: true },
+          {
+            x: FARMER_HOME.x,
+            y: FARMER_HOME.y,
+            facing: -1,
+            moveMs: dur(targetX - FARMER_HOME.x, 0),
+            walking: true,
+          },
+        ]
+      : [
+          { x: targetX, y: 91.5, facing: -1, moveMs: simpleMode ? 90 : 280, walking: true },
+          {
+            x: FARMER_HOME.x,
+            y: 91.5,
+            facing: -1,
+            moveMs: dur(targetX - FARMER_HOME.x, 0),
+            walking: true,
+          },
+          {
+            x: FARMER_HOME.x,
+            y: FARMER_HOME.y,
+            facing: 1,
+            moveMs: dur(0, 91.5 - FARMER_HOME.y),
+            walking: true,
+          },
+        ];
+
+  return { outbound, inbound };
 }
 
 /** Sürüklenebilir (veya dokunularak seçilebilir) tarla aracı kartı. */
@@ -430,6 +492,7 @@ export function OrchardGame() {
   const [selectedTool, setSelectedTool] = useState<ToolId | null>(null);
 
   const [farmerAction, setFarmerAction] = useState<FarmerAction>('idle');
+  const [farmerPlanting, setFarmerPlanting] = useState(false);
   const [farmerPos, setFarmerPos] = useState<{ left: string; top: string }>({
     left: `${FARMER_HOME.x}%`,
     top: `${FARMER_HOME.y}%`,
@@ -460,6 +523,9 @@ export function OrchardGame() {
 
   const farmerTimersRef = useRef<number[]>([]);
   const actionTimersRef = useRef<number[]>([]);
+  const farmerMotionRef = useRef<FarmerMotionState>(
+    createStaticFarmerMotion(FARMER_HOME.x, FARMER_HOME.y),
+  );
   const harvestQueueRef = useRef<number[]>([]);
   const tractorBusyRef = useRef(false);
   const tractorPlotRef = useRef<number | null>(null);
@@ -654,8 +720,8 @@ export function OrchardGame() {
     actionTimersRef.current.push(id);
   };
 
-  const say = (text: string) => {
-    speak(text, { volume: settings.volume, enabled: settings.soundEnabled });
+  const say = (text: string, rate?: number) => {
+    speak(text, { volume: settings.volume, enabled: settings.soundEnabled, rate });
   };
 
   const isPlotWaterable = (plot: OrchardPlot) =>
@@ -677,8 +743,9 @@ export function OrchardGame() {
       return a.level - b.level;
     });
 
-  /** Çiftçi yalnızca toprak traktör yollarından yavaşça bostan kenarına yürür, eker ve yoldan geri döner. */
+  /** Çiftçi yalnızca toprak yollardan hedef bostana yürüyüp eker; ekim biter bitmez tohumlar tekrar açılır. */
   const handleSeedTap = (word: Word) => {
+    if (farmerPlanting) return;
     if (!unlockedSeedIds.has(word.id)) {
       const hintText = `${word.text} tohumu için Oyna'da bu kelimeyi öğren!`;
       setNote(`🔒 ${hintText}`);
@@ -701,24 +768,37 @@ export function OrchardGame() {
     setSelectedTool(null);
     clearFarmerTimers();
 
-    const { outbound, inbound } = buildFarmerRoadRoute(target.index, settings.simpleMode);
-    const plantPauseMs = settings.simpleMode ? 120 : 380;
+    const startCoord = readFarmerCoord(farmerMotionRef.current);
+    const { outbound, inbound } = buildFarmerRoadRoute(
+      startCoord,
+      target.index,
+      settings.simpleMode,
+    );
+    const plantPauseMs = settings.simpleMode ? 110 : 280;
 
+    setFarmerPlanting(true);
     setFarmerAction('plant');
-    setFarmerPos({ left: `${FARMER_HOME.x}%`, top: `${FARMER_HOME.y}%` });
+    farmerMotionRef.current = createStaticFarmerMotion(startCoord.x, startCoord.y);
+    setFarmerPos({ left: `${startCoord.x}%`, top: `${startCoord.y}%` });
     setNote(`🚶 Çiftçi yoldan ${word.text} bostanına yürüyor...`);
 
-    let elapsed = 20;
-    for (const seg of outbound) {
-      const at = elapsed;
-      scheduleFarmer(() => {
-        setFarmerFacing(seg.facing);
-        setFarmerRunning(seg.walking);
-        setFarmerMoveMs(seg.moveMs);
-        setFarmerPos({ left: `${seg.x}%`, top: `${seg.y}%` });
-      }, at);
-      elapsed += seg.moveMs;
-    }
+    const scheduleSegments = (segments: FarmerSegment[], initialElapsed: number) => {
+      let t = initialElapsed;
+      for (const seg of segments) {
+        const at = t;
+        scheduleFarmer(() => {
+          farmerMotionRef.current = advanceFarmerMotion(farmerMotionRef.current, seg);
+          setFarmerFacing(seg.facing);
+          setFarmerRunning(seg.walking);
+          setFarmerMoveMs(seg.moveMs);
+          setFarmerPos({ left: `${seg.x}%`, top: `${seg.y}%` });
+        }, at);
+        t += seg.moveMs;
+      }
+      return t;
+    };
+
+    let elapsed = scheduleSegments(outbound, 20);
 
     scheduleFarmer(() => {
       setFarmerRunning(false);
@@ -730,16 +810,12 @@ export function OrchardGame() {
     }, elapsed);
 
     elapsed += plantPauseMs;
-    for (const seg of inbound) {
-      const at = elapsed;
-      scheduleFarmer(() => {
-        setFarmerFacing(seg.facing);
-        setFarmerRunning(seg.walking);
-        setFarmerMoveMs(seg.moveMs);
-        setFarmerPos({ left: `${seg.x}%`, top: `${seg.y}%` });
-      }, at);
-      elapsed += seg.moveMs;
-    }
+    scheduleFarmer(() => {
+      // Ekim biter bitmez diğer meyve ve sebze tuşlarını tekrar aktifleştir.
+      setFarmerPlanting(false);
+    }, elapsed);
+
+    elapsed = scheduleSegments(inbound, elapsed);
 
     scheduleFarmer(() => {
       setFarmerRunning(false);
@@ -819,9 +895,17 @@ export function OrchardGame() {
     const col = plot.index % 4;
     const row = Math.floor(plot.index / 4);
     const enterMs = settings.simpleMode ? 320 : 1800;
-    const voiceDelayAfterApplauseMs = settings.simpleMode ? 200 : 620;
-    const loadMs = settings.simpleMode ? 760 : 3500;
-    const departMs = settings.simpleMode ? 1200 : 5300;
+    const voiceDelayAfterApplauseMs = settings.simpleMode ? 160 : 420;
+    const loadMs = settings.simpleMode ? 760 : 3200;
+    const departMs = settings.simpleMode ? 1200 : 5000;
+    const harvestTtsRate = 1.04;
+    // Nokta veya ünlem olmadan tek akışta okunsun ki "toplandı" ile "kasaya yüklendi" arasında duraksama olmasın.
+    const harvestPhrase = `${word.text} toplandı kasaya yüklendi`;
+
+    prefetchSpeech([harvestPhrase], {
+      rate: harvestTtsRate,
+      enabled: settings.soundEnabled,
+    });
 
     scheduleAction(() => {
       setCargoWords([word]);
@@ -834,10 +918,10 @@ export function OrchardGame() {
       if (settings.soundEnabled) playApplause(settings.volume);
       harvestOrchardPlots(profile.id, [plot.index]);
       setWateredInVisit((prev) => prev.filter((i) => i !== plot.index));
-      setNote(`📦 ${word.text} toplandı! Kasaya yüklendi!`);
+      setNote(`📦 ${word.text} toplandı, kasaya yüklendi!`);
 
       scheduleAction(() => {
-        say(`${word.text} toplandı! Kasaya yüklendi.`);
+        say(harvestPhrase, harvestTtsRate);
       }, voiceDelayAfterApplauseMs);
     }, enterMs);
 
@@ -882,6 +966,10 @@ export function OrchardGame() {
       }
       harvestQueueRef.current = [...harvestQueueRef.current, plot.index];
       setHarvestQueue(harvestQueueRef.current);
+      prefetchSpeech([`${word.text} toplandı kasaya yüklendi`], {
+        rate: 1.04,
+        enabled: settings.soundEnabled,
+      });
       if (settings.soundEnabled) playSoftTone('click', settings.volume);
       setNote(
         `🚜 ${word.text} hasat sırasına alındı (#${harvestQueueRef.current.length})! Başka olgun bostan da sürükleyebilirsin.`,
@@ -1245,18 +1333,31 @@ export function OrchardGame() {
           <div className="orchard-seeds">
             {filteredSeeds.map((w) => {
               const unlocked = unlockedSeedIds.has(w.id);
+              const seedDisabled = farmerPlanting;
               return (
                 <motion.button
                   key={w.id}
                   type="button"
-                  className={`orchard-seed ${unlocked ? 'is-unlocked' : 'is-locked'}`}
+                  disabled={seedDisabled}
+                  className={[
+                    'orchard-seed',
+                    unlocked ? 'is-unlocked' : 'is-locked',
+                    seedDisabled ? 'is-busy-disabled' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                   onClick={() => handleSeedTap(w)}
+                  aria-disabled={seedDisabled || !unlocked}
                   aria-label={
                     unlocked
                       ? `${w.text} tohumu ek`
                       : `${w.text} kilitli — Oyna'da öğrenince açılır`
                   }
-                  whileTap={unlocked && !settings.simpleMode ? { scale: 0.94 } : undefined}
+                  whileTap={
+                    unlocked && !seedDisabled && !settings.simpleMode
+                      ? { scale: 0.94 }
+                      : undefined
+                  }
                 >
                   <span className="orchard-seed__art" aria-hidden="true">
                     <WordArt wordId={w.id} emoji={w.emoji} />

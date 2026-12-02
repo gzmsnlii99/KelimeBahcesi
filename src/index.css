@@ -4149,6 +4149,13 @@ ul {
   filter: grayscale(0.45);
 }
 
+.orchard-seed.is-busy-disabled {
+  opacity: 0.48;
+  filter: grayscale(0.28);
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .orchard-seed__art {
   font-size: 2rem;
   line-height: 1;
