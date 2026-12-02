@@ -4,7 +4,7 @@ import { WordArt } from '../WordArt';
 
 export type FarmerAction = 'idle' | 'plant' | 'water' | 'harvest';
 
-/** Tarla sahnesinin bütüncül arka planı: gökyüzü, uzak tepeler, çit, çayır ve traktör yolları. */
+/** Tarla sahnesinin bütüncül zemini: gökyüzü, uzak tepeler, ufuk çiti, çayır ve yumuşak kıvrımlı traktör yolları. */
 export function OrchardTerrain() {
   return (
     <svg
@@ -26,24 +26,18 @@ export function OrchardTerrain() {
           <stop offset="1" stopColor="#72bd5a" />
         </linearGradient>
         <linearGradient id="orchard-road" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e7c694" />
-          <stop offset="0.5" stopColor="#d9b27a" />
-          <stop offset="1" stopColor="#c99c62" />
+          <stop offset="0" stopColor="#e6c493" />
+          <stop offset="0.5" stopColor="#d8b077" />
+          <stop offset="1" stopColor="#c79b5f" />
         </linearGradient>
       </defs>
 
-      {/* Gökyüzü (yalnızca üst %22) */}
+      {/* Gökyüzü */}
       <rect width="1600" height="1000" fill="url(#orchard-sky)" />
 
-      {/* Güneş ve bulutlar */}
-      <circle cx="1470" cy="86" r="46" fill="#ffd864" opacity="0.95" />
-      <circle cx="1470" cy="86" r="64" fill="#ffe899" opacity="0.35" />
-      <g fill="#ffffff" opacity="0.88">
-        <ellipse cx="260" cy="88" rx="70" ry="22" />
-        <ellipse cx="305" cy="78" rx="44" ry="20" />
-        <ellipse cx="890" cy="108" rx="58" ry="18" />
-        <ellipse cx="928" cy="98" rx="34" ry="16" />
-      </g>
+      {/* Güneş */}
+      <circle cx="1475" cy="84" r="46" fill="#ffd864" opacity="0.95" />
+      <circle cx="1475" cy="84" r="64" fill="#ffe899" opacity="0.35" />
 
       {/* Uzak tepeler */}
       <path
@@ -51,34 +45,34 @@ export function OrchardTerrain() {
         fill="#cdeeb8"
       />
 
-      {/* Ana yeşil tarla zemini (y=215'ten en alta kadar) */}
+      {/* Ana yeşil tarla zemini (y=215'ten en alta) */}
       <path
-        d="M0 222 Q 400 198 820 218 T 1600 212 V 1000 H 0 Z"
+        d="M0 220 Q 400 198 800 214 T 1600 212 V 1000 H 0 Z"
         fill="url(#orchard-meadow)"
       />
 
-      {/* Çayır ton geçişleri */}
-      <g fill="#84cb6c" opacity="0.45">
-        <ellipse cx="320" cy="390" rx="260" ry="60" />
-        <ellipse cx="1220" cy="390" rx="280" ry="65" />
-        <ellipse cx="480" cy="740" rx="320" ry="70" />
-        <ellipse cx="1180" cy="740" rx="290" ry="65" />
+      {/* Yumuşak çayır gölgeleri (simetrik merkezlenmiş) */}
+      <g fill="#84cb6c" opacity="0.42">
+        <ellipse cx="420" cy="390" rx="260" ry="60" />
+        <ellipse cx="1180" cy="390" rx="260" ry="60" />
+        <ellipse cx="440" cy="735" rx="280" ry="64" />
+        <ellipse cx="1160" cy="735" rx="280" ry="64" />
       </g>
 
-      {/* Arka plan ağaçları & küçük kulübe (ufukta, bostanların üstünde) */}
-      <g transform="translate(86 112)">
+      {/* Arka plan ağacı ve küçük tarla kulübesi */}
+      <g transform="translate(84 110)">
         <rect x="26" y="64" width="14" height="44" rx="4" fill="#9a6944" />
         <circle cx="33" cy="52" r="34" fill="#68b658" />
         <circle cx="16" cy="58" r="22" fill="#78c766" />
         <circle cx="50" cy="58" r="22" fill="#5aa84c" />
       </g>
-      <g transform="translate(1335 120)">
+      <g transform="translate(1330 118)">
         <rect x="16" y="42" width="76" height="54" rx="5" fill="#e9d2b0" stroke="#b38458" strokeWidth="4" />
         <path d="M6 46 L54 14 L102 46 Z" fill="#c95b42" stroke="#8f3b28" strokeWidth="4" strokeLinejoin="round" />
         <rect x="42" y="60" width="24" height="36" rx="3" fill="#9c6b45" />
       </g>
 
-      {/* Ufuk boyunca ahşap tarla çiti (y=198..236 — bostanların üstünde kalır) */}
+      {/* Ufuk boyunca ahşap çit */}
       <g fill="#c99a63" stroke="#9e6d42" strokeWidth="3">
         <rect x="0" y="206" width="1600" height="8" />
         <rect x="0" y="224" width="1600" height="8" />
@@ -87,45 +81,157 @@ export function OrchardTerrain() {
         ))}
       </g>
 
-      {/* Bağlantılı toprak traktör yolları: sol giriş + bostan sıraları arası ana yol + alt yol */}
-      {/* Sol bağlantı dikey traktör yolu */}
+      {/* Doğal kıvrımlı bağlantılı traktör yolu ağı */}
+      {/* 1) Yol kenarı yumuşak toprak gölgesi */}
       <path
-        d="M52 542 C52 518 96 518 118 540 L118 920 C118 946 52 946 52 920 Z"
+        d="M0 532 Q 400 520 800 532 T 1600 528 V 604 Q 1200 612 800 602 T 0 606 Z"
+        fill="#74b659"
+        opacity="0.45"
+        transform="translate(0 5)"
+      />
+      {/* Orta traktör yolu (bostanların arasından geçer) */}
+      <path
+        d="M0 530 Q 400 518 800 530 T 1600 526 V 598 Q 1200 606 800 596 T 0 600 Z"
         fill="url(#orchard-road)"
       />
-      {/* 1. ve 2. bostan sırası arasındaki yatay ana traktör yolu */}
+      {/* Sol kıvrımlı bağlantı kolu (orta yoldan alt yola yumuşak dönüş) */}
       <path
-        d="M0 532 Q 400 524 800 530 T 1600 526 V 604 Q 1200 610 800 606 T 0 608 Z"
+        d="M14 554 C64 554 96 588 96 644 V 836 C96 892 64 926 14 926 H 0 V 872 C34 872 48 854 48 820 V 660 C48 626 34 598 0 598 V 554 Z"
         fill="url(#orchard-road)"
       />
-      {/* En alttaki yatay traktör yolu */}
+      {/* Sağ kıvrımlı bağlantı kolu */}
       <path
-        d="M0 868 Q 420 860 820 866 T 1600 862 V 964 H 0 Z"
+        d="M1586 554 C1536 554 1504 588 1504 644 V 836 C1504 892 1536 926 1586 926 H 1600 V 872 C1566 872 1552 854 1552 820 V 660 C1552 626 1566 598 1600 598 V 554 Z"
+        fill="url(#orchard-road)"
+      />
+      {/* Alt traktör yolu */}
+      <path
+        d="M0 874 Q 400 864 800 874 T 1600 870 V 956 Q 1200 964 800 956 T 0 958 Z"
         fill="url(#orchard-road)"
       />
 
-      {/* Yol kenarı yumuşak toprak-çimen geçişi ve traktör tekerlek izleri */}
-      <g stroke="#b68750" strokeWidth="4" opacity="0.45" fill="none" strokeDasharray="24 16">
-        <path d="M0 554 Q 400 548 800 554 T 1600 550" />
-        <path d="M0 584 Q 400 578 800 584 T 1600 580" />
-        <path d="M0 900 Q 420 894 820 900 T 1600 896" />
-        <path d="M0 932 Q 420 926 820 932 T 1600 928" />
+      {/* Kesiksiz doğal teker izleri ve yol çakılları */}
+      <g stroke="#b68750" strokeWidth="4" opacity="0.32" fill="none">
+        <path d="M0 552 Q 400 540 800 552 T 1600 548" />
+        <path d="M0 578 Q 400 568 800 578 T 1600 574" />
+        <path d="M0 902 Q 400 892 800 902 T 1600 898" />
+        <path d="M0 928 Q 400 920 800 928 T 1600 924" />
+      </g>
+      <g fill="#ba8d56" opacity="0.45">
+        <ellipse cx="260" cy="564" rx="7" ry="3.5" />
+        <ellipse cx="640" cy="544" rx="6" ry="3" />
+        <ellipse cx="1010" cy="586" rx="8" ry="3.5" />
+        <ellipse cx="1340" cy="560" rx="6" ry="3" />
+        <ellipse cx="440" cy="914" rx="7" ry="3.5" />
+        <ellipse cx="920" cy="888" rx="6" ry="3" />
+        <ellipse cx="1230" cy="940" rx="8" ry="3.5" />
       </g>
 
-      {/* Çim tutamları ve minik papatyalar (yol ve çayır kenarlarında) */}
+      {/* Çim tutamları ve çiçekler */}
       <g stroke="#59a64d" strokeWidth="4" strokeLinecap="round" fill="none">
-        <path d="M180 284v-14M188 284v-18M196 284v-11" />
-        <path d="M1420 296v-14M1428 296v-18M1436 296v-11" />
-        <path d="M210 854v-14M218 854v-18M1360 854v-14M1368 854v-17" />
+        <path d="M170 286v-14M178 286v-18M186 286v-11" />
+        <path d="M1414 290v-14M1422 290v-18M1430 290v-11" />
+        <path d="M220 854v-14M228 854v-18M1370 854v-14M1378 854v-17" />
       </g>
       <g>
-        <circle cx="164" cy="288" r="5" fill="#fff7d6" />
-        <circle cx="164" cy="288" r="2.2" fill="#f4b942" />
-        <circle cx="1454" cy="300" r="5" fill="#fff7d6" />
-        <circle cx="1454" cy="300" r="2.2" fill="#f4b942" />
-        <circle cx="1390" cy="848" r="5" fill="#ffd8e4" />
-        <circle cx="1390" cy="848" r="2.2" fill="#f4b942" />
+        <circle cx="154" cy="290" r="5" fill="#fff7d6" />
+        <circle cx="154" cy="290" r="2.2" fill="#f4b942" />
+        <circle cx="1446" cy="294" r="5" fill="#fff7d6" />
+        <circle cx="1446" cy="294" r="2.2" fill="#f4b942" />
+        <circle cx="1396" cy="848" r="5" fill="#ffd8e4" />
+        <circle cx="1396" cy="848" r="2.2" fill="#f4b942" />
       </g>
+    </svg>
+  );
+}
+
+/** Bostanların yanında nöbet tutan neşeli korkuluk. */
+export function OrchardScarecrow() {
+  return (
+    <svg viewBox="0 0 96 124" className="orchard-scarecrow__svg" aria-hidden="true">
+      <ellipse cx="48" cy="116" rx="18" ry="5" fill="#4A7A3A" opacity="0.28" />
+      {/* Ahşap direk ve çapraz kol sopası */}
+      <rect x="44" y="34" width="8" height="82" rx="3" fill="#9D6B43" stroke="#6E4627" strokeWidth="2" />
+      <rect x="14" y="54" width="68" height="7" rx="3" fill="#9D6B43" stroke="#6E4627" strokeWidth="2" />
+      {/* Kol uçlarından çıkan samanlar */}
+      <g stroke="#F2C85B" strokeWidth="3" strokeLinecap="round">
+        <path d="M14 57l-7-4M14 59l-8 1M14 61l-6 5" />
+        <path d="M82 57l7-4M82 59l8 1M82 61l6 5" />
+        <path d="M40 94l-4 9M46 95v10M52 95l2 9M58 94l4 8" />
+      </g>
+      {/* Yamalı kareli gömlek */}
+      <path d="M22 50h52v14H62v30H34V64H22z" fill="#E87A56" stroke="#A64628" strokeWidth="2" strokeLinejoin="round" />
+      <rect x="49" y="69" width="10" height="10" rx="2" fill="#5DA9E9" stroke="#2F74B5" strokeWidth="1.4" />
+      <line x1="34" y1="70" x2="62" y2="70" stroke="#A64628" strokeWidth="2.5" />
+      {/* Çuval bezinden gülen yüz */}
+      <circle cx="48" cy="36" r="14" fill="#F2D7A0" stroke="#B68B4C" strokeWidth="2" />
+      <circle cx="43" cy="34" r="2.2" fill="#3D3A35" />
+      <circle cx="53" cy="34" r="2.2" fill="#3D3A35" />
+      <polygon points="48,36 46,40 50,40" fill="#E87A3E" />
+      <path d="M42 43c3 3 9 3 12 0" stroke="#6E4627" strokeWidth="2" strokeLinecap="round" fill="none" />
+      {/* Hasır şapka ve üstündeki minik çiçek */}
+      <path d="M32 25c3-12 29-12 32 0z" fill="#F4C96B" stroke="#C89332" strokeWidth="1.8" />
+      <ellipse cx="48" cy="26" rx="23" ry="5" fill="#F7D57E" stroke="#C89332" strokeWidth="1.8" />
+      <circle cx="60" cy="20" r="3.5" fill="#FFF7D6" />
+      <circle cx="60" cy="20" r="1.4" fill="#F4A259" />
+      {/* Taban çimeni */}
+      <g stroke="#59A64D" strokeWidth="3" strokeLinecap="round" fill="none">
+        <path d="M36 116l-3-8M42 117v-10M54 117v-9M60 116l3-8" />
+      </g>
+    </svg>
+  );
+}
+
+/** Gökyüzünden ara sıra geçen kanat çırpan kuş SVG'si. */
+export function OrchardBird() {
+  return (
+    <svg viewBox="0 0 48 32" className="orchard-bird__svg" aria-hidden="true">
+      <ellipse cx="24" cy="18" rx="11" ry="6.5" fill="#5D7E9E" />
+      <circle cx="34" cy="15" r="5" fill="#5D7E9E" />
+      <polygon points="39,14 45,16 39,18" fill="#F4B942" />
+      <circle cx="35.5" cy="14" r="1.1" fill="#fff" />
+      <path d="M13 18l-8-4 2 6z" fill="#466380" />
+      <path className="orchard-bird__wing" d="M20 16c-2-10 6-14 10-4z" fill="#7FA4C7" />
+    </svg>
+  );
+}
+
+/** Çiftlik köpeğiyle uyumlu tarzda dolaşan tarla kedisi SVG'si (sağa bakar). */
+export function OrchardCat() {
+  return (
+    <svg viewBox="0 0 120 100" className="orchard-critter__svg" aria-hidden="true">
+      {/* Kuyruk */}
+      <path
+        d="M28 58c-12-8-14-22-6-28 5-3 9 1 6 6-4 7-2 15 4 19"
+        stroke="#E89A54"
+        strokeWidth="7"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Bacaklar */}
+      <rect x="38" y="68" width="7" height="19" rx="3.5" fill="#D9833C" />
+      <rect x="50" y="69" width="7" height="18" rx="3.5" fill="#D9833C" />
+      <rect x="64" y="69" width="7" height="18" rx="3.5" fill="#D9833C" />
+      <rect x="75" y="68" width="7" height="19" rx="3.5" fill="#D9833C" />
+      <ellipse cx="41.5" cy="87" rx="4.5" ry="2.5" fill="#FFF7EB" />
+      <ellipse cx="53.5" cy="87" rx="4.5" ry="2.5" fill="#FFF7EB" />
+      <ellipse cx="67.5" cy="87" rx="4.5" ry="2.5" fill="#FFF7EB" />
+      <ellipse cx="78.5" cy="87" rx="4.5" ry="2.5" fill="#FFF7EB" />
+      {/* Gövde & tekir çizgileri */}
+      <ellipse cx="58" cy="60" rx="23" ry="14" fill="#F2A663" />
+      <path d="M48 48v8M56 47v9M64 48v8" stroke="#C96F2B" strokeWidth="3" strokeLinecap="round" />
+      {/* Baş & kulaklar */}
+      <polygon points="73,37 78,21 87,32" fill="#F2A663" />
+      <polygon points="88,33 95,21 98,37" fill="#F2A663" />
+      <polygon points="76,34 79,25 84,32" fill="#F7B7C4" />
+      <polygon points="90,33 94,25 96,35" fill="#F7B7C4" />
+      <circle cx="85" cy="43" r="13.5" fill="#F2A663" />
+      <ellipse cx="89" cy="48" rx="7.5" ry="5.5" fill="#FFF7EB" />
+      <circle cx="82" cy="41" r="2.1" fill="#3B2F2A" />
+      <circle cx="92" cy="41" r="2.1" fill="#3B2F2A" />
+      <polygon points="87,45 89.5,48 84.5,48" fill="#F08090" />
+      {/* Bıyıklar */}
+      <path d="M76 47l-8-1M76 50l-8 2M98 47l8-1M98 50l8 2" stroke="#8A5533" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   );
 }
@@ -263,7 +369,6 @@ export function TractorToolSvg() {
 
 /**
  * Zeminle birleşik 2.5D perspektifli ahşap çerçeveli toprak bostan yatağı ve üzerindeki bitki.
- * Taban çimeni ve öndeki ot tutamları ile zemine gömülü görünür.
  */
 export function BostanBedArt({
   stage,
@@ -291,10 +396,8 @@ export function BostanBedArt({
   return (
     <div className="orchard-bed-wrap">
       <svg viewBox="0 0 180 112" className="orchard-bed__svg" aria-hidden="true">
-        {/* Çim zemine oturma gölgesi */}
         <ellipse cx="90" cy="96" rx="82" ry="12" fill="#4B883A" opacity="0.32" />
 
-        {/* Hafif dış toprak/çim kaynaşma çerçevesi (2.5D trapez perspektif) */}
         <path
           d="M24 52 L156 52 L170 88 L10 88 Z"
           fill="#BA8754"
@@ -302,7 +405,6 @@ export function BostanBedArt({
           strokeWidth={highlight === 'none' ? '3' : '4.5'}
           strokeLinejoin="round"
         />
-        {/* Ön ahşap tahta yüzeyi */}
         <path
           d="M10 88 L170 88 L168 100 Q 90 105 12 100 Z"
           fill="#9E6C40"
@@ -313,30 +415,19 @@ export function BostanBedArt({
         <line x1="56" y1="90" x2="55" y2="101" stroke="#734926" strokeWidth="2" opacity="0.6" />
         <line x1="124" y1="90" x2="125" y2="101" stroke="#734926" strokeWidth="2" opacity="0.6" />
 
-        {/* Köşe ahşap kazıkları */}
         <rect x="20" y="45" width="9" height="13" rx="2.5" fill="#B5804D" stroke="#734926" strokeWidth="2" />
         <rect x="151" y="45" width="9" height="13" rx="2.5" fill="#B5804D" stroke="#734926" strokeWidth="2" />
         <rect x="8" y="81" width="11" height="20" rx="3" fill="#B5804D" stroke="#734926" strokeWidth="2" />
         <rect x="161" y="81" width="11" height="20" rx="3" fill="#B5804D" stroke="#734926" strokeWidth="2" />
 
-        {/* İç toprak yatağı + sürülmüş tarla karıkları */}
-        <path
-          d="M29 56 L151 56 L161 84 L19 84 Z"
-          fill={soilTop}
-        />
-        <path
-          d="M22 72 L158 72 L161 84 L19 84 Z"
-          fill={soilMid}
-          opacity="0.7"
-        />
-        {/* Doğal karık çizgileri & toprak kesekleri */}
+        <path d="M29 56 L151 56 L161 84 L19 84 Z" fill={soilTop} />
+        <path d="M22 72 L158 72 L161 84 L19 84 Z" fill={soilMid} opacity="0.7" />
         <path d="M32 63 Q 90 60 148 63" stroke={ridgeColor} strokeWidth="2.6" strokeLinecap="round" fill="none" opacity="0.7" />
         <path d="M27 71 Q 90 68 153 71" stroke={ridgeColor} strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.75" />
         <path d="M23 79 Q 90 76 157 79" stroke={ridgeColor} strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.8" />
         <circle cx="44" cy="67" r="2" fill={ridgeColor} opacity="0.55" />
         <circle cx="136" cy="75" r="2.2" fill={ridgeColor} opacity="0.55" />
 
-        {/* Sulamaya hazır damla ışıltısı (toprağın kenarında küçük mavi damla) */}
         {highlight === 'needsWater' ? (
           <path
             d="M150 61c-3.5 5-5 8-5 10.5a5 5 0 0010 0c0-2.5-1.5-5.5-5-10.5z"
@@ -346,14 +437,12 @@ export function BostanBedArt({
           />
         ) : null}
 
-        {/* Bostanın önüne doğru çıkan çimen tutamları: zeminle birleşme noktası */}
         <g stroke="#59A64D" strokeWidth="3.2" strokeLinecap="round" fill="none">
           <path d="M22 103l-3-9M27 104l1-11M32 103l4-8" />
           <path d="M84 105l-2-8M90 105v-10M96 105l3-8" />
           <path d="M146 103l-3-8M152 104l1-11M157 103l3-9" />
         </g>
 
-        {/* Aşama 1: Toprağa gömülü tohumlar */}
         {stage === 1 ? (
           <g>
             <ellipse cx="70" cy="68" rx="6" ry="3.8" fill="#F2D184" stroke="#9C6E2E" strokeWidth="1.4" transform="rotate(-16 70 68)" />
@@ -362,7 +451,6 @@ export function BostanBedArt({
           </g>
         ) : null}
 
-        {/* Aşama 2: İki sıra taze yeşil filiz */}
         {stage === 2 ? (
           <g>
             {[64, 114].map((cx) => (
@@ -386,7 +474,6 @@ export function BostanBedArt({
           </g>
         ) : null}
 
-        {/* Aşama 3: Çiçekli yapraklı gür fide */}
         {stage === 3 ? (
           <g>
             <ellipse cx="90" cy="72" rx="28" ry="6" fill={ridgeColor} opacity="0.6" />
@@ -402,7 +489,6 @@ export function BostanBedArt({
           </g>
         ) : null}
 
-        {/* Aşama 4 alt yaprak yatağı */}
         {stage === 4 ? (
           <g>
             <ellipse cx="90" cy="73" rx="34" ry="7" fill={ridgeColor} opacity="0.55" />
@@ -412,7 +498,6 @@ export function BostanBedArt({
         ) : null}
       </svg>
 
-      {/* Aşama 4 olgun meyve/sebze görseli doğrudan bostan yapraklarının üstüne oturur */}
       {stage === 4 ? (
         <div className="orchard-bed__produce">
           {word ? <WordArt wordId={word.id} emoji={word.emoji} /> : '🍎'}

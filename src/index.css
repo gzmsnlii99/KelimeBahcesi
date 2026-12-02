@@ -3287,11 +3287,11 @@ ul {
   pointer-events: none;
 }
 
-/* Bostan sıraları zemin çayırının içine tam oturur (çit ve gökyüzünün altında) */
+/* Bostan sıraları sayfada tam yatay ortalanmış ve zemin çayırının içinde */
 .orchard-field-grid {
   position: absolute;
-  left: 9%;
-  right: 4%;
+  left: 8%;
+  right: 8%;
   top: 25%;
   bottom: 13%;
   z-index: 2;
@@ -3299,6 +3299,221 @@ ul {
   flex-direction: column;
   justify-content: space-between;
   pointer-events: none;
+}
+
+/* Gökyüzü bulutları: yavaş ve sakin süzülme */
+.orchard-clouds {
+  position: absolute;
+  inset: 0 0 78% 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.orchard-cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 999px;
+  height: 22px;
+  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.5);
+  animation: orchardCloudDrift linear infinite;
+}
+
+.orchard-cloud::before,
+.orchard-cloud::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+}
+
+.orchard-cloud::before {
+  width: 54%;
+  height: 145%;
+  top: -45%;
+  left: 16%;
+}
+
+.orchard-cloud::after {
+  width: 38%;
+  height: 115%;
+  top: -30%;
+  right: 16%;
+}
+
+.orchard-cloud--1 {
+  top: 24%;
+  width: 82px;
+  animation-duration: 36s;
+  animation-delay: -6s;
+}
+
+.orchard-cloud--2 {
+  top: 46%;
+  width: 64px;
+  opacity: 0.8;
+  animation-duration: 46s;
+  animation-delay: -24s;
+}
+
+.orchard-cloud--3 {
+  top: 16%;
+  width: 72px;
+  opacity: 0.72;
+  animation-duration: 54s;
+  animation-delay: -40s;
+}
+
+.orchard-clouds.is-paused .orchard-cloud {
+  animation: none;
+}
+
+.orchard-clouds.is-paused .orchard-cloud--1 {
+  left: 14%;
+}
+
+.orchard-clouds.is-paused .orchard-cloud--2 {
+  left: 52%;
+}
+
+.orchard-clouds.is-paused .orchard-cloud--3 {
+  left: 78%;
+}
+
+@keyframes orchardCloudDrift {
+  from {
+    transform: translateX(-120px);
+  }
+  to {
+    transform: translateX(980px);
+  }
+}
+
+/* Ara sıra uçan kuş sürüsü */
+.orchard-birds {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.orchard-birds__flock {
+  position: relative;
+  width: 78px;
+  height: 36px;
+}
+
+.orchard-bird {
+  position: absolute;
+  width: 28px;
+  height: 20px;
+}
+
+.orchard-bird--lead {
+  left: 44px;
+  top: 4px;
+}
+
+.orchard-bird--trail-a {
+  left: 18px;
+  top: 0;
+  transform: scale(0.85);
+}
+
+.orchard-bird--trail-b {
+  left: 4px;
+  top: 14px;
+  transform: scale(0.78);
+}
+
+.orchard-bird__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.orchard-bird__wing {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: orchardWingFlap 0.34s ease-in-out infinite alternate;
+}
+
+@keyframes orchardWingFlap {
+  from {
+    transform: scaleY(1) translateY(0);
+  }
+  to {
+    transform: scaleY(-0.55) translateY(4px);
+  }
+}
+
+/* Bostanların yanındaki korkuluk */
+.orchard-scarecrow {
+  position: absolute;
+  right: 0.8%;
+  top: 31%;
+  width: 62px;
+  height: 80px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.orchard-scarecrow.is-swaying {
+  transform-origin: 50% 95%;
+  animation: orchardScarecrowSway 3.8s ease-in-out infinite alternate;
+}
+
+@keyframes orchardScarecrowSway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+.orchard-scarecrow__svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.14));
+}
+
+/* Aralarda bazen dolaşan köpek ve kedi */
+.orchard-critter {
+  position: absolute;
+  z-index: 5;
+  width: 58px;
+  height: 48px;
+  pointer-events: none;
+}
+
+.orchard-critter--middle {
+  top: 51%;
+}
+
+.orchard-critter--bottom {
+  bottom: 3%;
+}
+
+.orchard-critter__body {
+  width: 100%;
+  height: 100%;
+}
+
+.orchard-critter__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.16));
+  animation: orchardCritterStep 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes orchardCritterStep {
+  from {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
 }
 
 .orchard-bostan-row {
@@ -3776,10 +3991,20 @@ ul {
   }
 
   .orchard-field-grid {
-    left: 10%;
-    right: 2%;
+    left: 7%;
+    right: 7%;
     top: 24%;
     bottom: 11%;
+  }
+
+  .orchard-scarecrow {
+    width: 44px;
+    height: 58px;
+  }
+
+  .orchard-critter {
+    width: 44px;
+    height: 36px;
   }
 
   .orchard-bostan-row {

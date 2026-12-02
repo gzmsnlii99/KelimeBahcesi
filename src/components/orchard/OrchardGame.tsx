@@ -29,10 +29,14 @@ import { playApplause, playSoftTone, speak } from '../../lib/speech';
 import { selectActiveProfile, useAppStore } from '../../store/useAppStore';
 import { BigButton } from '../BigButton';
 import { ConfettiBurst } from '../ConfettiBurst';
+import { Dog } from '../farm/FarmAnimalArt';
 import { WordArt } from '../WordArt';
 import {
   BostanBedArt,
+  OrchardBird,
+  OrchardCat,
   OrchardFarmer,
+  OrchardScarecrow,
   OrchardTerrain,
   OrchardTractor,
   TractorToolSvg,
@@ -46,15 +50,15 @@ type SeedFilter = 'all' | 'meyveler' | 'sebzeler';
 type ToolId = 'water' | 'tractor';
 type TractorPhase = 'idle' | 'entering' | 'loading' | 'departing';
 
-/** Çiftçi konumunu hedef bostana (4×2 düzen, arada traktör yolu) göre yüzdeye çevirir. */
+/** Çiftçi konumunu ortalanmış bostana (4×2 düzen, arada traktör yolu) göre yüzdeye çevirir. */
 function getFarmerPosition(plotIndex: number | null): { left: string; top: string } {
   if (plotIndex === null) {
-    return { left: '5.5%', top: '57%' };
+    return { left: '4.5%', top: '56%' };
   }
   const col = plotIndex % 4;
   const row = Math.floor(plotIndex / 4);
   return {
-    left: `${18 + col * 21.5}%`,
+    left: `${18.5 + col * 21}%`,
     top: row === 0 ? '42%' : '74%',
   };
 }
@@ -263,6 +267,15 @@ export function OrchardGame() {
   const [confettiPos, setConfettiPos] = useState<{ key: number; x: number; y: number } | null>(
     null,
   );
+  const [birdPass, setBirdPass] = useState<{ key: number; top: number; fromLeft: boolean } | null>(
+    null,
+  );
+  const [critter, setCritter] = useState<{
+    key: number;
+    kind: 'dog' | 'cat';
+    fromLeft: boolean;
+    lane: 'middle' | 'bottom';
+  } | null>(null);
 
   const farmerTimersRef = useRef<number[]>([]);
   const actionTimersRef = useRef<number[]>([]);
@@ -275,6 +288,63 @@ export function OrchardGame() {
       for (const id of actionTimers) window.clearTimeout(id);
     };
   }, []);
+
+  // Gökyüzünde ara sıra uçan kuşlar (her zaman değil, aralıklı geçiş).
+  useEffect(() => {
+    if (settings.simpleMode) return;
+    let active = true;
+    let loopTimer = 0;
+    let hideTimer = 0;
+
+    const triggerFlyby = () => {
+      if (!active) return;
+      const fromLeft = Math.random() > 0.35;
+      const top = 6 + Math.round(Math.random() * 8);
+      setBirdPass({ key: Date.now(), top, fromLeft });
+      hideTimer = window.setTimeout(() => {
+        if (active) setBirdPass(null);
+      }, 6500);
+      loopTimer = window.setTimeout(triggerFlyby, 12000 + Math.round(Math.random() * 7000));
+    };
+
+    const initialTimer = window.setTimeout(triggerFlyby, 3500);
+    return () => {
+      active = false;
+      window.clearTimeout(initialTimer);
+      window.clearTimeout(loopTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [settings.simpleMode]);
+
+  // Bostan yollarında bazen dolaşan köpek ve kedi.
+  useEffect(() => {
+    if (settings.simpleMode) return;
+    let active = true;
+    let loopTimer = 0;
+    let hideTimer = 0;
+    let nextKind: 'dog' | 'cat' = 'dog';
+
+    const triggerRoam = () => {
+      if (!active) return;
+      const kind = nextKind;
+      nextKind = nextKind === 'dog' ? 'cat' : 'dog';
+      const fromLeft = Math.random() > 0.45;
+      const lane = Math.random() > 0.45 ? 'middle' : 'bottom';
+      setCritter({ key: Date.now(), kind, fromLeft, lane });
+      hideTimer = window.setTimeout(() => {
+        if (active) setCritter(null);
+      }, 7200);
+      loopTimer = window.setTimeout(triggerRoam, 11500 + Math.round(Math.random() * 6500));
+    };
+
+    const initialTimer = window.setTimeout(triggerRoam, 2200);
+    return () => {
+      active = false;
+      window.clearTimeout(initialTimer);
+      window.clearTimeout(loopTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [settings.simpleMode]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -441,7 +511,7 @@ export function OrchardGame() {
       setTractorPhase('loading');
       setConfettiPos({
         key: Date.now(),
-        x: 18 + col * 21.5,
+        x: 18.5 + col * 21,
         y: row === 0 ? 41 : 73,
       });
       if (settings.soundEnabled) playApplause(settings.volume);
@@ -552,6 +622,52 @@ export function OrchardGame() {
         <div className="orchard-scene" role="region" aria-label="Bostan tarlası">
           <OrchardTerrain />
 
+          {/* Gökyüzünde yavaşça süzülen bulutlar */}
+          <div
+            className={`orchard-clouds ${settings.simpleMode ? 'is-paused' : ''}`}
+            aria-hidden="true"
+          >
+            <span className="orchard-cloud orchard-cloud--1" />
+            <span className="orchard-cloud orchard-cloud--2" />
+            <span className="orchard-cloud orchard-cloud--3" />
+          </div>
+
+          {/* Gökyüzünden ara sıra geçen kuş sürüsü */}
+          <AnimatePresence>
+            {birdPass ? (
+              <motion.div
+                key={birdPass.key}
+                className="orchard-birds"
+                style={{ top: `${birdPass.top}%` }}
+                initial={{ left: birdPass.fromLeft ? '-14%' : '112%' }}
+                animate={{ left: birdPass.fromLeft ? '112%' : '-14%' }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 6.2, ease: 'linear' }}
+                aria-hidden="true"
+              >
+                <div
+                  className="orchard-birds__flock"
+                  style={{ transform: birdPass.fromLeft ? undefined : 'scaleX(-1)' }}
+                >
+                  <span className="orchard-bird orchard-bird--lead">
+                    <OrchardBird />
+                  </span>
+                  <span className="orchard-bird orchard-bird--trail-a">
+                    <OrchardBird />
+                  </span>
+                  <span className="orchard-bird orchard-bird--trail-b">
+                    <OrchardBird />
+                  </span>
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          {/* Bostanların yanındaki neşeli korkuluk */}
+          <div className={`orchard-scarecrow ${settings.simpleMode ? '' : 'is-swaying'}`}>
+            <OrchardScarecrow />
+          </div>
+
           {/* Bostan Alanı: zemin üzerindeki çayırda 2 sıra, arada ve altta traktör yolları */}
           <div className="orchard-field-grid">
             <div className="orchard-bostan-row orchard-bostan-row--top">
@@ -606,6 +722,32 @@ export function OrchardGame() {
               facing={farmerFacing}
             />
           </motion.div>
+
+          {/* Aralarda bazen dolaşan köpek ve kedi */}
+          <AnimatePresence>
+            {critter ? (
+              <motion.div
+                key={critter.key}
+                className={`orchard-critter orchard-critter--${critter.lane}`}
+                initial={{ left: critter.fromLeft ? '-12%' : '112%' }}
+                animate={{ left: critter.fromLeft ? '112%' : '-12%' }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 7.0, ease: 'linear' }}
+                aria-hidden="true"
+              >
+                <div
+                  className="orchard-critter__body"
+                  style={{ transform: critter.fromLeft ? undefined : 'scaleX(-1)' }}
+                >
+                  {critter.kind === 'dog' ? (
+                    <Dog className="orchard-critter__svg" />
+                  ) : (
+                    <OrchardCat />
+                  )}
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
           {/* Bostan yolundan gelip hasat yükleyip uzaklaşan traktör */}
           <AnimatePresence>
