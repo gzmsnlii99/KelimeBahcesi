@@ -3670,6 +3670,10 @@ ul {
   animation: orchardPop 0.4s ease-in-out infinite alternate;
 }
 
+.orchard-bostan.is-harvest-queued {
+  filter: drop-shadow(0 4px 8px rgba(244, 162, 89, 0.42));
+}
+
 @keyframes orchardPop {
   from {
     transform: translateY(0) scale(1);

@@ -99,27 +99,26 @@ export function OrchardTerrain() {
         ))}
       </g>
 
-      {/* Doğal kıvrımlı bağlantılı traktör yolu ağı */}
+      {/* Doğal kıvrımlı bağlantılı traktör yolu ağı (orta, alt ve her iki yan bağlantı yolu aynı doku ve genişlikte) */}
       {/* 1) Yol kenarı yumuşak toprak gölgesi */}
-      <path
-        d="M0 532 Q 400 520 800 532 T 1600 528 V 604 Q 1200 612 800 602 T 0 606 Z"
-        fill="#74b659"
-        opacity="0.45"
-        transform="translate(0 5)"
-      />
+      <g fill="#74b659" opacity="0.45" transform="translate(0 5)">
+        <path d="M0 532 Q 400 520 800 532 T 1600 528 V 604 Q 1200 612 800 602 T 0 606 Z" />
+        <path d="M10 594 Q 34 594 34 624 V 846 Q 34 876 10 876 H 134 Q 108 876 108 846 V 624 Q 108 594 134 594 Z" />
+        <path d="M1466 594 Q 1492 594 1492 624 V 846 Q 1492 876 1466 876 H 1590 Q 1566 876 1566 846 V 624 Q 1566 594 1590 594 Z" />
+      </g>
       {/* Orta traktör yolu (bostanların arasından geçer) */}
       <path
         d="M0 530 Q 400 518 800 530 T 1600 526 V 598 Q 1200 606 800 596 T 0 600 Z"
         fill="url(#orchard-road)"
       />
-      {/* Sol kıvrımlı bağlantı kolu (orta yoldan alt yola yumuşak dönüş) */}
+      {/* Sol bağlantı kolu (çiftçinin beklediği ve alt yola indiği yol — orta ve alt yol ile aynı genişlikte) */}
       <path
-        d="M14 554 C64 554 96 588 96 644 V 836 C96 892 64 926 14 926 H 0 V 872 C34 872 48 854 48 820 V 660 C48 626 34 598 0 598 V 554 Z"
+        d="M10 594 Q 34 594 34 624 V 846 Q 34 876 10 876 H 134 Q 108 876 108 846 V 624 Q 108 594 134 594 Z"
         fill="url(#orchard-road)"
       />
-      {/* Sağ kıvrımlı bağlantı kolu */}
+      {/* Sağ bağlantı kolu (sol kol ile simetrik ve bütünleşik) */}
       <path
-        d="M1586 554 C1536 554 1504 588 1504 644 V 836 C1504 892 1536 926 1586 926 H 1600 V 872 C1566 872 1552 854 1552 820 V 660 C1552 626 1566 598 1600 598 V 554 Z"
+        d="M1466 594 Q 1492 594 1492 624 V 846 Q 1492 876 1466 876 H 1590 Q 1566 876 1566 846 V 624 Q 1566 594 1590 594 Z"
         fill="url(#orchard-road)"
       />
       {/* Alt traktör yolu */}
@@ -128,12 +127,18 @@ export function OrchardTerrain() {
         fill="url(#orchard-road)"
       />
 
-      {/* Kesiksiz doğal teker izleri ve yol çakılları */}
+      {/* Kesiksiz doğal teker izleri ve yol çakılları (tüm üç yolda tutarlı) */}
       <g stroke="#b68750" strokeWidth="4" opacity="0.32" fill="none">
         <path d="M0 552 Q 400 540 800 552 T 1600 548" />
         <path d="M0 578 Q 400 568 800 578 T 1600 574" />
         <path d="M0 902 Q 400 892 800 902 T 1600 898" />
         <path d="M0 928 Q 400 920 800 928 T 1600 924" />
+        {/* Sol dikey bağlantı yolu kıvrımlı teker izleri */}
+        <path d="M122 578 Q 85 578 85 620 V 858 Q 85 902 122 902" />
+        <path d="M22 578 Q 57 578 57 620 V 858 Q 57 902 22 902" />
+        {/* Sağ dikey bağlantı yolu kıvrımlı teker izleri */}
+        <path d="M1478 578 Q 1515 578 1515 620 V 858 Q 1515 902 1478 902" />
+        <path d="M1578 578 Q 1543 578 1543 620 V 858 Q 1543 902 1578 902" />
       </g>
       <g fill="#ba8d56" opacity="0.45">
         <ellipse cx="260" cy="564" rx="7" ry="3.5" />
@@ -143,6 +148,11 @@ export function OrchardTerrain() {
         <ellipse cx="440" cy="914" rx="7" ry="3.5" />
         <ellipse cx="920" cy="888" rx="6" ry="3" />
         <ellipse cx="1230" cy="940" rx="8" ry="3.5" />
+        <ellipse cx="70" cy="668" rx="5.5" ry="3" />
+        <ellipse cx="74" cy="754" rx="6.5" ry="3.5" />
+        <ellipse cx="66" cy="828" rx="5" ry="3" />
+        <ellipse cx="1526" cy="676" rx="5.5" ry="3" />
+        <ellipse cx="1532" cy="778" rx="6" ry="3.5" />
       </g>
 
       {/* Çim tutamları ve çiçekler */}

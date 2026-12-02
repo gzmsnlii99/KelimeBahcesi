@@ -297,6 +297,7 @@ function BostanCell({
   wateredInVisit,
   isWatering,
   isHarvesting,
+  harvestQueueOrder,
   isSelectedEmpty,
   dragTool,
   simpleMode,
@@ -308,6 +309,7 @@ function BostanCell({
   wateredInVisit: boolean;
   isWatering: boolean;
   isHarvesting: boolean;
+  harvestQueueOrder: number | null;
   isSelectedEmpty: boolean;
   dragTool: ToolId | null;
   simpleMode: boolean;
@@ -315,7 +317,12 @@ function BostanCell({
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `plot:${plot.index}` });
   const isWaterTarget = isOver && dragTool === 'water' && waterable;
-  const isHarvestTarget = isOver && dragTool === 'tractor' && plot.stage === 4;
+  const isHarvestTarget =
+    isOver &&
+    dragTool === 'tractor' &&
+    plot.stage === 4 &&
+    !isHarvesting &&
+    harvestQueueOrder === null;
 
   const ariaLabel = word
     ? `${plot.index + 1}. bostan: ${word.text}, ${ORCHARD_STAGE_LABELS[plot.stage]}`
@@ -346,6 +353,7 @@ function BostanCell({
         isSelectedEmpty ? 'is-selected' : '',
         isWatering ? 'is-watering' : '',
         isHarvesting ? 'is-harvesting' : '',
+        harvestQueueOrder !== null ? 'is-harvest-queued' : '',
         isWaterTarget ? 'is-water-target' : '',
         isHarvestTarget ? 'is-harvest-target' : '',
       ]
@@ -365,7 +373,7 @@ function BostanCell({
       {plot.stage >= 1 && word ? (
         <span className="orchard-bostan__tag">
           {word.text}
-          {waterable ? ' 💧' : ''}
+          {harvestQueueOrder !== null ? ` ⏳#${harvestQueueOrder}` : waterable ? ' 💧' : ''}
         </span>
       ) : null}
 
@@ -433,6 +441,8 @@ export function OrchardGame() {
 
   const [tractorPhase, setTractorPhase] = useState<TractorPhase>('idle');
   const [tractorPlot, setTractorPlot] = useState<number | null>(null);
+  const [tractorJobId, setTractorJobId] = useState(0);
+  const [harvestQueue, setHarvestQueue] = useState<number[]>([]);
   const [cargoWords, setCargoWords] = useState<Word[]>([]);
   const [confettiPos, setConfettiPos] = useState<{ key: number; x: number; y: number } | null>(
     null,
@@ -450,6 +460,16 @@ export function OrchardGame() {
 
   const farmerTimersRef = useRef<number[]>([]);
   const actionTimersRef = useRef<number[]>([]);
+  const harvestQueueRef = useRef<number[]>([]);
+  const tractorBusyRef = useRef(false);
+  const tractorPlotRef = useRef<number | null>(null);
+  const plotsRef = useRef(plots);
+  const wordByIdRef = useRef(wordById);
+
+  useEffect(() => {
+    plotsRef.current = plots;
+    wordByIdRef.current = wordById;
+  }, [plots, wordById]);
 
   useEffect(() => {
     const farmerTimers = farmerTimersRef.current;
@@ -644,7 +664,9 @@ export function OrchardGame() {
   const emptyPlots = plots.filter((p) => p.stage === 0);
   const waterablePlots = plots.filter(isPlotWaterable);
   const ripePlots = plots.filter((p) => p.stage === 4);
-  const tractorBusy = tractorPhase !== 'idle';
+  const unqueuedRipePlots = ripePlots.filter(
+    (p) => p.index !== tractorPlot && !harvestQueue.includes(p.index),
+  );
 
   const filteredSeeds = seedWords
     .filter((w) => (seedFilter === 'all' ? true : w.subCategory === seedFilter))
@@ -767,22 +789,32 @@ export function OrchardGame() {
     }, stepMs);
   };
 
-  /** Traktörü aradaki yoldan hedef olgun bostana getirir, kasaya yükler ve uzaklaştırır. */
-  const harvestSinglePlot = (plot: OrchardPlot) => {
-    if (tractorBusy) return;
-    if (plot.stage !== 4 || !plot.wordId) {
-      setNote('🌱 Henüz hasat edilecek olgun ürün yok.');
+  /** Verilen olgun bostan için traktörü sırayla yoldan getirir, kasaya yükler ve uzaklaştırır. */
+  const runHarvestPlot = (plotIndex: number) => {
+    const plot = plotsRef.current.find((p) => p.index === plotIndex);
+    const word = plot?.wordId ? wordByIdRef.current.get(plot.wordId) : undefined;
+    if (!plot || plot.stage !== 4 || !word) {
+      const nextIndex = harvestQueueRef.current.shift();
+      setHarvestQueue([...harvestQueueRef.current]);
+      if (nextIndex !== undefined) {
+        runHarvestPlot(nextIndex);
+      } else {
+        tractorBusyRef.current = false;
+        tractorPlotRef.current = null;
+        setTractorPhase('idle');
+        setTractorPlot(null);
+        setCargoWords([]);
+      }
       return;
     }
-    const word = wordById.get(plot.wordId);
-    if (!word) return;
 
-    setSelectedTool(null);
+    tractorBusyRef.current = true;
+    tractorPlotRef.current = plot.index;
     setTractorPlot(plot.index);
+    setTractorJobId((k) => k + 1);
     setCargoWords([]);
     setTractorPhase('entering');
     setNote(`🚜 Traktör ${word.text} hasadı için bostana geliyor!`);
-    if (settings.soundEnabled) playSoftTone('click', settings.volume);
 
     const col = plot.index % 4;
     const row = Math.floor(plot.index / 4);
@@ -811,14 +843,55 @@ export function OrchardGame() {
 
     scheduleAction(() => {
       setTractorPhase('departing');
-      setNote(`🚜 Traktör dolu kasayla yola çıktı!`);
+      const remaining = harvestQueueRef.current.length;
+      setNote(
+        remaining > 0
+          ? `🚜 Traktör yola çıktı! Sırada ${remaining} hasat bekliyor.`
+          : `🚜 Traktör dolu kasayla yola çıktı!`,
+      );
     }, loadMs);
 
     scheduleAction(() => {
-      setTractorPhase('idle');
-      setTractorPlot(null);
-      setCargoWords([]);
+      const nextIndex = harvestQueueRef.current.shift();
+      setHarvestQueue([...harvestQueueRef.current]);
+      if (nextIndex !== undefined) {
+        runHarvestPlot(nextIndex);
+      } else {
+        tractorBusyRef.current = false;
+        tractorPlotRef.current = null;
+        setTractorPhase('idle');
+        setTractorPlot(null);
+        setCargoWords([]);
+      }
     }, departMs);
+  };
+
+  /** Traktörü seçilen olgun bostana yönlendirir; hasat sürüyorsa sürükleme sırasına ekler. */
+  const harvestSinglePlot = (plot: OrchardPlot) => {
+    if (plot.stage !== 4 || !plot.wordId) {
+      setNote('🌱 Henüz hasat edilecek olgun ürün yok.');
+      return;
+    }
+    const word = wordById.get(plot.wordId);
+    if (!word) return;
+
+    if (tractorBusyRef.current) {
+      if (tractorPlotRef.current === plot.index || harvestQueueRef.current.includes(plot.index)) {
+        setNote(`🚜 ${word.text} zaten hasat sırasında!`);
+        return;
+      }
+      harvestQueueRef.current = [...harvestQueueRef.current, plot.index];
+      setHarvestQueue(harvestQueueRef.current);
+      if (settings.soundEnabled) playSoftTone('click', settings.volume);
+      setNote(
+        `🚜 ${word.text} hasat sırasına alındı (#${harvestQueueRef.current.length})! Başka olgun bostan da sürükleyebilirsin.`,
+      );
+      return;
+    }
+
+    setSelectedTool(null);
+    if (settings.soundEnabled) playSoftTone('click', settings.volume);
+    runHarvestPlot(plot.index);
   };
 
   const applyToolToPlot = (tool: ToolId, plot: OrchardPlot) => {
@@ -955,39 +1028,47 @@ export function OrchardGame() {
           {/* Bostan Alanı: zemin üzerindeki çayırda 2 sıra, arada ve altta traktör yolları */}
           <div className="orchard-field-grid">
             <div className="orchard-bostan-row orchard-bostan-row--top">
-              {topRow.map((plot) => (
-                <BostanCell
-                  key={plot.index}
-                  plot={plot}
-                  word={plot.wordId ? wordById.get(plot.wordId) : undefined}
-                  waterable={isPlotWaterable(plot)}
-                  wateredInVisit={wateredInVisit.includes(plot.index)}
-                  isWatering={wateringPlot === plot.index}
-                  isHarvesting={tractorPhase === 'entering' && tractorPlot === plot.index}
-                  isSelectedEmpty={selectedEmptyPlot === plot.index && plot.stage === 0}
-                  dragTool={draggingTool ?? selectedTool}
-                  simpleMode={settings.simpleMode}
-                  onTap={() => handlePlotTap(plot)}
-                />
-              ))}
+              {topRow.map((plot) => {
+                const queueIdx = harvestQueue.indexOf(plot.index);
+                return (
+                  <BostanCell
+                    key={plot.index}
+                    plot={plot}
+                    word={plot.wordId ? wordById.get(plot.wordId) : undefined}
+                    waterable={isPlotWaterable(plot)}
+                    wateredInVisit={wateredInVisit.includes(plot.index)}
+                    isWatering={wateringPlot === plot.index}
+                    isHarvesting={tractorPhase !== 'idle' && tractorPlot === plot.index}
+                    harvestQueueOrder={queueIdx >= 0 ? queueIdx + 1 : null}
+                    isSelectedEmpty={selectedEmptyPlot === plot.index && plot.stage === 0}
+                    dragTool={draggingTool ?? selectedTool}
+                    simpleMode={settings.simpleMode}
+                    onTap={() => handlePlotTap(plot)}
+                  />
+                );
+              })}
             </div>
 
             <div className="orchard-bostan-row orchard-bostan-row--bottom">
-              {bottomRow.map((plot) => (
-                <BostanCell
-                  key={plot.index}
-                  plot={plot}
-                  word={plot.wordId ? wordById.get(plot.wordId) : undefined}
-                  waterable={isPlotWaterable(plot)}
-                  wateredInVisit={wateredInVisit.includes(plot.index)}
-                  isWatering={wateringPlot === plot.index}
-                  isHarvesting={tractorPhase === 'entering' && tractorPlot === plot.index}
-                  isSelectedEmpty={selectedEmptyPlot === plot.index && plot.stage === 0}
-                  dragTool={draggingTool ?? selectedTool}
-                  simpleMode={settings.simpleMode}
-                  onTap={() => handlePlotTap(plot)}
-                />
-              ))}
+              {bottomRow.map((plot) => {
+                const queueIdx = harvestQueue.indexOf(plot.index);
+                return (
+                  <BostanCell
+                    key={plot.index}
+                    plot={plot}
+                    word={plot.wordId ? wordById.get(plot.wordId) : undefined}
+                    waterable={isPlotWaterable(plot)}
+                    wateredInVisit={wateredInVisit.includes(plot.index)}
+                    isWatering={wateringPlot === plot.index}
+                    isHarvesting={tractorPhase !== 'idle' && tractorPlot === plot.index}
+                    harvestQueueOrder={queueIdx >= 0 ? queueIdx + 1 : null}
+                    isSelectedEmpty={selectedEmptyPlot === plot.index && plot.stage === 0}
+                    dragTool={draggingTool ?? selectedTool}
+                    simpleMode={settings.simpleMode}
+                    onTap={() => handlePlotTap(plot)}
+                  />
+                );
+              })}
             </div>
           </div>
 
@@ -1040,6 +1121,7 @@ export function OrchardGame() {
           <AnimatePresence>
             {tractorPhase !== 'idle' ? (
               <motion.div
+                key={`tractor-job-${tractorJobId}`}
                 className={`orchard-tractor-wrap ${
                   tractorInMiddleLane ? 'is-middle-lane' : 'is-bottom-lane'
                 }`}
@@ -1100,17 +1182,21 @@ export function OrchardGame() {
             id="tractor"
             label="Hasat Traktörü"
             hint={
-              ripePlots.length > 0
-                ? 'Olgun bostana sürükle'
-                : 'Olgun ürün bekleniyor'
+              unqueuedRipePlots.length > 0
+                ? harvestQueue.length > 0 || tractorPhase !== 'idle'
+                  ? 'Başka bostan sıraya ekle'
+                  : 'Olgun bostana sürükle'
+                : harvestQueue.length > 0 || tractorPhase !== 'idle'
+                  ? 'Hasat sırası işleniyor'
+                  : 'Olgun ürün bekleniyor'
             }
-            enabled={ripePlots.length > 0 && !tractorBusy}
+            enabled={unqueuedRipePlots.length > 0}
             selected={selectedTool === 'tractor'}
-            badgeCount={ripePlots.length}
+            badgeCount={unqueuedRipePlots.length}
             onSelect={() => {
-              if (ripePlots.length === 0) return;
+              if (unqueuedRipePlots.length === 0) return;
               setSelectedTool((prev) => (prev === 'tractor' ? null : 'tractor'));
-              setNote('🚜 Şimdi hasat etmek istediğin olgun bostana dokun!');
+              setNote('🚜 Şimdi hasat etmek istediğin olgun bostana dokun veya sürükle!');
             }}
           >
             <TractorToolSvg />
