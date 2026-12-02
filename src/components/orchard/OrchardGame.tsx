@@ -1,4 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  TouchSensor,
+  pointerWithin,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -19,35 +33,173 @@ import { WordArt } from '../WordArt';
 import {
   OrchardCropArt,
   OrchardFarmer,
-  OrchardTruck,
+  OrchardTractor,
+  TractorToolSvg,
+  WateringCanSvg,
   type FarmerAction,
 } from './OrchardArt';
 
 const EMPTY_ORCHARD: OrchardState = emptyOrchard();
 
 type SeedFilter = 'all' | 'meyveler' | 'sebzeler';
-type HarvestPhase = 'idle' | 'harvesting' | 'loading' | 'departing';
+type ToolId = 'water' | 'tractor';
+type TractorPhase = 'idle' | 'entering' | 'loading' | 'departing';
 
-/** Çiftçi konumunu hedef tarla parseline (4×2 ızgara) göre yüzde koordinata çevirir. */
-function getFarmerPosition(
-  plotIndex: number | null,
-  harvestPhase: HarvestPhase,
-): { left: string; top: string } {
-  if (harvestPhase === 'loading' || harvestPhase === 'departing') {
-    return { left: '78%', top: '76%' };
-  }
+/** Çiftçi konumunu hedef bostana (4×2 düzen, arada traktör yolu) göre yüzdeye çevirir. */
+function getFarmerPosition(plotIndex: number | null): { left: string; top: string } {
   if (plotIndex === null) {
-    return { left: '6%', top: '52%' };
+    return { left: '5%', top: '50%' };
   }
   const col = plotIndex % 4;
   const row = Math.floor(plotIndex / 4);
   return {
-    left: `${14 + col * 22}%`,
-    top: row === 0 ? '33%' : '68%',
+    left: `${17 + col * 22}%`,
+    top: row === 0 ? '26%' : '73%',
   };
 }
 
-/** Meyve Bahçesi — 1. Oyun: Tohum ekme, her girişte sulama ve kasalı kamyonla hasat. */
+/** Sürüklenebilir (veya dokunularak seçilebilir) tarla aracı kartı. */
+function DraggableTool({
+  id,
+  label,
+  hint,
+  enabled,
+  selected,
+  badgeCount,
+  onSelect,
+  children,
+}: {
+  id: ToolId;
+  label: string;
+  hint: string;
+  enabled: boolean;
+  selected: boolean;
+  badgeCount?: number;
+  onSelect: () => void;
+  children: React.ReactNode;
+}) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: `tool:${id}`,
+    data: { toolId: id },
+    disabled: !enabled,
+  });
+
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      className={[
+        'orchard-tool',
+        `orchard-tool--${id}`,
+        enabled ? 'is-enabled' : 'is-disabled',
+        selected ? 'is-selected' : '',
+        isDragging ? 'is-dragging' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      onClick={onSelect}
+      aria-label={`${label}: ${hint}`}
+      {...listeners}
+      {...attributes}
+      aria-disabled={!enabled}
+      aria-pressed={selected}
+    >
+      <span className="orchard-tool__art" aria-hidden="true">
+        {children}
+      </span>
+      <span className="orchard-tool__text">
+        <span className="orchard-tool__label">{label}</span>
+        <span className="orchard-tool__hint">{hint}</span>
+      </span>
+      {badgeCount && badgeCount > 0 ? (
+        <span className="orchard-tool__badge">{badgeCount}</span>
+      ) : null}
+    </button>
+  );
+}
+
+/** Zeminle bütünleşik tekil bostan parseli (sulama ve traktör bırakma hedefi). */
+function BostanCell({
+  plot,
+  word,
+  waterable,
+  wateredInVisit,
+  isWatering,
+  isHarvesting,
+  isSelectedEmpty,
+  dragTool,
+  simpleMode,
+  onTap,
+}: {
+  plot: OrchardPlot;
+  word?: Word;
+  waterable: boolean;
+  wateredInVisit: boolean;
+  isWatering: boolean;
+  isHarvesting: boolean;
+  isSelectedEmpty: boolean;
+  dragTool: ToolId | null;
+  simpleMode: boolean;
+  onTap: () => void;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: `plot:${plot.index}` });
+  const isWaterTarget = isOver && dragTool === 'water' && waterable;
+  const isHarvestTarget = isOver && dragTool === 'tractor' && plot.stage === 4;
+
+  const ariaLabel = word
+    ? `${plot.index + 1}. bostan: ${word.text}, ${ORCHARD_STAGE_LABELS[plot.stage]}`
+    : `${plot.index + 1}. bostan: ${ORCHARD_STAGE_LABELS[0]}`;
+
+  return (
+    <motion.button
+      ref={setNodeRef}
+      type="button"
+      className={[
+        'orchard-bostan',
+        `stage-${plot.stage}`,
+        waterable ? 'needs-water' : '',
+        wateredInVisit && plot.stage >= 1 && plot.stage <= 3 ? 'is-damp' : '',
+        isSelectedEmpty ? 'is-selected' : '',
+        isWatering ? 'is-watering' : '',
+        isHarvesting ? 'is-harvesting' : '',
+        isWaterTarget ? 'is-water-target' : '',
+        isHarvestTarget ? 'is-harvest-target' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      onClick={onTap}
+      aria-label={ariaLabel}
+      whileTap={simpleMode ? undefined : { scale: 0.96 }}
+    >
+      <div className="orchard-bostan__bed">
+        <OrchardCropArt stage={plot.stage} word={word} />
+      </div>
+
+      {plot.stage >= 1 && word ? (
+        <span className="orchard-bostan__tag">
+          {word.text}
+          {waterable ? ' 💧' : ''}
+        </span>
+      ) : (
+        <span className="orchard-bostan__tag orchard-bostan__tag--empty">Bostan</span>
+      )}
+
+      {isWatering && !simpleMode ? (
+        <motion.span
+          className="orchard-drops"
+          initial={{ opacity: 0, y: -18 }}
+          animate={{ opacity: [0, 1, 1, 0], y: [-18, 0, 10, 14] }}
+          transition={{ duration: 0.7 }}
+          aria-hidden="true"
+        >
+          💧💧💧
+        </motion.span>
+      ) : null}
+    </motion.button>
+  );
+}
+
+/** Meyve Bahçesi — 1. Oyun: Koşarak eken çiftçi, sürüklenen sulama kabı ve traktörle hasat. */
 export function OrchardGame() {
   const navigate = useNavigate();
   const profile = useAppStore(selectActiveProfile);
@@ -75,47 +227,73 @@ export function OrchardGame() {
     [profile, seedWords, wordStats],
   );
 
-  // Ekran her açıldığında bir kez sulama yapılabilsin.
-  const [hasWateredThisVisit, setHasWateredThisVisit] = useState(false);
-  const [wateringPlots, setWateringPlots] = useState<number[]>([]);
+  // Ekran her açıldığında her bostan bir kez ayrıca sulanabilir.
+  const [wateredInVisit, setWateredInVisit] = useState<number[]>([]);
+  const [wateringPlot, setWateringPlot] = useState<number | null>(null);
   const [selectedEmptyPlot, setSelectedEmptyPlot] = useState<number | null>(null);
   const [seedFilter, setSeedFilter] = useState<SeedFilter>('all');
 
+  const [draggingTool, setDraggingTool] = useState<ToolId | null>(null);
+  const [selectedTool, setSelectedTool] = useState<ToolId | null>(null);
+
   const [farmerAction, setFarmerAction] = useState<FarmerAction>('idle');
   const [farmerPlot, setFarmerPlot] = useState<number | null>(null);
+  const [farmerRunning, setFarmerRunning] = useState(false);
+  const [farmerFacing, setFarmerFacing] = useState<1 | -1>(1);
   const [note, setNote] = useState('');
 
-  const [harvestPhase, setHarvestPhase] = useState<HarvestPhase>('idle');
-  const [harvestingIndices, setHarvestingIndices] = useState<number[]>([]);
+  const [tractorPhase, setTractorPhase] = useState<TractorPhase>('idle');
+  const [tractorPlot, setTractorPlot] = useState<number | null>(null);
   const [cargoWords, setCargoWords] = useState<Word[]>([]);
-  const [confettiKey, setConfettiKey] = useState(0);
+  const [confettiPos, setConfettiPos] = useState<{ key: number; x: number; y: number } | null>(
+    null,
+  );
 
-  const timersRef = useRef<number[]>([]);
+  const farmerTimersRef = useRef<number[]>([]);
+  const actionTimersRef = useRef<number[]>([]);
 
   useEffect(() => {
+    const farmerTimers = farmerTimersRef.current;
+    const actionTimers = actionTimersRef.current;
     return () => {
-      for (const id of timersRef.current) window.clearTimeout(id);
-      timersRef.current = [];
+      for (const id of farmerTimers) window.clearTimeout(id);
+      for (const id of actionTimers) window.clearTimeout(id);
     };
   }, []);
 
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 5 } }),
+  );
+
   if (!profile) return null;
 
-  const schedule = (fn: () => void, ms: number) => {
+  const clearFarmerTimers = () => {
+    for (const id of farmerTimersRef.current) window.clearTimeout(id);
+    farmerTimersRef.current = [];
+  };
+
+  const scheduleFarmer = (fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms);
-    timersRef.current.push(id);
+    farmerTimersRef.current.push(id);
+  };
+
+  const scheduleAction = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    actionTimersRef.current.push(id);
   };
 
   const say = (text: string) => {
     speak(text, { volume: settings.volume, enabled: settings.soundEnabled });
   };
 
-  const busy = harvestPhase !== 'idle' || wateringPlots.length > 0;
+  const isPlotWaterable = (plot: OrchardPlot) =>
+    plot.stage >= 1 && plot.stage <= 3 && !wateredInVisit.includes(plot.index);
+
   const emptyPlots = plots.filter((p) => p.stage === 0);
-  const growingPlots = plots.filter((p) => p.stage >= 1 && p.stage <= 3);
+  const waterablePlots = plots.filter(isPlotWaterable);
   const ripePlots = plots.filter((p) => p.stage === 4);
-  const canWater = !busy && !hasWateredThisVisit && growingPlots.length > 0;
-  const canHarvest = !busy && ripePlots.length > 0;
+  const tractorBusy = tractorPhase !== 'idle';
 
   const filteredSeeds = seedWords
     .filter((w) => (seedFilter === 'all' ? true : w.subCategory === seedFilter))
@@ -126,8 +304,8 @@ export function OrchardGame() {
       return a.level - b.level;
     });
 
+  /** Çiftçi hedef bostana koşar, tohumu hızlıca eker ve koşarak yerine döner. */
   const handleSeedTap = (word: Word) => {
-    if (busy) return;
     if (!unlockedSeedIds.has(word.id)) {
       const hintText = `${word.text} tohumu için Oyna'da bu kelimeyi öğren!`;
       setNote(`🔒 ${hintText}`);
@@ -140,358 +318,480 @@ export function OrchardGame() {
         : emptyPlots[0];
 
     if (!target) {
-      const fullMsg = 'Tarla dolu! Önce büyüyen ürünleri hasat et.';
+      const fullMsg = 'Tüm bostanlar dolu! Önce olgunlaşanları traktörle hasat et.';
       setNote(fullMsg);
       say(fullMsg);
       return;
     }
 
     setSelectedEmptyPlot(null);
-    setFarmerAction('plant');
-    setFarmerPlot(target.index);
-    plantOrchardSeed(profile.id, target.index, word.id);
-    if (settings.soundEnabled) playSoftTone('click', settings.volume);
-    const plantedMsg = `${word.text} tohumu tarlaya ekildi!`;
-    setNote(`🌱 ${plantedMsg}`);
-    say(plantedMsg);
+    setSelectedTool(null);
+    clearFarmerTimers();
 
-    schedule(() => {
-      setFarmerAction('idle');
-      setFarmerPlot(null);
-    }, settings.simpleMode ? 450 : 900);
+    const runMs = settings.simpleMode ? 140 : 320;
+    const plantMs = settings.simpleMode ? 120 : 210;
+
+    setFarmerAction('plant');
+    setFarmerFacing(1);
+    setFarmerRunning(true);
+    setFarmerPlot(target.index);
+    setNote(`🏃 Çiftçi ${word.text} ekmeye koşuyor!`);
+
+    scheduleFarmer(() => {
+      plantOrchardSeed(profile.id, target.index, word.id);
+      if (settings.soundEnabled) playSoftTone('click', settings.volume);
+      const plantedMsg = `${word.text} bostana ekildi!`;
+      setNote(`🌱 ${plantedMsg}`);
+      say(plantedMsg);
+
+      // Kısa ekim anının ardından koşarak yerine geri döner.
+      scheduleFarmer(() => {
+        setFarmerFacing(-1);
+        setFarmerRunning(true);
+        setFarmerPlot(null);
+
+        scheduleFarmer(() => {
+          setFarmerRunning(false);
+          setFarmerFacing(1);
+          setFarmerAction('idle');
+        }, runMs);
+      }, plantMs);
+    }, runMs);
   };
 
-  const handleWater = () => {
-    if (!canWater) return;
-    const indices = growingPlots.map((p) => p.index);
-    setWateringPlots(indices);
-    setFarmerAction('water');
-    setFarmerPlot(indices[0] ?? 0);
-    setNote('💧 Çiftçi tarlayı suluyor...');
+  /** Seçilen tek bostanı sulama kabı ile sular ve bir sonraki aşamaya büyütür. */
+  const waterSinglePlot = (plot: OrchardPlot) => {
+    if (plot.stage === 0) {
+      setNote('🌱 Önce bu bostana bir tohum ek!');
+      return;
+    }
+    if (plot.stage === 4) {
+      setNote('🚜 Bu ürün olgunlaştı! Traktörü üzerine sürükleyip hasat et.');
+      return;
+    }
+    if (wateredInVisit.includes(plot.index)) {
+      setNote('💧 Bu bostan bu girişte zaten sulandı! Bir sonraki gelişte tekrar sula.');
+      return;
+    }
+    if (wateringPlot !== null) return;
 
-    const stepMs = settings.simpleMode ? 350 : 850;
-    schedule(() => {
-      waterOrchardPlots(profile.id, indices);
-      setHasWateredThisVisit(true);
-      setWateringPlots([]);
-      setFarmerAction('idle');
-      setFarmerPlot(null);
+    const w = plot.wordId ? wordById.get(plot.wordId) : undefined;
+    setWateringPlot(plot.index);
+    setSelectedTool(null);
+    setNote(`💧 ${w ? w.text : 'Bostan'} sulanıyor...`);
+
+    const stepMs = settings.simpleMode ? 220 : 620;
+    scheduleAction(() => {
+      waterOrchardPlots(profile.id, [plot.index]);
+      setWateredInVisit((prev) =>
+        prev.includes(plot.index) ? prev : [...prev, plot.index],
+      );
+      setWateringPlot(null);
       if (settings.soundEnabled) playSoftTone('success', settings.volume);
 
-      const becameRipe = growingPlots.some((p) => p.stage === 3);
+      const becameRipe = plot.stage === 3;
       const msg = becameRipe
-        ? 'Bitkiler sulandı ve büyüdü! Hasat zamanı geldi!'
-        : 'Harika! Tohumlar sulandı ve bir aşama büyüdü!';
-      setNote(becameRipe ? `🧺 ${msg}` : `💧 ${msg}`);
+        ? `${w ? w.text : 'Ürün'} büyüdü! Hasat zamanı geldi!`
+        : `${w ? w.text : 'Bostan'} sulandı ve büyüdü!`;
+      setNote(becameRipe ? `🚜 ${msg}` : `💧 ${msg}`);
       say(msg);
     }, stepMs);
   };
 
-  const handleHarvest = () => {
-    if (!canHarvest) return;
-    const indices = ripePlots.map((p) => p.index);
-    const harvestedWords = ripePlots
-      .map((p) => (p.wordId ? wordById.get(p.wordId) : undefined))
-      .filter((w): w is Word => Boolean(w));
+  /** Traktörü aradaki yoldan hedef olgun bostana getirir, kasaya yükler ve uzaklaştırır. */
+  const harvestSinglePlot = (plot: OrchardPlot) => {
+    if (tractorBusy) return;
+    if (plot.stage !== 4 || !plot.wordId) {
+      setNote('🌱 Henüz hasat edilecek olgun ürün yok.');
+      return;
+    }
+    const word = wordById.get(plot.wordId);
+    if (!word) return;
 
-    setHarvestingIndices(indices);
-    setCargoWords(harvestedWords);
-    setHarvestPhase('harvesting');
-    setFarmerAction('harvest');
-    setFarmerPlot(indices[0] ?? 0);
-    setConfettiKey((k) => k + 1);
-    if (settings.soundEnabled) playApplause(settings.volume);
-    setNote('🧺 Çiftçi olgunlaşan ürünleri topluyor!');
-    say('Hasat zamanı! Ürünler toplanıp kasalara yükleniyor.');
+    setSelectedTool(null);
+    setTractorPlot(plot.index);
+    setCargoWords([]);
+    setTractorPhase('entering');
+    setNote(`🚜 Traktör ${word.text} hasadı için bostana geliyor!`);
+    say(`${word.text} toplanıyor! Kasalara yükleniyor.`);
 
-    const t1 = settings.simpleMode ? 400 : 850;
-    const t2 = settings.simpleMode ? 800 : 1850;
-    const t3 = settings.simpleMode ? 1250 : 3000;
+    const col = plot.index % 4;
+    const row = Math.floor(plot.index / 4);
+    const enterMs = settings.simpleMode ? 200 : 560;
+    const loadMs = settings.simpleMode ? 420 : 1120;
+    const departMs = settings.simpleMode ? 700 : 1850;
 
-    // 2. aşama: Kasalara yükleme (kamyon kasası doluyor)
-    schedule(() => {
-      harvestOrchardPlots(profile.id, indices);
-      setHarvestingIndices([]);
-      setHarvestPhase('loading');
-      setNote('📦 Meyve ve sebzeler kamyondaki kasalara yükleniyor!');
-    }, t1);
+    scheduleAction(() => {
+      setCargoWords([word]);
+      setTractorPhase('loading');
+      setConfettiPos({
+        key: Date.now(),
+        x: 17 + col * 22,
+        y: row === 0 ? 25 : 70,
+      });
+      if (settings.soundEnabled) playApplause(settings.volume);
+      harvestOrchardPlots(profile.id, [plot.index]);
+      setNote(`📦 ${word.text} traktörün kasasına yüklendi!`);
+    }, enterMs);
 
-    // 3. aşama: Kamyon tarla alanından uzaklaşır
-    schedule(() => {
-      setHarvestPhase('departing');
-      setFarmerAction('idle');
-      setFarmerPlot(null);
-      setNote('🚚 Kasa dolu kamyon yola çıktı! Yeni tohumlar ekebilirsin.');
-    }, t2);
+    scheduleAction(() => {
+      setTractorPhase('departing');
+      setNote(`🚜 Traktör dolu kasayla yola çıktı!`);
+    }, loadMs);
 
-    // 4. aşama: Tur tamamlanır, tarla yeni ekim için temizlenir
-    schedule(() => {
-      setHarvestPhase('idle');
+    scheduleAction(() => {
+      setTractorPhase('idle');
+      setTractorPlot(null);
       setCargoWords([]);
-    }, t3);
+    }, departMs);
+  };
+
+  const applyToolToPlot = (tool: ToolId, plot: OrchardPlot) => {
+    if (tool === 'water') {
+      waterSinglePlot(plot);
+    } else {
+      harvestSinglePlot(plot);
+    }
+  };
+
+  const onDragStart = (event: DragStartEvent) => {
+    const data = event.active.data.current as { toolId?: ToolId } | undefined;
+    if (!data?.toolId) return;
+    setSelectedTool(null);
+    setDraggingTool(data.toolId);
+  };
+
+  const onDragEnd = (event: DragEndEvent) => {
+    const tool = draggingTool;
+    setDraggingTool(null);
+    const overId = event.over?.id;
+    if (!tool || !overId) return;
+    const idx = Number(String(overId).replace(/^plot:/, ''));
+    const targetPlot = plots.find((p) => p.index === idx);
+    if (!targetPlot) return;
+    applyToolToPlot(tool, targetPlot);
   };
 
   const handlePlotTap = (plot: OrchardPlot) => {
-    if (busy) return;
+    if (selectedTool) {
+      applyToolToPlot(selectedTool, plot);
+      return;
+    }
     if (plot.stage === 0) {
       setSelectedEmptyPlot((prev) => (prev === plot.index ? null : plot.index));
       setNote('🌱 Şimdi aşağıdaki tohumlardan birine dokun.');
       return;
     }
+    const w = plot.wordId ? wordById.get(plot.wordId) : undefined;
     if (plot.stage === 4) {
-      handleHarvest();
+      setNote(`🚜 ${w ? w.text : 'Ürün'} hazır! Hasat için traktörü üzerine sürükle.`);
+      if (w) say(`${w.text} hasata hazır. Traktörü sürükle.`);
       return;
     }
-    const w = plot.wordId ? wordById.get(plot.wordId) : undefined;
-    const statusText = w
-      ? `${w.text} — ${ORCHARD_STAGE_LABELS[plot.stage]}.`
-      : ORCHARD_STAGE_LABELS[plot.stage];
-    setNote(statusText);
+    const waterNote = isPlotWaterable(plot)
+      ? 'Sulama kabını üzerine sürükle!'
+      : 'Bu girişte sulandı.';
+    setNote(`💧 ${w ? w.text : 'Bostan'} (${ORCHARD_STAGE_LABELS[plot.stage]}) — ${waterNote}`);
     if (w) say(`${w.text}. ${ORCHARD_STAGE_LABELS[plot.stage]}`);
   };
 
-  const farmerPos = getFarmerPosition(farmerPlot, harvestPhase);
+  const farmerPos = getFarmerPosition(farmerPlot);
+  const topRow = plots.slice(0, 4);
+  const bottomRow = plots.slice(4, 8);
+  const tractorTargetCol = tractorPlot !== null ? tractorPlot % 4 : 1;
+  const tractorInMiddleLane = tractorPlot !== null && tractorPlot < 4;
+  const tractorStopLeft = `${18 + tractorTargetCol * 21}%`;
+
   const defaultHint =
     unlockedSeedIds.size === 0
       ? "Oyna'da meyve ve sebze öğrendikçe tohumlar açılır!"
       : ripePlots.length > 0
-        ? 'Olgunlaşan ürünler var! Hasat Et düğmesine bas 🧺'
-        : canWater
-          ? 'Ekili bitkileri sulamak için Sula düğmesine bas 💧'
-          : hasWateredThisVisit && growingPlots.length > 0
-            ? 'Bu girişte sulama tamamlandı. Yeni gelişte tekrar sulayabilirsin 🌱'
-            : 'Aşağıdan bir tohum seç; çiftçi tarlaya eksin 🌱';
+        ? 'Olgun bostanlar hazır! Traktörü bostanın üzerine sürükle 🚜'
+        : waterablePlots.length > 0
+          ? 'Sulama kabını istediğin bostanın üzerine sürükle 💧'
+          : 'Aşağıdan tohum seç; çiftçi bostana koşup eksin 🌱';
 
   return (
-    <div className="orchard-game">
-      {/* Üst Durum Çubuğu */}
-      <section className="orchard-banner" aria-live="polite">
-        <div className="orchard-banner__stats">
-          <span className="orchard-pill">
-            🌱 {unlockedSeedIds.size} / {seedWords.length} tohum açık
-          </span>
-          <span className="orchard-pill orchard-pill--harvest">
-            🧺 {orchard.harvestedTotal} hasat
-          </span>
-        </div>
-        <p className="orchard-banner__hint">{note || defaultHint}</p>
-      </section>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={pointerWithin}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragCancel={() => setDraggingTool(null)}
+    >
+      <div className="orchard-game">
+        <section className="orchard-banner" aria-live="polite">
+          <div className="orchard-banner__stats">
+            <span className="orchard-pill">
+              🌱 {unlockedSeedIds.size} / {seedWords.length} tohum açık
+            </span>
+            <span className="orchard-pill orchard-pill--harvest">
+              🧺 {orchard.harvestedTotal} hasat
+            </span>
+          </div>
+          <p className="orchard-banner__hint">{note || defaultHint}</p>
+        </section>
 
-      {/* İnteraktif Tarla Sahnesi */}
-      <div className="orchard-scene" role="region" aria-label="Meyve ve sebze tarlası">
-        <div className="orchard-sky" aria-hidden="true">
-          <span className="orchard-sun" />
-          <span className="orchard-cloud orchard-cloud--a" />
-          <span className="orchard-cloud orchard-cloud--b" />
-        </div>
+        {/* Zeminle Bütünleşik Bostanlar ve Traktör Yolları Sahnesi */}
+        <div className="orchard-scene" role="region" aria-label="Bostan tarlası">
+          <div className="orchard-sky" aria-hidden="true">
+            <span className="orchard-sun" />
+            <span className="orchard-cloud orchard-cloud--a" />
+            <span className="orchard-cloud orchard-cloud--b" />
+          </div>
 
-        <svg
-          className="orchard-hills"
-          viewBox="0 0 800 110"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d="M0 70 Q150 20 330 62 T660 45 T800 68 L800 110 L0 110 Z" fill="#B7E4A6" />
-          <path d="M0 86 Q220 48 450 80 T800 72 L800 110 L0 110 Z" fill="#95D47D" />
-        </svg>
+          <svg
+            className="orchard-hills"
+            viewBox="0 0 800 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path d="M0 64 Q170 16 360 58 T680 42 T800 62 L800 100 L0 100 Z" fill="#B7E4A6" />
+            <path d="M0 80 Q240 44 470 76 T800 68 L800 100 L0 100 Z" fill="#95D47D" />
+          </svg>
 
-        {/* Ahşap çit */}
-        <div className="orchard-fence" aria-hidden="true" />
+          <div className="orchard-fence" aria-hidden="true" />
 
-        {/* Çiftlik Toprak Parselleri (4×2) */}
-        <div className="orchard-plots">
-          {plots.map((plot) => {
-            const word = plot.wordId ? wordById.get(plot.wordId) : undefined;
-            const isWatering = wateringPlots.includes(plot.index);
-            const isHarvesting = harvestingIndices.includes(plot.index);
-            const isTargetEmpty = selectedEmptyPlot === plot.index && plot.stage === 0;
-            const ariaLabel = word
-              ? `${plot.index + 1}. parsel: ${word.text}, ${ORCHARD_STAGE_LABELS[plot.stage]}`
-              : `${plot.index + 1}. parsel: ${ORCHARD_STAGE_LABELS[0]}`;
+          {/* Bostan Alanı: 2 sıra bostan + aralarından ve altından geçen traktör yolları */}
+          <div className="orchard-field-grid">
+            <div className="orchard-bostan-row">
+              {topRow.map((plot) => (
+                <BostanCell
+                  key={plot.index}
+                  plot={plot}
+                  word={plot.wordId ? wordById.get(plot.wordId) : undefined}
+                  waterable={isPlotWaterable(plot)}
+                  wateredInVisit={wateredInVisit.includes(plot.index)}
+                  isWatering={wateringPlot === plot.index}
+                  isHarvesting={tractorPhase === 'entering' && tractorPlot === plot.index}
+                  isSelectedEmpty={selectedEmptyPlot === plot.index && plot.stage === 0}
+                  dragTool={draggingTool ?? selectedTool}
+                  simpleMode={settings.simpleMode}
+                  onTap={() => handlePlotTap(plot)}
+                />
+              ))}
+            </div>
 
-            return (
-              <motion.button
-                key={plot.index}
-                type="button"
-                className={[
-                  'orchard-plot',
-                  `stage-${plot.stage}`,
-                  isTargetEmpty ? 'is-selected' : '',
-                  isWatering ? 'is-watering' : '',
-                  isHarvesting ? 'is-harvesting' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                onClick={() => handlePlotTap(plot)}
-                aria-label={ariaLabel}
-                whileTap={settings.simpleMode ? undefined : { scale: 0.96 }}
+            {/* Üst ve alt bostan sırası arasındaki ana traktör yolu */}
+            <div className="orchard-lane orchard-lane--middle" aria-hidden="true">
+              <span className="orchard-lane__ruts" />
+            </div>
+
+            <div className="orchard-bostan-row">
+              {bottomRow.map((plot) => (
+                <BostanCell
+                  key={plot.index}
+                  plot={plot}
+                  word={plot.wordId ? wordById.get(plot.wordId) : undefined}
+                  waterable={isPlotWaterable(plot)}
+                  wateredInVisit={wateredInVisit.includes(plot.index)}
+                  isWatering={wateringPlot === plot.index}
+                  isHarvesting={tractorPhase === 'entering' && tractorPlot === plot.index}
+                  isSelectedEmpty={selectedEmptyPlot === plot.index && plot.stage === 0}
+                  dragTool={draggingTool ?? selectedTool}
+                  simpleMode={settings.simpleMode}
+                  onTap={() => handlePlotTap(plot)}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Alt kenar traktör yolu */}
+          <div className="orchard-lane orchard-lane--bottom" aria-hidden="true">
+            <span className="orchard-lane__ruts" />
+          </div>
+
+          {/* Bostanlara koşarak gidip dönen bacak animasyonlu çiftçi */}
+          <motion.div
+            className={`orchard-farmer ${farmerRunning ? 'is-running' : ''}`}
+            animate={farmerPos}
+            transition={{
+              duration: settings.simpleMode ? 0.14 : 0.32,
+              ease: 'easeInOut',
+            }}
+          >
+            <OrchardFarmer
+              action={farmerAction}
+              running={farmerRunning}
+              facing={farmerFacing}
+            />
+          </motion.div>
+
+          {/* Bostan yolundan gelip hasat yükleyip uzaklaşan traktör */}
+          <AnimatePresence>
+            {tractorPhase !== 'idle' ? (
+              <motion.div
+                className={`orchard-tractor-wrap ${
+                  tractorInMiddleLane ? 'is-middle-lane' : 'is-bottom-lane'
+                }`}
+                initial={{ left: '-28%', opacity: 0.95 }}
+                animate={{
+                  left:
+                    tractorPhase === 'departing'
+                      ? '122%'
+                      : tractorStopLeft,
+                  opacity: 1,
+                }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration:
+                    tractorPhase === 'departing'
+                      ? settings.simpleMode
+                        ? 0.3
+                        : 0.72
+                      : settings.simpleMode
+                        ? 0.2
+                        : 0.55,
+                  ease: tractorPhase === 'departing' ? 'easeIn' : 'easeOut',
+                }}
               >
-                <div className="orchard-plot__soil">
-                  <OrchardCropArt stage={plot.stage} word={word} />
-                </div>
+                <OrchardTractor
+                  loadedWords={cargoWords}
+                  rolling={tractorPhase === 'entering' || tractorPhase === 'departing'}
+                />
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
-                {plot.stage >= 1 && word ? (
-                  <span className="orchard-plot__tag">
-                    {word.text}
-                    {plot.stage >= 1 && plot.stage <= 3 && !hasWateredThisVisit ? ' 💧' : ''}
-                  </span>
-                ) : (
-                  <span className="orchard-plot__tag orchard-plot__tag--empty">Boş</span>
-                )}
-
-                {isWatering && !settings.simpleMode ? (
-                  <motion.span
-                    className="orchard-drops"
-                    initial={{ opacity: 0, y: -18 }}
-                    animate={{ opacity: [0, 1, 1, 0], y: [-18, 0, 10, 14] }}
-                    transition={{ duration: 0.75 }}
-                    aria-hidden="true"
-                  >
-                    💧💧💧
-                  </motion.span>
-                ) : null}
-              </motion.button>
-            );
-          })}
-        </div>
-
-        {/* Yürüyen Çiftçi */}
-        <motion.div
-          className="orchard-farmer"
-          animate={farmerPos}
-          transition={{
-            duration: settings.simpleMode ? 0.15 : 0.45,
-            ease: 'easeOut',
-          }}
-        >
-          <OrchardFarmer action={farmerAction} />
-        </motion.div>
-
-        {/* Hasat Kamyonu & Kasalar */}
-        <div className="orchard-road" aria-hidden="true" />
-        <AnimatePresence>
-          {harvestPhase === 'loading' || harvestPhase === 'departing' ? (
-            <motion.div
-              className="orchard-truck-wrap"
-              initial={settings.simpleMode ? { x: '0%' } : { x: '-35%', opacity: 0 }}
-              animate={
-                harvestPhase === 'departing'
-                  ? { x: '145%', opacity: 1 }
-                  : { x: '0%', opacity: 1 }
-              }
-              exit={{ opacity: 0 }}
-              transition={{
-                duration: harvestPhase === 'departing' ? 1.05 : 0.45,
-                ease: harvestPhase === 'departing' ? 'easeIn' : 'easeOut',
-              }}
-            >
-              <OrchardTruck
-                loadedWords={cargoWords}
-                rolling={harvestPhase === 'departing'}
-              />
-            </motion.div>
+          {!settings.simpleMode && confettiPos ? (
+            <ConfettiBurst
+              burstKey={confettiPos.key}
+              x={confettiPos.x}
+              y={confettiPos.y}
+            />
           ) : null}
-        </AnimatePresence>
-
-        {!settings.simpleMode && confettiKey > 0 ? (
-          <ConfettiBurst burstKey={confettiKey} x={50} y={48} />
-        ) : null}
-      </div>
-
-      {/* Sulama ve Hasat Aksiyon Butonları */}
-      <div className="orchard-actions">
-        <BigButton
-          icon="💧"
-          size="md"
-          variant={canWater ? 'primary' : 'surface'}
-          disabled={!canWater}
-          onClick={handleWater}
-          aria-label="Ekili tohumları sula"
-        >
-          {hasWateredThisVisit ? 'Bugün Sulandı' : 'Sula'}
-        </BigButton>
-
-        <BigButton
-          icon="🧺"
-          size="md"
-          variant={canHarvest ? 'accent' : 'surface'}
-          disabled={!canHarvest}
-          onClick={handleHarvest}
-          aria-label="Olgunlaşan ürünleri hasat et"
-        >
-          {ripePlots.length > 0 ? `Hasat Et (${ripePlots.length})` : 'Hasat Et'}
-        </BigButton>
-      </div>
-
-      {/* Meyve ve Sebze Tohumluğu */}
-      <section className="orchard-tray" aria-label="Meyve ve sebze tohumları">
-        <div className="orchard-tray__head">
-          <h3 className="orchard-tray__title">🌱 Tohumlar</h3>
-          <div className="orchard-tray__tabs" role="tablist" aria-label="Tohum türü">
-            {(
-              [
-                ['all', 'Tümü'],
-                ['meyveler', '🍎 Meyveler'],
-                ['sebzeler', '🥕 Sebzeler'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={seedFilter === key}
-                className={`orchard-filter ${seedFilter === key ? 'is-active' : ''}`}
-                onClick={() => setSeedFilter(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {unlockedSeedIds.size === 0 ? (
-          <div className="orchard-empty-cta">
-            <p>Oyna bölümünde meyve ve sebzeleri bildikçe tohumların açılacak!</p>
-            <BigButton
-              size="md"
-              icon="🎮"
-              onClick={() => navigate('/play?category=yiyecekler')}
-            >
-              Oyna&apos;ya git
-            </BigButton>
-          </div>
-        ) : null}
+        {/* Sürüklenebilir Tarla Araçları (Sulama Kabı & Hasat Traktörü) */}
+        <div className="orchard-tools" role="group" aria-label="Tarla araçları">
+          <DraggableTool
+            id="water"
+            label="Sula"
+            hint={
+              waterablePlots.length > 0
+                ? 'Bostana sürükle'
+                : 'Sulamalık bostan yok'
+            }
+            enabled={waterablePlots.length > 0 && wateringPlot === null}
+            selected={selectedTool === 'water'}
+            badgeCount={waterablePlots.length}
+            onSelect={() => {
+              if (waterablePlots.length === 0) return;
+              setSelectedTool((prev) => (prev === 'water' ? null : 'water'));
+              setNote('💧 Şimdi sulamak istediğin bostana dokun!');
+            }}
+          >
+            <WateringCanSvg />
+          </DraggableTool>
 
-        <div className="orchard-seeds">
-          {filteredSeeds.map((w) => {
-            const unlocked = unlockedSeedIds.has(w.id);
-            return (
-              <motion.button
-                key={w.id}
-                type="button"
-                className={`orchard-seed ${unlocked ? 'is-unlocked' : 'is-locked'}`}
-                onClick={() => handleSeedTap(w)}
-                aria-label={
-                  unlocked
-                    ? `${w.text} tohumu ek`
-                    : `${w.text} kilitli — Oyna'da öğrenince açılır`
-                }
-                whileTap={unlocked && !settings.simpleMode ? { scale: 0.94 } : undefined}
+          <DraggableTool
+            id="tractor"
+            label="Hasat Traktörü"
+            hint={
+              ripePlots.length > 0
+                ? 'Olgun bostana sürükle'
+                : 'Olgun ürün bekleniyor'
+            }
+            enabled={ripePlots.length > 0 && !tractorBusy}
+            selected={selectedTool === 'tractor'}
+            badgeCount={ripePlots.length}
+            onSelect={() => {
+              if (ripePlots.length === 0) return;
+              setSelectedTool((prev) => (prev === 'tractor' ? null : 'tractor'));
+              setNote('🚜 Şimdi hasat etmek istediğin olgun bostana dokun!');
+            }}
+          >
+            <TractorToolSvg />
+          </DraggableTool>
+        </div>
+
+        {/* Meyve ve Sebze Tohumluğu */}
+        <section className="orchard-tray" aria-label="Meyve ve sebze tohumları">
+          <div className="orchard-tray__head">
+            <h3 className="orchard-tray__title">🌱 Tohumlar</h3>
+            <div className="orchard-tray__tabs" role="tablist" aria-label="Tohum türü">
+              {(
+                [
+                  ['all', 'Tümü'],
+                  ['meyveler', '🍎 Meyveler'],
+                  ['sebzeler', '🥕 Sebzeler'],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={seedFilter === key}
+                  className={`orchard-filter ${seedFilter === key ? 'is-active' : ''}`}
+                  onClick={() => setSeedFilter(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {unlockedSeedIds.size === 0 ? (
+            <div className="orchard-empty-cta">
+              <p>Oyna bölümünde meyve ve sebzeleri bildikçe tohumların açılacak!</p>
+              <BigButton
+                size="md"
+                icon="🎮"
+                onClick={() => navigate('/play?category=yiyecekler')}
               >
-                <span className="orchard-seed__art" aria-hidden="true">
-                  <WordArt wordId={w.id} emoji={w.emoji} />
-                </span>
-                <span className="orchard-seed__name">{w.text}</span>
-                {!unlocked ? (
-                  <span className="orchard-seed__lock" aria-hidden="true">
-                    🔒
+                Oyna&apos;ya git
+              </BigButton>
+            </div>
+          ) : null}
+
+          <div className="orchard-seeds">
+            {filteredSeeds.map((w) => {
+              const unlocked = unlockedSeedIds.has(w.id);
+              return (
+                <motion.button
+                  key={w.id}
+                  type="button"
+                  className={`orchard-seed ${unlocked ? 'is-unlocked' : 'is-locked'}`}
+                  onClick={() => handleSeedTap(w)}
+                  aria-label={
+                    unlocked
+                      ? `${w.text} tohumu ek`
+                      : `${w.text} kilitli — Oyna'da öğrenince açılır`
+                  }
+                  whileTap={unlocked && !settings.simpleMode ? { scale: 0.94 } : undefined}
+                >
+                  <span className="orchard-seed__art" aria-hidden="true">
+                    <WordArt wordId={w.id} emoji={w.emoji} />
                   </span>
-                ) : null}
-              </motion.button>
-            );
-          })}
-        </div>
-      </section>
-    </div>
+                  <span className="orchard-seed__name">{w.text}</span>
+                  {!unlocked ? (
+                    <span className="orchard-seed__lock" aria-hidden="true">
+                      🔒
+                    </span>
+                  ) : null}
+                </motion.button>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {typeof document !== 'undefined'
+        ? createPortal(
+            <DragOverlay dropAnimation={null}>
+              {draggingTool === 'water' ? (
+                <div className="orchard-tool-drag">
+                  <WateringCanSvg pouring />
+                </div>
+              ) : draggingTool === 'tractor' ? (
+                <div className="orchard-tool-drag">
+                  <TractorToolSvg />
+                </div>
+              ) : null}
+            </DragOverlay>,
+            document.body,
+          )
+        : null}
+    </DndContext>
   );
 }
