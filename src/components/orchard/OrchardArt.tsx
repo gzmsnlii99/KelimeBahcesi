@@ -59,12 +59,30 @@ export function OrchardTerrain() {
         <ellipse cx="1160" cy="735" rx="280" ry="64" />
       </g>
 
-      {/* Arka plan ağacı ve küçük tarla kulübesi */}
+      {/* Arka plan ağaçları ve küçük tarla kulübesi */}
       <g transform="translate(84 110)">
         <rect x="26" y="64" width="14" height="44" rx="4" fill="#9a6944" />
         <circle cx="33" cy="52" r="34" fill="#68b658" />
         <circle cx="16" cy="58" r="22" fill="#78c766" />
         <circle cx="50" cy="58" r="22" fill="#5aa84c" />
+      </g>
+      <g transform="translate(310 116) scale(0.9)">
+        <rect x="25" y="62" width="13" height="42" rx="4" fill="#9a6944" />
+        <circle cx="32" cy="48" r="32" fill="#73c261" />
+        <circle cx="15" cy="55" r="20" fill="#82cf6f" />
+        <circle cx="48" cy="54" r="21" fill="#61af50" />
+      </g>
+      <g transform="translate(755 106) scale(0.95)">
+        <rect x="26" y="64" width="14" height="44" rx="4" fill="#9a6944" />
+        <circle cx="33" cy="50" r="35" fill="#64b254" />
+        <circle cx="14" cy="58" r="22" fill="#77c666" />
+        <circle cx="52" cy="57" r="22" fill="#55a246" />
+      </g>
+      <g transform="translate(1110 114) scale(0.88)">
+        <rect x="25" y="62" width="13" height="42" rx="4" fill="#9a6944" />
+        <circle cx="32" cy="48" r="32" fill="#6ebb5c" />
+        <circle cx="16" cy="56" r="21" fill="#80cc6e" />
+        <circle cx="48" cy="55" r="20" fill="#5ba84b" />
       </g>
       <g transform="translate(1330 118)">
         <rect x="16" y="42" width="76" height="54" rx="5" fill="#e9d2b0" stroke="#b38458" strokeWidth="4" />

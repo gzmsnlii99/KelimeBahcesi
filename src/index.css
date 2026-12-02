@@ -3434,7 +3434,12 @@ ul {
 .orchard-bird__wing {
   transform-box: fill-box;
   transform-origin: 50% 85%;
-  animation: orchardWingFlap 0.34s ease-in-out infinite alternate;
+  animation: orchardWingFlap 0.62s ease-in-out infinite alternate;
+}
+
+.orchard-birds.is-perched .orchard-bird__wing {
+  animation: none;
+  transform: scaleY(0.25) translateY(2px);
 }
 
 @keyframes orchardWingFlap {
@@ -3477,21 +3482,14 @@ ul {
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.14));
 }
 
-/* Aralarda bazen dolaşan köpek ve kedi */
+/* Aralarda bazen dolaşıp bostan başında bekleyen köpek ve kedi */
 .orchard-critter {
   position: absolute;
   z-index: 5;
   width: 58px;
   height: 48px;
+  transform: translate(-50%, -50%);
   pointer-events: none;
-}
-
-.orchard-critter--middle {
-  top: 51%;
-}
-
-.orchard-critter--bottom {
-  bottom: 3%;
 }
 
 .orchard-critter__body {
@@ -3504,15 +3502,19 @@ ul {
   height: 100%;
   display: block;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.16));
-  animation: orchardCritterStep 0.28s ease-in-out infinite alternate;
+  animation: orchardCritterStep 0.52s ease-in-out infinite alternate;
+}
+
+.orchard-critter.is-resting .orchard-critter__svg {
+  animation: none;
 }
 
 @keyframes orchardCritterStep {
   from {
-    transform: translateY(0) rotate(-1.5deg);
+    transform: translateY(0) rotate(-1deg);
   }
   to {
-    transform: translateY(-4px) rotate(1.5deg);
+    transform: translateY(-2.5px) rotate(1deg);
   }
 }
 
@@ -3641,46 +3643,46 @@ ul {
 .orchard-farmer__svg.is-running .orchard-leg--l {
   transform-box: fill-box;
   transform-origin: 50% 0%;
-  animation: orchardLegRunA 0.18s ease-in-out infinite alternate;
+  animation: orchardLegRunA 0.46s ease-in-out infinite alternate;
 }
 
 .orchard-farmer__svg.is-running .orchard-leg--r {
   transform-box: fill-box;
   transform-origin: 50% 0%;
-  animation: orchardLegRunB 0.18s ease-in-out infinite alternate;
+  animation: orchardLegRunB 0.46s ease-in-out infinite alternate;
 }
 
 .orchard-farmer__svg.is-running .orchard-arm--l {
   transform-box: fill-box;
   transform-origin: 80% 10%;
-  animation: orchardLegRunB 0.18s ease-in-out infinite alternate;
+  animation: orchardLegRunB 0.46s ease-in-out infinite alternate;
 }
 
 .orchard-farmer__svg.is-running .orchard-arm--r {
   transform-box: fill-box;
   transform-origin: 20% 10%;
-  animation: orchardLegRunA 0.18s ease-in-out infinite alternate;
+  animation: orchardLegRunA 0.46s ease-in-out infinite alternate;
 }
 
 .orchard-farmer__svg.is-running .orchard-torso {
-  animation: orchardBodyBob 0.18s ease-in-out infinite alternate;
+  animation: orchardBodyBob 0.46s ease-in-out infinite alternate;
 }
 
 @keyframes orchardLegRunA {
   from {
-    transform: rotate(-28deg) translateY(0);
+    transform: rotate(-16deg) translateY(0);
   }
   to {
-    transform: rotate(28deg) translateY(-3px);
+    transform: rotate(16deg) translateY(-1.5px);
   }
 }
 
 @keyframes orchardLegRunB {
   from {
-    transform: rotate(28deg) translateY(-3px);
+    transform: rotate(16deg) translateY(-1.5px);
   }
   to {
-    transform: rotate(-28deg) translateY(0);
+    transform: rotate(-16deg) translateY(0);
   }
 }
 
@@ -3689,7 +3691,7 @@ ul {
     transform: translateY(0);
   }
   to {
-    transform: translateY(-3px);
+    transform: translateY(-1.5px);
   }
 }
 

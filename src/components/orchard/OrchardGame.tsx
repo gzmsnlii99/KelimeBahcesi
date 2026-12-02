@@ -50,6 +50,48 @@ type SeedFilter = 'all' | 'meyveler' | 'sebzeler';
 type ToolId = 'water' | 'tractor';
 type TractorPhase = 'idle' | 'entering' | 'loading' | 'departing';
 
+interface MotionWaypoint {
+  left: string;
+  top: string;
+  facing: 1 | -1;
+  moveMs: number;
+  pauseMs: number;
+}
+
+const BIRD_ROUTES: MotionWaypoint[][] = [
+  [
+    { left: '-12%', top: '9%', facing: 1, moveMs: 0, pauseMs: 50 },
+    { left: '21%', top: '13%', facing: 1, moveMs: 4200, pauseMs: 2400 },
+    { left: '49%', top: '11%', facing: 1, moveMs: 4500, pauseMs: 2200 },
+    { left: '72%', top: '14%', facing: 1, moveMs: 3800, pauseMs: 1600 },
+    { left: '112%', top: '8%', facing: 1, moveMs: 4200, pauseMs: 0 },
+  ],
+  [
+    { left: '112%', top: '11%', facing: -1, moveMs: 0, pauseMs: 50 },
+    { left: '71%', top: '13%', facing: -1, moveMs: 4200, pauseMs: 2500 },
+    { left: '48%', top: '12%', facing: -1, moveMs: 4000, pauseMs: 2000 },
+    { left: '21%', top: '14%', facing: -1, moveMs: 4400, pauseMs: 1800 },
+    { left: '-12%', top: '9%', facing: -1, moveMs: 4000, pauseMs: 0 },
+  ],
+];
+
+const CRITTER_ROUTES: MotionWaypoint[][] = [
+  [
+    { left: '-10%', top: '55%', facing: 1, moveMs: 0, pauseMs: 50 },
+    { left: '29%', top: '48%', facing: 1, moveMs: 3600, pauseMs: 2600 },
+    { left: '50%', top: '64%', facing: 1, moveMs: 3200, pauseMs: 2400 },
+    { left: '72%', top: '55%', facing: 1, moveMs: 3000, pauseMs: 1800 },
+    { left: '112%', top: '55%', facing: 1, moveMs: 3600, pauseMs: 0 },
+  ],
+  [
+    { left: '112%', top: '88%', facing: -1, moveMs: 0, pauseMs: 50 },
+    { left: '71%', top: '76%', facing: -1, moveMs: 3800, pauseMs: 2500 },
+    { left: '49%', top: '56%', facing: -1, moveMs: 3400, pauseMs: 2400 },
+    { left: '28%', top: '48%', facing: -1, moveMs: 3200, pauseMs: 2000 },
+    { left: '-10%', top: '55%', facing: -1, moveMs: 3600, pauseMs: 0 },
+  ],
+];
+
 /** Çiftçi konumunu ortalanmış bostana (4×2 düzen, arada traktör yolu) göre yüzdeye çevirir. */
 function getFarmerPosition(plotIndex: number | null): { left: string; top: string } {
   if (plotIndex === null) {
@@ -267,14 +309,22 @@ export function OrchardGame() {
   const [confettiPos, setConfettiPos] = useState<{ key: number; x: number; y: number } | null>(
     null,
   );
-  const [birdPass, setBirdPass] = useState<{ key: number; top: number; fromLeft: boolean } | null>(
-    null,
-  );
+  const [birdPass, setBirdPass] = useState<{
+    key: number;
+    left: string;
+    top: string;
+    facing: 1 | -1;
+    moveMs: number;
+    perched: boolean;
+  } | null>(null);
   const [critter, setCritter] = useState<{
     key: number;
     kind: 'dog' | 'cat';
-    fromLeft: boolean;
-    lane: 'middle' | 'bottom';
+    left: string;
+    top: string;
+    facing: 1 | -1;
+    moveMs: number;
+    resting: boolean;
   } | null>(null);
 
   const farmerTimersRef = useRef<number[]>([]);
@@ -289,60 +339,140 @@ export function OrchardGame() {
     };
   }, []);
 
-  // Gökyüzünde ara sıra uçan kuşlar (her zaman değil, aralıklı geçiş).
+  // Gökyüzünde ve arka ağaçlar çevresinde yavaşça süzülüp konan kuş sürüsü.
   useEffect(() => {
     if (settings.simpleMode) return;
     let active = true;
-    let loopTimer = 0;
-    let hideTimer = 0;
+    const timers: number[] = [];
 
-    const triggerFlyby = () => {
+    const runRoute = () => {
       if (!active) return;
-      const fromLeft = Math.random() > 0.35;
-      const top = 6 + Math.round(Math.random() * 8);
-      setBirdPass({ key: Date.now(), top, fromLeft });
-      hideTimer = window.setTimeout(() => {
-        if (active) setBirdPass(null);
-      }, 6500);
-      loopTimer = window.setTimeout(triggerFlyby, 12000 + Math.round(Math.random() * 7000));
+      const route = BIRD_ROUTES[Math.floor(Math.random() * BIRD_ROUTES.length)];
+      const key = Date.now();
+      let elapsed = 0;
+
+      const startPt = route[0];
+      setBirdPass({
+        key,
+        left: startPt.left,
+        top: startPt.top,
+        facing: startPt.facing,
+        moveMs: 0,
+        perched: false,
+      });
+
+      for (let i = 1; i < route.length; i += 1) {
+        const pt = route[i];
+        elapsed += route[i - 1].pauseMs;
+        timers.push(
+          window.setTimeout(() => {
+            if (!active) return;
+            setBirdPass({
+              key,
+              left: pt.left,
+              top: pt.top,
+              facing: pt.facing,
+              moveMs: pt.moveMs,
+              perched: false,
+            });
+          }, elapsed),
+        );
+        elapsed += pt.moveMs;
+        if (pt.pauseMs > 0) {
+          timers.push(
+            window.setTimeout(() => {
+              if (!active) return;
+              setBirdPass((prev) => (prev && prev.key === key ? { ...prev, perched: true } : prev));
+            }, elapsed),
+          );
+        }
+      }
+
+      timers.push(
+        window.setTimeout(() => {
+          if (active) setBirdPass(null);
+        }, elapsed + 200),
+      );
+      timers.push(
+        window.setTimeout(runRoute, elapsed + 8000 + Math.round(Math.random() * 6000)),
+      );
     };
 
-    const initialTimer = window.setTimeout(triggerFlyby, 3500);
+    timers.push(window.setTimeout(runRoute, 2600));
     return () => {
       active = false;
-      window.clearTimeout(initialTimer);
-      window.clearTimeout(loopTimer);
-      window.clearTimeout(hideTimer);
+      for (const t of timers) window.clearTimeout(t);
     };
   }, [settings.simpleMode]);
 
-  // Bostan yollarında bazen dolaşan köpek ve kedi.
+  // Bostanların arasında ve yollarda yavaşça gezip bostan başında bekleyen köpek ve kedi.
   useEffect(() => {
     if (settings.simpleMode) return;
     let active = true;
-    let loopTimer = 0;
-    let hideTimer = 0;
+    const timers: number[] = [];
     let nextKind: 'dog' | 'cat' = 'dog';
 
-    const triggerRoam = () => {
+    const runRoam = () => {
       if (!active) return;
       const kind = nextKind;
       nextKind = nextKind === 'dog' ? 'cat' : 'dog';
-      const fromLeft = Math.random() > 0.45;
-      const lane = Math.random() > 0.45 ? 'middle' : 'bottom';
-      setCritter({ key: Date.now(), kind, fromLeft, lane });
-      hideTimer = window.setTimeout(() => {
-        if (active) setCritter(null);
-      }, 7200);
-      loopTimer = window.setTimeout(triggerRoam, 11500 + Math.round(Math.random() * 6500));
+      const route = CRITTER_ROUTES[Math.floor(Math.random() * CRITTER_ROUTES.length)];
+      const key = Date.now();
+      let elapsed = 0;
+
+      const startPt = route[0];
+      setCritter({
+        key,
+        kind,
+        left: startPt.left,
+        top: startPt.top,
+        facing: startPt.facing,
+        moveMs: 0,
+        resting: false,
+      });
+
+      for (let i = 1; i < route.length; i += 1) {
+        const pt = route[i];
+        elapsed += route[i - 1].pauseMs;
+        timers.push(
+          window.setTimeout(() => {
+            if (!active) return;
+            setCritter({
+              key,
+              kind,
+              left: pt.left,
+              top: pt.top,
+              facing: pt.facing,
+              moveMs: pt.moveMs,
+              resting: false,
+            });
+          }, elapsed),
+        );
+        elapsed += pt.moveMs;
+        if (pt.pauseMs > 0) {
+          timers.push(
+            window.setTimeout(() => {
+              if (!active) return;
+              setCritter((prev) => (prev && prev.key === key ? { ...prev, resting: true } : prev));
+            }, elapsed),
+          );
+        }
+      }
+
+      timers.push(
+        window.setTimeout(() => {
+          if (active) setCritter(null);
+        }, elapsed + 200),
+      );
+      timers.push(
+        window.setTimeout(runRoam, elapsed + 9000 + Math.round(Math.random() * 6000)),
+      );
     };
 
-    const initialTimer = window.setTimeout(triggerRoam, 2200);
+    timers.push(window.setTimeout(runRoam, 1800));
     return () => {
       active = false;
-      window.clearTimeout(initialTimer);
-      window.clearTimeout(loopTimer);
-      window.clearTimeout(hideTimer);
+      for (const t of timers) window.clearTimeout(t);
     };
   }, [settings.simpleMode]);
 
@@ -413,14 +543,14 @@ export function OrchardGame() {
     setSelectedTool(null);
     clearFarmerTimers();
 
-    const runMs = settings.simpleMode ? 140 : 320;
-    const plantMs = settings.simpleMode ? 120 : 210;
+    const runMs = settings.simpleMode ? 180 : 720;
+    const plantMs = settings.simpleMode ? 140 : 280;
 
     setFarmerAction('plant');
     setFarmerFacing(1);
     setFarmerRunning(true);
     setFarmerPlot(target.index);
-    setNote(`🏃 Çiftçi ${word.text} ekmeye koşuyor!`);
+    setNote(`🚶 Çiftçi ${word.text} ekmeye gidiyor...`);
 
     scheduleFarmer(() => {
       plantOrchardSeed(profile.id, target.index, word.id);
@@ -632,22 +762,24 @@ export function OrchardGame() {
             <span className="orchard-cloud orchard-cloud--3" />
           </div>
 
-          {/* Gökyüzünden ara sıra geçen kuş sürüsü */}
+          {/* Gökyüzünden ve ağaçların etrafından yavaşça geçen kuş sürüsü */}
           <AnimatePresence>
             {birdPass ? (
               <motion.div
                 key={birdPass.key}
-                className="orchard-birds"
-                style={{ top: `${birdPass.top}%` }}
-                initial={{ left: birdPass.fromLeft ? '-14%' : '112%' }}
-                animate={{ left: birdPass.fromLeft ? '112%' : '-14%' }}
+                className={`orchard-birds ${birdPass.perched ? 'is-perched' : ''}`}
+                initial={{ left: birdPass.left, top: birdPass.top }}
+                animate={{ left: birdPass.left, top: birdPass.top }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 6.2, ease: 'linear' }}
+                transition={{
+                  duration: Math.max(0.1, birdPass.moveMs / 1000),
+                  ease: 'easeInOut',
+                }}
                 aria-hidden="true"
               >
                 <div
                   className="orchard-birds__flock"
-                  style={{ transform: birdPass.fromLeft ? undefined : 'scaleX(-1)' }}
+                  style={{ transform: birdPass.facing === 1 ? undefined : 'scaleX(-1)' }}
                 >
                   <span className="orchard-bird orchard-bird--lead">
                     <OrchardBird />
@@ -707,12 +839,12 @@ export function OrchardGame() {
             </div>
           </div>
 
-          {/* Bostanlara koşarak gidip dönen bacak animasyonlu çiftçi */}
+          {/* Bostanlara doğal adımlarla gidip dönen bacak animasyonlu çiftçi */}
           <motion.div
             className={`orchard-farmer ${farmerRunning ? 'is-running' : ''}`}
             animate={farmerPos}
             transition={{
-              duration: settings.simpleMode ? 0.14 : 0.32,
+              duration: settings.simpleMode ? 0.18 : 0.72,
               ease: 'easeInOut',
             }}
           >
@@ -723,21 +855,24 @@ export function OrchardGame() {
             />
           </motion.div>
 
-          {/* Aralarda bazen dolaşan köpek ve kedi */}
+          {/* Aralarda bazen dolaşıp bostan başında bekleyen köpek ve kedi */}
           <AnimatePresence>
             {critter ? (
               <motion.div
                 key={critter.key}
-                className={`orchard-critter orchard-critter--${critter.lane}`}
-                initial={{ left: critter.fromLeft ? '-12%' : '112%' }}
-                animate={{ left: critter.fromLeft ? '112%' : '-12%' }}
+                className={`orchard-critter ${critter.resting ? 'is-resting' : ''}`}
+                initial={{ left: critter.left, top: critter.top }}
+                animate={{ left: critter.left, top: critter.top }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 7.0, ease: 'linear' }}
+                transition={{
+                  duration: Math.max(0.1, critter.moveMs / 1000),
+                  ease: 'easeInOut',
+                }}
                 aria-hidden="true"
               >
                 <div
                   className="orchard-critter__body"
-                  style={{ transform: critter.fromLeft ? undefined : 'scaleX(-1)' }}
+                  style={{ transform: critter.facing === 1 ? undefined : 'scaleX(-1)' }}
                 >
                   {critter.kind === 'dog' ? (
                     <Dog className="orchard-critter__svg" />
