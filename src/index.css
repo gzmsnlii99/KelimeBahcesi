@@ -3170,6 +3170,14 @@ ul {
   flex: 0 0 auto;
 }
 
+.word-art-svg.meal-art-img {
+  width: 1.18em;
+  height: 1.18em;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
 .category-grid {
   grid-auto-flow: row dense;
 }
