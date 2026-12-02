@@ -3389,40 +3389,19 @@ ul {
   }
 }
 
-/* Ara sıra uçan kuş sürüsü */
-.orchard-birds {
-  position: absolute;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.orchard-birds__flock {
-  position: relative;
-  width: 78px;
-  height: 36px;
-}
-
+/* Gökyüzünde ve arka ağaçlar arasında dağınık uçan bağımsız kuşlar */
 .orchard-bird {
   position: absolute;
   width: 28px;
   height: 20px;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  pointer-events: none;
 }
 
-.orchard-bird--lead {
-  left: 44px;
-  top: 4px;
-}
-
-.orchard-bird--trail-a {
-  left: 18px;
-  top: 0;
-  transform: scale(0.85);
-}
-
-.orchard-bird--trail-b {
-  left: 4px;
-  top: 14px;
-  transform: scale(0.78);
+.orchard-bird__inner {
+  width: 100%;
+  height: 100%;
 }
 
 .orchard-bird__svg {
@@ -3434,10 +3413,10 @@ ul {
 .orchard-bird__wing {
   transform-box: fill-box;
   transform-origin: 50% 85%;
-  animation: orchardWingFlap 0.62s ease-in-out infinite alternate;
+  animation: orchardWingFlap 0.68s ease-in-out infinite alternate;
 }
 
-.orchard-birds.is-perched .orchard-bird__wing {
+.orchard-bird.is-perched .orchard-bird__wing {
   animation: none;
   transform: scaleY(0.25) translateY(2px);
 }
@@ -3488,7 +3467,7 @@ ul {
   z-index: 5;
   width: 58px;
   height: 48px;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -88%);
   pointer-events: none;
 }
 
@@ -3504,14 +3483,14 @@ ul {
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.16));
 }
 
-/* 4-zamanlı yanal yürüyüş: Sol Arka → Sol Ön → Sağ Arka → Sağ Ön */
+/* 4-zamanlı yanal yürüyüş: Yere basıp geri itiş (%0..60) + patiyi kaldırıp ileri atış (%60..100) */
 .critter-leg {
   transform-box: fill-box;
   transform-origin: 50% 0%;
 }
 
 .orchard-critter__svg--dog .critter-leg {
-  animation: dogWalkStep 0.84s ease-in-out infinite;
+  animation: dogWalkStep 0.72s linear infinite;
 }
 
 .orchard-critter__svg--dog .critter-leg--bl {
@@ -3519,19 +3498,19 @@ ul {
 }
 
 .orchard-critter__svg--dog .critter-leg--fl {
-  animation-delay: -0.21s;
+  animation-delay: -0.18s;
 }
 
 .orchard-critter__svg--dog .critter-leg--br {
-  animation-delay: -0.42s;
+  animation-delay: -0.36s;
 }
 
 .orchard-critter__svg--dog .critter-leg--fr {
-  animation-delay: -0.63s;
+  animation-delay: -0.54s;
 }
 
 .orchard-critter__svg--cat .critter-leg {
-  animation: catWalkStep 0.96s ease-in-out infinite;
+  animation: catWalkStep 0.86s linear infinite;
 }
 
 .orchard-critter__svg--cat .critter-leg--bl {
@@ -3539,26 +3518,26 @@ ul {
 }
 
 .orchard-critter__svg--cat .critter-leg--fl {
-  animation-delay: -0.24s;
+  animation-delay: -0.215s;
 }
 
 .orchard-critter__svg--cat .critter-leg--br {
-  animation-delay: -0.48s;
+  animation-delay: -0.43s;
 }
 
 .orchard-critter__svg--cat .critter-leg--fr {
-  animation-delay: -0.72s;
+  animation-delay: -0.645s;
 }
 
 /* Köpek: hafif sarkaç gövde ve baş salınımı + neşeli kuyruk sallama */
 .critter-body--dog {
-  animation: dogBodyPendulum 0.42s ease-in-out infinite alternate;
+  animation: dogBodyPendulum 0.36s ease-in-out infinite alternate;
 }
 
 .critter-head--dog {
   transform-box: fill-box;
   transform-origin: 30% 70%;
-  animation: dogHeadBob 0.42s ease-in-out infinite alternate;
+  animation: dogHeadBob 0.36s ease-in-out infinite alternate;
 }
 
 .critter-tail--dog {
@@ -3582,22 +3561,32 @@ ul {
 }
 
 @keyframes dogWalkStep {
-  0%,
-  100% {
+  0% {
     transform: rotate(-14deg) translateY(0);
   }
-  50% {
-    transform: rotate(15deg) translateY(-1.8px);
+  60% {
+    transform: rotate(14deg) translateY(0);
+  }
+  78% {
+    transform: rotate(1deg) translateY(-5.5px);
+  }
+  100% {
+    transform: rotate(-14deg) translateY(0);
   }
 }
 
 @keyframes catWalkStep {
-  0%,
-  100% {
-    transform: rotate(-16deg) translateY(0);
+  0% {
+    transform: rotate(-15deg) translateY(0);
   }
-  50% {
-    transform: rotate(16deg) translateY(-1.2px);
+  60% {
+    transform: rotate(15deg) translateY(0);
+  }
+  78% {
+    transform: rotate(0deg) translateY(-4.8px);
+  }
+  100% {
+    transform: rotate(-15deg) translateY(0);
   }
 }
 
@@ -3768,6 +3757,12 @@ ul {
   top: 38%;
 }
 
+.orchard-grow-svg {
+  width: 1.08em;
+  height: 1.08em;
+  display: block;
+}
+
 .orchard-bed__produce {
   position: absolute;
   left: 50%;
@@ -3814,13 +3809,13 @@ ul {
   pointer-events: none;
 }
 
-/* Çiftçi Karakteri ve Koşu Bacak Animasyonu */
+/* Çiftçi Karakteri (ayaklar toprak yola oturur, yavaş doğal adımla yürür) */
 .orchard-farmer {
   position: absolute;
   z-index: 4;
   width: 62px;
   height: 76px;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -90%);
   pointer-events: none;
 }
 
@@ -3833,46 +3828,46 @@ ul {
 .orchard-farmer__svg.is-running .orchard-leg--l {
   transform-box: fill-box;
   transform-origin: 50% 0%;
-  animation: orchardLegRunA 0.46s ease-in-out infinite alternate;
+  animation: orchardLegRunA 0.62s ease-in-out infinite alternate;
 }
 
 .orchard-farmer__svg.is-running .orchard-leg--r {
   transform-box: fill-box;
   transform-origin: 50% 0%;
-  animation: orchardLegRunB 0.46s ease-in-out infinite alternate;
+  animation: orchardLegRunB 0.62s ease-in-out infinite alternate;
 }
 
 .orchard-farmer__svg.is-running .orchard-arm--l {
   transform-box: fill-box;
   transform-origin: 80% 10%;
-  animation: orchardLegRunB 0.46s ease-in-out infinite alternate;
+  animation: orchardLegRunB 0.62s ease-in-out infinite alternate;
 }
 
 .orchard-farmer__svg.is-running .orchard-arm--r {
   transform-box: fill-box;
   transform-origin: 20% 10%;
-  animation: orchardLegRunA 0.46s ease-in-out infinite alternate;
+  animation: orchardLegRunA 0.62s ease-in-out infinite alternate;
 }
 
 .orchard-farmer__svg.is-running .orchard-torso {
-  animation: orchardBodyBob 0.46s ease-in-out infinite alternate;
+  animation: orchardBodyBob 0.62s ease-in-out infinite alternate;
 }
 
 @keyframes orchardLegRunA {
   from {
-    transform: rotate(-16deg) translateY(0);
+    transform: rotate(-12deg) translateY(0);
   }
   to {
-    transform: rotate(16deg) translateY(-1.5px);
+    transform: rotate(12deg) translateY(-1.2px);
   }
 }
 
 @keyframes orchardLegRunB {
   from {
-    transform: rotate(16deg) translateY(-1.5px);
+    transform: rotate(12deg) translateY(-1.2px);
   }
   to {
-    transform: rotate(-16deg) translateY(0);
+    transform: rotate(-12deg) translateY(0);
   }
 }
 

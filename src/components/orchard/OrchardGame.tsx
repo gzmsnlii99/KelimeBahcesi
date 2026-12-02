@@ -12,7 +12,9 @@ import {
   useSensors,
   type DragEndEvent,
   type DragStartEvent,
+  type Modifier,
 } from '@dnd-kit/core';
+import { getEventCoordinates } from '@dnd-kit/utilities';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -58,62 +60,172 @@ interface MotionWaypoint {
   pauseMs: number;
 }
 
-const BIRD_ROUTES: MotionWaypoint[][] = [
+interface BirdInstance {
+  slot: number;
+  key: number;
+  left: string;
+  top: string;
+  facing: 1 | -1;
+  moveMs: number;
+  perched: boolean;
+  scale: number;
+}
+
+/** Sürüklenen aracı (Sulama Kabı / Traktör) imleç veya parmak merkezine tam kilitler. */
+const snapCenterToCursor: Modifier = ({
+  activatorEvent,
+  draggingNodeRect,
+  overlayNodeRect,
+  transform,
+}) => {
+  const overlayRect = overlayNodeRect ?? draggingNodeRect;
+  if (!activatorEvent || !draggingNodeRect || !overlayRect) return transform;
+  const coords = getEventCoordinates(activatorEvent);
+  if (!coords) return transform;
+  const offsetX = coords.x - draggingNodeRect.left;
+  const offsetY = coords.y - draggingNodeRect.top;
+  return {
+    ...transform,
+    x: transform.x + offsetX - overlayRect.width / 2,
+    y: transform.y + offsetY - overlayRect.height / 2,
+  };
+};
+
+// Gökyüzünde ve arka ağaçlar arasında birbirinden bağımsız dağılarak uçan kuş rotaları
+const BIRD_LANE_ROUTES: MotionWaypoint[][] = [
   [
-    { left: '-12%', top: '9%', facing: 1, moveMs: 0, pauseMs: 50 },
-    { left: '21%', top: '13%', facing: 1, moveMs: 4200, pauseMs: 2400 },
-    { left: '49%', top: '11%', facing: 1, moveMs: 4500, pauseMs: 2200 },
-    { left: '72%', top: '14%', facing: 1, moveMs: 3800, pauseMs: 1600 },
-    { left: '112%', top: '8%', facing: 1, moveMs: 4200, pauseMs: 0 },
+    { left: '-10%', top: '7%', facing: 1, moveMs: 0, pauseMs: 40 },
+    { left: '22%', top: '12%', facing: 1, moveMs: 4400, pauseMs: 2600 },
+    { left: '54%', top: '8%', facing: 1, moveMs: 4200, pauseMs: 0 },
+    { left: '110%', top: '11%', facing: 1, moveMs: 5200, pauseMs: 0 },
   ],
   [
-    { left: '112%', top: '11%', facing: -1, moveMs: 0, pauseMs: 50 },
-    { left: '71%', top: '13%', facing: -1, moveMs: 4200, pauseMs: 2500 },
-    { left: '48%', top: '12%', facing: -1, moveMs: 4000, pauseMs: 2000 },
-    { left: '21%', top: '14%', facing: -1, moveMs: 4400, pauseMs: 1800 },
-    { left: '-12%', top: '9%', facing: -1, moveMs: 4000, pauseMs: 0 },
+    { left: '110%', top: '14%', facing: -1, moveMs: 0, pauseMs: 40 },
+    { left: '72%', top: '13%', facing: -1, moveMs: 4600, pauseMs: 2800 },
+    { left: '34%', top: '6%', facing: -1, moveMs: 4400, pauseMs: 0 },
+    { left: '-10%', top: '10%', facing: -1, moveMs: 4800, pauseMs: 0 },
+  ],
+  [
+    { left: '-10%', top: '16%', facing: 1, moveMs: 0, pauseMs: 40 },
+    { left: '48%', top: '12%', facing: 1, moveMs: 5200, pauseMs: 2500 },
+    { left: '84%', top: '7%', facing: 1, moveMs: 4200, pauseMs: 1400 },
+    { left: '110%', top: '15%', facing: 1, moveMs: 3600, pauseMs: 0 },
+  ],
+  [
+    { left: '110%', top: '8%', facing: -1, moveMs: 0, pauseMs: 40 },
+    { left: '62%', top: '16%', facing: -1, moveMs: 4600, pauseMs: 0 },
+    { left: '21%', top: '13%', facing: -1, moveMs: 4400, pauseMs: 2400 },
+    { left: '-10%', top: '17%', facing: -1, moveMs: 4000, pauseMs: 0 },
   ],
 ];
 
-// Bostanların içine girmeden yalnızca kenarlardaki yollar ve çim sınırları boyunca gezer.
-// Üst sıra bostanlar: y = 25%..51%, Alt sıra: y = 62%..87% (x = 8%..92%).
-// Güvenli kenar şeritleri: orta yol (top: 56%), alt yol (top: 91%), sol/sağ yol kenarı (left: 4.5% / 95%), üst kenar (top: 26%).
+// Bostanlara girmeden kenarlardaki toprak yollar boyunca sabit hızla yürüyen köpek ve kedi rotaları
 const CRITTER_ROUTES: MotionWaypoint[][] = [
   [
-    { left: '-10%', top: '56%', facing: 1, moveMs: 0, pauseMs: 50 },
-    { left: '19%', top: '56%', facing: 1, moveMs: 3200, pauseMs: 2500 },
-    { left: '49%', top: '56%', facing: 1, moveMs: 3400, pauseMs: 2200 },
-    { left: '78%', top: '56%', facing: 1, moveMs: 3200, pauseMs: 2000 },
-    { left: '112%', top: '56%', facing: 1, moveMs: 3400, pauseMs: 0 },
+    { left: '-10%', top: '57.5%', facing: 1, moveMs: 0, pauseMs: 60 },
+    { left: '19%', top: '57.5%', facing: 1, moveMs: 4800, pauseMs: 2600 },
+    { left: '49%', top: '57.5%', facing: 1, moveMs: 5000, pauseMs: 2400 },
+    { left: '78%', top: '57.5%', facing: 1, moveMs: 4800, pauseMs: 2200 },
+    { left: '112%', top: '57.5%', facing: 1, moveMs: 5400, pauseMs: 0 },
   ],
   [
-    { left: '112%', top: '91%', facing: -1, moveMs: 0, pauseMs: 50 },
-    { left: '72%', top: '91%', facing: -1, moveMs: 3600, pauseMs: 2400 },
-    { left: '30%', top: '91%', facing: -1, moveMs: 3800, pauseMs: 2200 },
-    { left: '4.5%', top: '91%', facing: -1, moveMs: 3000, pauseMs: 600 },
-    { left: '4.5%', top: '56%', facing: 1, moveMs: 2800, pauseMs: 1200 },
-    { left: '-10%', top: '56%', facing: -1, moveMs: 2000, pauseMs: 0 },
+    { left: '112%', top: '91.5%', facing: -1, moveMs: 0, pauseMs: 60 },
+    { left: '72%', top: '91.5%', facing: -1, moveMs: 5600, pauseMs: 2600 },
+    { left: '30%', top: '91.5%', facing: -1, moveMs: 6200, pauseMs: 2400 },
+    { left: '4.5%', top: '91.5%', facing: -1, moveMs: 4400, pauseMs: 700 },
+    { left: '4.5%', top: '57.5%', facing: 1, moveMs: 4600, pauseMs: 1400 },
+    { left: '-10%', top: '57.5%', facing: -1, moveMs: 2800, pauseMs: 0 },
   ],
   [
-    { left: '-10%', top: '26%', facing: 1, moveMs: 0, pauseMs: 50 },
-    { left: '28%', top: '26%', facing: 1, moveMs: 3600, pauseMs: 2400 },
-    { left: '66%', top: '26%', facing: 1, moveMs: 3800, pauseMs: 2200 },
-    { left: '95%', top: '26%', facing: 1, moveMs: 3000, pauseMs: 600 },
-    { left: '95%', top: '56%', facing: -1, moveMs: 2800, pauseMs: 1200 },
-    { left: '112%', top: '56%', facing: 1, moveMs: 2000, pauseMs: 0 },
+    { left: '-10%', top: '26%', facing: 1, moveMs: 0, pauseMs: 60 },
+    { left: '28%', top: '26%', facing: 1, moveMs: 5600, pauseMs: 2600 },
+    { left: '66%', top: '26%', facing: 1, moveMs: 5800, pauseMs: 2400 },
+    { left: '95%', top: '26%', facing: 1, moveMs: 4800, pauseMs: 700 },
+    { left: '95%', top: '57.5%', facing: -1, moveMs: 4600, pauseMs: 1400 },
+    { left: '112%', top: '57.5%', facing: 1, moveMs: 2800, pauseMs: 0 },
   ],
 ];
 
-/** Çiftçi konumunu ortalanmış bostana (4×2 düzen, arada traktör yolu) göre yüzdeye çevirir. */
-function getFarmerPosition(plotIndex: number | null): { left: string; top: string } {
-  if (plotIndex === null) {
-    return { left: '4.5%', top: '56%' };
-  }
+const FARMER_HOME = { x: 4.5, y: 57.5 };
+
+interface FarmerSegment {
+  x: number;
+  y: number;
+  facing: 1 | -1;
+  moveMs: number;
+  walking: boolean;
+}
+
+/**
+ * Çiftçiyi çimenlere basmadan yalnızca orta, sol ve alt toprak traktör yolları üzerinden
+ * hedef bostanın ön kenarına götürüp aynı yoldan geri döndüren adım rotası.
+ */
+function buildFarmerRoadRoute(
+  plotIndex: number,
+  simpleMode: boolean,
+): { outbound: FarmerSegment[]; inbound: FarmerSegment[] } {
   const col = plotIndex % 4;
   const row = Math.floor(plotIndex / 4);
+  const targetX = 18.5 + col * 21;
+  const roadY = row === 0 ? 57.5 : 91.5;
+  const bedEdgeY = row === 0 ? 55.2 : 89.2;
+  const msPerUnit = simpleMode ? 9 : 50;
+  const dur = (dx: number, dy: number) => Math.max(simpleMode ? 100 : 420, Math.round((dx + dy) * msPerUnit));
+
+  if (row === 0) {
+    return {
+      outbound: [
+        { x: targetX, y: roadY, facing: 1, moveMs: dur(targetX - FARMER_HOME.x, 0), walking: true },
+        { x: targetX, y: bedEdgeY, facing: 1, moveMs: simpleMode ? 90 : 280, walking: true },
+      ],
+      inbound: [
+        { x: targetX, y: roadY, facing: -1, moveMs: simpleMode ? 90 : 280, walking: true },
+        {
+          x: FARMER_HOME.x,
+          y: FARMER_HOME.y,
+          facing: -1,
+          moveMs: dur(targetX - FARMER_HOME.x, 0),
+          walking: true,
+        },
+      ],
+    };
+  }
+
   return {
-    left: `${18.5 + col * 21}%`,
-    top: row === 0 ? '42%' : '74%',
+    outbound: [
+      {
+        x: FARMER_HOME.x,
+        y: roadY,
+        facing: 1,
+        moveMs: dur(0, roadY - FARMER_HOME.y),
+        walking: true,
+      },
+      {
+        x: targetX,
+        y: roadY,
+        facing: 1,
+        moveMs: dur(targetX - FARMER_HOME.x, 0),
+        walking: true,
+      },
+      { x: targetX, y: bedEdgeY, facing: 1, moveMs: simpleMode ? 90 : 280, walking: true },
+    ],
+    inbound: [
+      { x: targetX, y: roadY, facing: -1, moveMs: simpleMode ? 90 : 280, walking: true },
+      {
+        x: FARMER_HOME.x,
+        y: roadY,
+        facing: -1,
+        moveMs: dur(targetX - FARMER_HOME.x, 0),
+        walking: true,
+      },
+      {
+        x: FARMER_HOME.x,
+        y: FARMER_HOME.y,
+        facing: 1,
+        moveMs: dur(0, roadY - FARMER_HOME.y),
+        walking: true,
+      },
+    ],
   };
 }
 
@@ -310,7 +422,11 @@ export function OrchardGame() {
   const [selectedTool, setSelectedTool] = useState<ToolId | null>(null);
 
   const [farmerAction, setFarmerAction] = useState<FarmerAction>('idle');
-  const [farmerPlot, setFarmerPlot] = useState<number | null>(null);
+  const [farmerPos, setFarmerPos] = useState<{ left: string; top: string }>({
+    left: `${FARMER_HOME.x}%`,
+    top: `${FARMER_HOME.y}%`,
+  });
+  const [farmerMoveMs, setFarmerMoveMs] = useState(500);
   const [farmerRunning, setFarmerRunning] = useState(false);
   const [farmerFacing, setFarmerFacing] = useState<1 | -1>(1);
   const [note, setNote] = useState('');
@@ -321,14 +437,7 @@ export function OrchardGame() {
   const [confettiPos, setConfettiPos] = useState<{ key: number; x: number; y: number } | null>(
     null,
   );
-  const [birdPass, setBirdPass] = useState<{
-    key: number;
-    left: string;
-    top: string;
-    facing: 1 | -1;
-    moveMs: number;
-    perched: boolean;
-  } | null>(null);
+  const [birds, setBirds] = useState<BirdInstance[]>([]);
   const [critter, setCritter] = useState<{
     key: number;
     kind: 'dog' | 'cat';
@@ -351,21 +460,30 @@ export function OrchardGame() {
     };
   }, []);
 
-  // Gökyüzünde ve arka ağaçlar çevresinde yavaşça süzülüp konan kuş sürüsü.
+  // Gökyüzünde ve arka ağaçlar çevresinde birbirinden bağımsız süzülen kuşlar.
   useEffect(() => {
     if (settings.simpleMode) return;
     let active = true;
     const timers: number[] = [];
+    const birdScales = [1, 0.84, 0.92];
 
-    const runRoute = () => {
+    const runSlotRoute = (slot: number, routeOffset: number) => {
       if (!active) return;
-      const route = BIRD_ROUTES[Math.floor(Math.random() * BIRD_ROUTES.length)];
-      const key = Date.now();
+      const route =
+        BIRD_LANE_ROUTES[(routeOffset + Math.floor(Math.random() * 2)) % BIRD_LANE_ROUTES.length];
+      const key = Date.now() + slot * 1000;
+      const scale = birdScales[slot % birdScales.length];
       let elapsed = 0;
 
+      const upsertBird = (patch: Partial<BirdInstance> & Pick<BirdInstance, 'left' | 'top' | 'facing' | 'moveMs' | 'perched'>) => {
+        setBirds((prev) => {
+          const rest = prev.filter((b) => b.slot !== slot);
+          return [...rest, { slot, key, scale, ...patch }];
+        });
+      };
+
       const startPt = route[0];
-      setBirdPass({
-        key,
+      upsertBird({
         left: startPt.left,
         top: startPt.top,
         facing: startPt.facing,
@@ -379,8 +497,7 @@ export function OrchardGame() {
         timers.push(
           window.setTimeout(() => {
             if (!active) return;
-            setBirdPass({
-              key,
+            upsertBird({
               left: pt.left,
               top: pt.top,
               facing: pt.facing,
@@ -394,7 +511,9 @@ export function OrchardGame() {
           timers.push(
             window.setTimeout(() => {
               if (!active) return;
-              setBirdPass((prev) => (prev && prev.key === key ? { ...prev, perched: true } : prev));
+              setBirds((prev) =>
+                prev.map((b) => (b.slot === slot && b.key === key ? { ...b, perched: true } : b)),
+              );
             }, elapsed),
           );
         }
@@ -402,15 +521,20 @@ export function OrchardGame() {
 
       timers.push(
         window.setTimeout(() => {
-          if (active) setBirdPass(null);
-        }, elapsed + 200),
+          if (active) setBirds((prev) => prev.filter((b) => b.slot !== slot));
+        }, elapsed + 220),
       );
       timers.push(
-        window.setTimeout(runRoute, elapsed + 8000 + Math.round(Math.random() * 6000)),
+        window.setTimeout(
+          () => runSlotRoute(slot, routeOffset + 1),
+          elapsed + 6500 + Math.round(Math.random() * 6500),
+        ),
       );
     };
 
-    timers.push(window.setTimeout(runRoute, 2600));
+    timers.push(window.setTimeout(() => runSlotRoute(0, 0), 900));
+    timers.push(window.setTimeout(() => runSlotRoute(1, 1), 3200));
+    timers.push(window.setTimeout(() => runSlotRoute(2, 2), 5800));
     return () => {
       active = false;
       for (const t of timers) window.clearTimeout(t);
@@ -531,7 +655,7 @@ export function OrchardGame() {
       return a.level - b.level;
     });
 
-  /** Çiftçi hedef bostana koşar, tohumu hızlıca eker ve koşarak yerine döner. */
+  /** Çiftçi yalnızca toprak traktör yollarından yavaşça bostan kenarına yürür, eker ve yoldan geri döner. */
   const handleSeedTap = (word: Word) => {
     if (!unlockedSeedIds.has(word.id)) {
       const hintText = `${word.text} tohumu için Oyna'da bu kelimeyi öğren!`;
@@ -555,35 +679,51 @@ export function OrchardGame() {
     setSelectedTool(null);
     clearFarmerTimers();
 
-    const runMs = settings.simpleMode ? 180 : 720;
-    const plantMs = settings.simpleMode ? 140 : 280;
+    const { outbound, inbound } = buildFarmerRoadRoute(target.index, settings.simpleMode);
+    const plantPauseMs = settings.simpleMode ? 120 : 380;
 
     setFarmerAction('plant');
-    setFarmerFacing(1);
-    setFarmerRunning(true);
-    setFarmerPlot(target.index);
-    setNote(`🚶 Çiftçi ${word.text} ekmeye gidiyor...`);
+    setFarmerPos({ left: `${FARMER_HOME.x}%`, top: `${FARMER_HOME.y}%` });
+    setNote(`🚶 Çiftçi yoldan ${word.text} bostanına yürüyor...`);
+
+    let elapsed = 20;
+    for (const seg of outbound) {
+      const at = elapsed;
+      scheduleFarmer(() => {
+        setFarmerFacing(seg.facing);
+        setFarmerRunning(seg.walking);
+        setFarmerMoveMs(seg.moveMs);
+        setFarmerPos({ left: `${seg.x}%`, top: `${seg.y}%` });
+      }, at);
+      elapsed += seg.moveMs;
+    }
 
     scheduleFarmer(() => {
+      setFarmerRunning(false);
       plantOrchardSeed(profile.id, target.index, word.id);
       if (settings.soundEnabled) playSoftTone('click', settings.volume);
       const plantedMsg = `${word.text} bostana ekildi!`;
       setNote(`🌱 ${plantedMsg}`);
       say(plantedMsg);
+    }, elapsed);
 
-      // Kısa ekim anının ardından koşarak yerine geri döner.
+    elapsed += plantPauseMs;
+    for (const seg of inbound) {
+      const at = elapsed;
       scheduleFarmer(() => {
-        setFarmerFacing(-1);
-        setFarmerRunning(true);
-        setFarmerPlot(null);
+        setFarmerFacing(seg.facing);
+        setFarmerRunning(seg.walking);
+        setFarmerMoveMs(seg.moveMs);
+        setFarmerPos({ left: `${seg.x}%`, top: `${seg.y}%` });
+      }, at);
+      elapsed += seg.moveMs;
+    }
 
-        scheduleFarmer(() => {
-          setFarmerRunning(false);
-          setFarmerFacing(1);
-          setFarmerAction('idle');
-        }, runMs);
-      }, plantMs);
-    }, runMs);
+    scheduleFarmer(() => {
+      setFarmerRunning(false);
+      setFarmerFacing(1);
+      setFarmerAction('idle');
+    }, elapsed);
   };
 
   /** Seçilen tek bostanı sulama kabı ile sular ve bir sonraki aşamaya büyütür. */
@@ -621,7 +761,9 @@ export function OrchardGame() {
         ? `${w ? w.text : 'Ürün'} büyüdü! Hasat zamanı geldi!`
         : `${w ? w.text : 'Bostan'} sulandı ve büyüdü!`;
       setNote(becameRipe ? `🚜 ${msg}` : `💧 ${msg}`);
-      say(msg);
+      scheduleAction(() => {
+        say(msg);
+      }, settings.simpleMode ? 90 : 240);
     }, stepMs);
   };
 
@@ -640,13 +782,14 @@ export function OrchardGame() {
     setCargoWords([]);
     setTractorPhase('entering');
     setNote(`🚜 Traktör ${word.text} hasadı için bostana geliyor!`);
-    say(`${word.text} toplanıyor! Kasalara yükleniyor.`);
+    if (settings.soundEnabled) playSoftTone('click', settings.volume);
 
     const col = plot.index % 4;
     const row = Math.floor(plot.index / 4);
-    const enterMs = settings.simpleMode ? 320 : 1600;
-    const loadMs = settings.simpleMode ? 680 : 2800;
-    const departMs = settings.simpleMode ? 1100 : 4500;
+    const enterMs = settings.simpleMode ? 320 : 1800;
+    const voiceDelayAfterApplauseMs = settings.simpleMode ? 200 : 620;
+    const loadMs = settings.simpleMode ? 760 : 3500;
+    const departMs = settings.simpleMode ? 1200 : 5300;
 
     scheduleAction(() => {
       setCargoWords([word]);
@@ -659,7 +802,11 @@ export function OrchardGame() {
       if (settings.soundEnabled) playApplause(settings.volume);
       harvestOrchardPlots(profile.id, [plot.index]);
       setWateredInVisit((prev) => prev.filter((i) => i !== plot.index));
-      setNote(`📦 ${word.text} traktörün kasasına yüklendi!`);
+      setNote(`📦 ${word.text} toplandı! Kasaya yüklendi!`);
+
+      scheduleAction(() => {
+        say(`${word.text} toplandı! Kasaya yüklendi.`);
+      }, voiceDelayAfterApplauseMs);
     }, enterMs);
 
     scheduleAction(() => {
@@ -723,7 +870,6 @@ export function OrchardGame() {
     if (w) say(`${w.text}. ${ORCHARD_STAGE_LABELS[plot.stage]}`);
   };
 
-  const farmerPos = getFarmerPosition(farmerPlot);
   const topRow = plots.slice(0, 4);
   const bottomRow = plots.slice(4, 8);
   const tractorTargetCol = tractorPlot !== null ? tractorPlot % 4 : 1;
@@ -774,37 +920,31 @@ export function OrchardGame() {
             <span className="orchard-cloud orchard-cloud--3" />
           </div>
 
-          {/* Gökyüzünden ve ağaçların etrafından yavaşça geçen kuş sürüsü */}
+          {/* Gökyüzünde ve arka ağaçlar arasında dağınık uçan bağımsız kuşlar */}
           <AnimatePresence>
-            {birdPass ? (
+            {birds.map((bird) => (
               <motion.div
-                key={birdPass.key}
-                className={`orchard-birds ${birdPass.perched ? 'is-perched' : ''}`}
-                initial={{ left: birdPass.left, top: birdPass.top }}
-                animate={{ left: birdPass.left, top: birdPass.top }}
+                key={bird.key}
+                className={`orchard-bird ${bird.perched ? 'is-perched' : ''}`}
+                initial={{ left: bird.left, top: bird.top }}
+                animate={{ left: bird.left, top: bird.top }}
                 exit={{ opacity: 0 }}
                 transition={{
-                  duration: Math.max(0.1, birdPass.moveMs / 1000),
-                  ease: 'easeInOut',
+                  duration: Math.max(0.1, bird.moveMs / 1000),
+                  ease: 'linear',
                 }}
                 aria-hidden="true"
               >
                 <div
-                  className="orchard-birds__flock"
-                  style={{ transform: birdPass.facing === 1 ? undefined : 'scaleX(-1)' }}
+                  className="orchard-bird__inner"
+                  style={{
+                    transform: `${bird.facing === 1 ? '' : 'scaleX(-1) '}scale(${bird.scale})`,
+                  }}
                 >
-                  <span className="orchard-bird orchard-bird--lead">
-                    <OrchardBird />
-                  </span>
-                  <span className="orchard-bird orchard-bird--trail-a">
-                    <OrchardBird />
-                  </span>
-                  <span className="orchard-bird orchard-bird--trail-b">
-                    <OrchardBird />
-                  </span>
+                  <OrchardBird />
                 </div>
               </motion.div>
-            ) : null}
+            ))}
           </AnimatePresence>
 
           {/* Bostanların yanındaki neşeli korkuluk */}
@@ -851,13 +991,13 @@ export function OrchardGame() {
             </div>
           </div>
 
-          {/* Bostanlara doğal adımlarla gidip dönen bacak animasyonlu çiftçi */}
+          {/* Yalnızca toprak yoldan yürüyüp bostana tohum eken çiftçi */}
           <motion.div
             className={`orchard-farmer ${farmerRunning ? 'is-running' : ''}`}
             animate={farmerPos}
             transition={{
-              duration: settings.simpleMode ? 0.18 : 0.72,
-              ease: 'easeInOut',
+              duration: farmerMoveMs / 1000,
+              ease: 'linear',
             }}
           >
             <OrchardFarmer
@@ -878,7 +1018,7 @@ export function OrchardGame() {
                 exit={{ opacity: 0 }}
                 transition={{
                   duration: Math.max(0.1, critter.moveMs / 1000),
-                  ease: 'easeInOut',
+                  ease: 'linear',
                 }}
                 aria-hidden="true"
               >
@@ -913,14 +1053,7 @@ export function OrchardGame() {
                 }}
                 exit={{ opacity: 0 }}
                 transition={{
-                  duration:
-                    tractorPhase === 'departing'
-                      ? settings.simpleMode
-                        ? 0.42
-                        : 1.7
-                      : settings.simpleMode
-                        ? 0.32
-                        : 1.6,
+                  duration: settings.simpleMode ? 0.36 : 1.8,
                   ease: tractorPhase === 'departing' ? 'easeInOut' : 'easeOut',
                 }}
               >
@@ -1057,7 +1190,7 @@ export function OrchardGame() {
 
       {typeof document !== 'undefined'
         ? createPortal(
-            <DragOverlay dropAnimation={null}>
+            <DragOverlay modifiers={[snapCenterToCursor]} dropAnimation={null}>
               {draggingTool === 'water' ? (
                 <div className="orchard-tool-drag">
                   <WateringCanSvg pouring />

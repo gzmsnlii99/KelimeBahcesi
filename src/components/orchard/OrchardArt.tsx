@@ -1,6 +1,6 @@
 import type { Word } from '../../data/words';
 import { getPlantHabit, type PlotStage } from '../../data/orchard';
-import { WordArt } from '../WordArt';
+import { OrchardGrowingProduce } from './OrchardGrowingArt';
 
 export type FarmerAction = 'idle' | 'plant' | 'water' | 'harvest';
 
@@ -712,38 +712,38 @@ export function BostanBedArt({
         ) : null}
       </svg>
 
-      {/* Aşama 4 olgun ürün görselleri: bitki formuna göre dalda, sırıkta, gövdede veya toprakta */}
+      {/* Aşama 4 olgun ürün görselleri: dalda/sırıkta/toprakta kabuklu ve bütün doğal form */}
       {stage === 4 && word ? (
         isTreeForm ? (
           <div className={`orchard-bed__canopy orchard-bed__canopy--${habit}`}>
             <span className="orchard-canopy-fruit orchard-canopy-fruit--a">
-              <WordArt wordId={word.id} emoji={word.emoji} />
+              <OrchardGrowingProduce wordId={word.id} emoji={word.emoji} />
             </span>
             <span className="orchard-canopy-fruit orchard-canopy-fruit--b">
-              <WordArt wordId={word.id} emoji={word.emoji} />
+              <OrchardGrowingProduce wordId={word.id} emoji={word.emoji} />
             </span>
             {habit === 'tree' ? (
               <span className="orchard-canopy-fruit orchard-canopy-fruit--c">
-                <WordArt wordId={word.id} emoji={word.emoji} />
+                <OrchardGrowingProduce wordId={word.id} emoji={word.emoji} />
               </span>
             ) : null}
           </div>
         ) : isTrellisOrTall ? (
           <div className="orchard-bed__trellis-fruits">
             <span className="orchard-trellis-fruit orchard-trellis-fruit--a">
-              <WordArt wordId={word.id} emoji={word.emoji} />
+              <OrchardGrowingProduce wordId={word.id} emoji={word.emoji} />
             </span>
             <span className="orchard-trellis-fruit orchard-trellis-fruit--b">
-              <WordArt wordId={word.id} emoji={word.emoji} />
+              <OrchardGrowingProduce wordId={word.id} emoji={word.emoji} />
             </span>
           </div>
         ) : isRootForm ? (
           <div className="orchard-bed__produce orchard-bed__produce--root">
-            <WordArt wordId={word.id} emoji={word.emoji} />
+            <OrchardGrowingProduce wordId={word.id} emoji={word.emoji} />
           </div>
         ) : (
           <div className="orchard-bed__produce orchard-bed__produce--ground">
-            <WordArt wordId={word.id} emoji={word.emoji} />
+            <OrchardGrowingProduce wordId={word.id} emoji={word.emoji} />
           </div>
         )
       ) : null}
@@ -786,7 +786,7 @@ export function OrchardTractor({
       <div className="orchard-tractor__cargo">
         {loadedWords.slice(0, 4).map((w, idx) => (
           <span key={`${w.id}-${idx}`} className="orchard-tractor__item">
-            <WordArt wordId={w.id} emoji={w.emoji} />
+            <OrchardGrowingProduce wordId={w.id} emoji={w.emoji} />
           </span>
         ))}
       </div>
