@@ -3694,7 +3694,7 @@ ul {
   position: relative;
   width: 100%;
   max-width: 185px;
-  aspect-ratio: 180 / 112;
+  aspect-ratio: 180 / 132;
   display: grid;
   place-items: center;
 }
@@ -3705,15 +3705,86 @@ ul {
   display: block;
 }
 
+/* Ağaç dalındaki meyveler (elma, portakal, kiraz, muz...) */
+.orchard-bed__canopy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.orchard-canopy-fruit {
+  position: absolute;
+  font-size: clamp(1rem, 2.2vw, 1.38rem);
+  line-height: 1;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.2));
+}
+
+.orchard-bed__canopy--tree .orchard-canopy-fruit--a {
+  left: 26%;
+  top: 23%;
+}
+
+.orchard-bed__canopy--tree .orchard-canopy-fruit--b {
+  right: 26%;
+  top: 25%;
+}
+
+.orchard-bed__canopy--tree .orchard-canopy-fruit--c {
+  left: 43%;
+  top: 9%;
+}
+
+.orchard-bed__canopy--banana .orchard-canopy-fruit--a {
+  left: 34%;
+  top: 34%;
+}
+
+.orchard-bed__canopy--banana .orchard-canopy-fruit--b {
+  right: 34%;
+  top: 36%;
+}
+
+/* Sırık / uzun gövdeli bitki ürünleri (domates, mısır, biber, üzüm...) */
+.orchard-bed__trellis-fruits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.orchard-trellis-fruit {
+  position: absolute;
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  line-height: 1;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.2));
+}
+
+.orchard-trellis-fruit--a {
+  left: 30%;
+  top: 32%;
+}
+
+.orchard-trellis-fruit--b {
+  right: 30%;
+  top: 38%;
+}
+
 .orchard-bed__produce {
   position: absolute;
   left: 50%;
-  top: 43%;
   transform: translate(-50%, -50%);
-  font-size: clamp(1.85rem, 4vw, 2.55rem);
   line-height: 1;
   filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.18));
   pointer-events: none;
+}
+
+.orchard-bed__produce--ground {
+  top: 63%;
+  font-size: clamp(1.65rem, 3.6vw, 2.25rem);
+}
+
+.orchard-bed__produce--root {
+  top: 66%;
+  font-size: clamp(1.5rem, 3.2vw, 2.05rem);
 }
 
 .orchard-bostan__tag {
@@ -3832,36 +3903,48 @@ ul {
 
 .orchard-tractor {
   position: relative;
-  width: 176px;
+  width: 182px;
 }
 
 .orchard-tractor__cargo {
   position: absolute;
-  left: 8px;
-  top: 4px;
-  width: 72px;
+  left: 8%;
+  bottom: 45%;
+  width: 36%;
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
   justify-content: center;
+  align-items: flex-end;
   z-index: 2;
 }
 
 .orchard-tractor__item {
-  font-size: 1.3rem;
+  font-size: 1.7rem;
   line-height: 1;
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.18));
 }
 
 .orchard-tractor__svg {
+  position: relative;
+  z-index: 1;
   width: 100%;
   display: block;
   filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.2));
 }
 
+.orchard-tractor__svg--front {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  filter: none;
+}
+
 .orchard-wheel.is-spinning {
   transform-box: fill-box;
   transform-origin: center;
-  animation: orchardWheelSpin 0.28s linear infinite;
+  animation: orchardWheelSpin 0.65s linear infinite;
 }
 
 @keyframes orchardWheelSpin {

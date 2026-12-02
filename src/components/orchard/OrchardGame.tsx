@@ -644,9 +644,9 @@ export function OrchardGame() {
 
     const col = plot.index % 4;
     const row = Math.floor(plot.index / 4);
-    const enterMs = settings.simpleMode ? 200 : 560;
-    const loadMs = settings.simpleMode ? 420 : 1120;
-    const departMs = settings.simpleMode ? 700 : 1850;
+    const enterMs = settings.simpleMode ? 320 : 1600;
+    const loadMs = settings.simpleMode ? 680 : 2800;
+    const departMs = settings.simpleMode ? 1100 : 4500;
 
     scheduleAction(() => {
       setCargoWords([word]);
@@ -916,12 +916,12 @@ export function OrchardGame() {
                   duration:
                     tractorPhase === 'departing'
                       ? settings.simpleMode
-                        ? 0.3
-                        : 0.72
+                        ? 0.42
+                        : 1.7
                       : settings.simpleMode
-                        ? 0.2
-                        : 0.55,
-                  ease: tractorPhase === 'departing' ? 'easeIn' : 'easeOut',
+                        ? 0.32
+                        : 1.6,
+                  ease: tractorPhase === 'departing' ? 'easeInOut' : 'easeOut',
                 }}
               >
                 <OrchardTractor

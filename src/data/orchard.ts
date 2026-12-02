@@ -25,6 +25,71 @@ export const ORCHARD_STAGE_LABELS: Record<PlotStage, string> = {
   4: 'Hasata hazır!',
 };
 
+/** Meyve ve sebzelerin doğadaki gerçek büyüme biçimleri. */
+export type PlantHabit = 'tree' | 'banana' | 'trellis' | 'tall' | 'root' | 'ground';
+
+const PLANT_HABIT_MAP: Record<string, PlantHabit> = {
+  // Ağaç meyveleri (dalda büyür)
+  elma: 'tree',
+  portakal: 'tree',
+  armut: 'tree',
+  kiraz: 'tree',
+  seftali: 'tree',
+  mandalina: 'tree',
+  erik: 'tree',
+  limon: 'tree',
+  kayisi: 'tree',
+  incir: 'tree',
+  nar: 'tree',
+  ayva: 'tree',
+  visne: 'tree',
+  dut: 'tree',
+  // Muz ağacı (geniş yapraklı tropik gövde)
+  muz: 'banana',
+  // Sırık / asma bitkileri
+  uzum: 'trellis',
+  kivi: 'trellis',
+  domates: 'trellis',
+  salatalik: 'trellis',
+  biber: 'trellis',
+  patlican: 'trellis',
+  bezelye: 'trellis',
+  'taze-fasulye': 'trellis',
+  bamya: 'trellis',
+  // Uzun boylu gövdeli bitkiler
+  misir: 'tall',
+  pirasa: 'tall',
+  // Toprak altı kök / yumru sebzeler
+  havuc: 'root',
+  patates: 'root',
+  sogan: 'root',
+  sarimsak: 'root',
+  turp: 'root',
+  pancar: 'root',
+  kereviz: 'root',
+  // Toprak üstü / yerde sürünenler (çilek, karpuz, lahana vb.)
+  cilek: 'ground',
+  karpuz: 'ground',
+  kavun: 'ground',
+  ananas: 'ground',
+  bogurtlen: 'ground',
+  marul: 'ground',
+  brokoli: 'ground',
+  ispanak: 'ground',
+  kabak: 'ground',
+  lahana: 'ground',
+  mantar: 'ground',
+  karnabahar: 'ground',
+  balkabagi: 'ground',
+  maydanoz: 'ground',
+};
+
+/** Verilen kelime kimliği için botanik büyüme biçimini döner. */
+export function getPlantHabit(wordId?: string | null): PlantHabit {
+  if (!wordId) return 'ground';
+  return PLANT_HABIT_MAP[wordId] ?? 'ground';
+}
+
 /** 8 parsellik boş tarla dizisi üretir. */
 export function createEmptyOrchardPlots(): OrchardPlot[] {
   return Array.from({ length: ORCHARD_PLOT_COUNT }, (_, index) => ({
