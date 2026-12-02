@@ -25,11 +25,13 @@ export function OrchardTerrain() {
           <stop offset="0.4" stopColor="#94d679" />
           <stop offset="1" stopColor="#72bd5a" />
         </linearGradient>
-        <linearGradient id="orchard-road" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e6c493" />
-          <stop offset="0.5" stopColor="#d8b077" />
-          <stop offset="1" stopColor="#c79b5f" />
-        </linearGradient>
+        {/* Tüm yol ağı tek ortak silüet grubunda toplanır (ek yerlerinde kesinti ve renk sıçraması oluşmaz) */}
+        <g id="orchard-road-network">
+          <path d="M -10 530 Q 400 518 800 530 T 1610 526 V 598 Q 1200 606 800 596 T -10 600 Z" />
+          <path d="M 6 588 Q 34 592 34 624 V 846 Q 34 878 6 882 H 136 Q 108 878 108 846 V 624 Q 108 592 136 588 Z" />
+          <path d="M 1464 588 Q 1492 592 1492 624 V 846 Q 1492 878 1464 882 H 1594 Q 1566 878 1566 846 V 624 Q 1566 592 1594 588 Z" />
+          <path d="M -10 874 Q 400 864 800 874 T 1610 870 V 956 Q 1200 964 800 956 T -10 958 Z" />
+        </g>
       </defs>
 
       {/* Gökyüzü */}
@@ -99,46 +101,49 @@ export function OrchardTerrain() {
         ))}
       </g>
 
-      {/* Doğal kıvrımlı bağlantılı traktör yolu ağı (orta, alt ve her iki yan bağlantı yolu aynı doku ve genişlikte) */}
-      {/* 1) Yol kenarı yumuşak toprak gölgesi */}
-      <g fill="#74b659" opacity="0.45" transform="translate(0 5)">
-        <path d="M0 532 Q 400 520 800 532 T 1600 528 V 604 Q 1200 612 800 602 T 0 606 Z" />
-        <path d="M10 594 Q 34 594 34 624 V 846 Q 34 876 10 876 H 134 Q 108 876 108 846 V 624 Q 108 594 134 594 Z" />
-        <path d="M1466 594 Q 1492 594 1492 624 V 846 Q 1492 876 1466 876 H 1590 Q 1566 876 1566 846 V 624 Q 1566 594 1590 594 Z" />
-      </g>
-      {/* Orta traktör yolu (bostanların arasından geçer) */}
-      <path
-        d="M0 530 Q 400 518 800 530 T 1600 526 V 598 Q 1200 606 800 596 T 0 600 Z"
-        fill="url(#orchard-road)"
+      {/* Tek parça bütünleşik traktör yolu ağı (orta, alt, sol ve sağ yol ek izi olmadan birleşir) */}
+      <use
+        href="#orchard-road-network"
+        fill="#74b659"
+        opacity="0.42"
+        transform="translate(0 6)"
       />
-      {/* Sol bağlantı kolu (çiftçinin beklediği ve alt yola indiği yol — orta ve alt yol ile aynı genişlikte) */}
-      <path
-        d="M10 594 Q 34 594 34 624 V 846 Q 34 876 10 876 H 134 Q 108 876 108 846 V 624 Q 108 594 134 594 Z"
-        fill="url(#orchard-road)"
+      <use
+        href="#orchard-road-network"
+        fill="#c49658"
+        stroke="#c49658"
+        strokeWidth="7"
+        strokeLinejoin="round"
       />
-      {/* Sağ bağlantı kolu (sol kol ile simetrik ve bütünleşik) */}
-      <path
-        d="M1466 594 Q 1492 594 1492 624 V 846 Q 1492 876 1466 876 H 1590 Q 1566 876 1566 846 V 624 Q 1566 594 1590 594 Z"
-        fill="url(#orchard-road)"
-      />
-      {/* Alt traktör yolu */}
-      <path
-        d="M0 874 Q 400 864 800 874 T 1600 870 V 956 Q 1200 964 800 956 T 0 958 Z"
-        fill="url(#orchard-road)"
-      />
+      <use href="#orchard-road-network" fill="#dcb67c" />
 
-      {/* Kesiksiz doğal teker izleri ve yol çakılları (tüm üç yolda tutarlı) */}
-      <g stroke="#b68750" strokeWidth="4" opacity="0.32" fill="none">
-        <path d="M0 552 Q 400 540 800 552 T 1600 548" />
-        <path d="M0 578 Q 400 568 800 578 T 1600 574" />
-        <path d="M0 902 Q 400 892 800 902 T 1600 898" />
-        <path d="M0 928 Q 400 920 800 928 T 1600 924" />
+      {/* Yolların ortasından akıcı şekilde geçen aydınlık toprak şeridi */}
+      <g
+        stroke="#e7c794"
+        strokeWidth="36"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        opacity="0.52"
+        fill="none"
+      >
+        <path d="M -10 564 Q 400 554 800 564 T 1610 561" />
+        <path d="M -10 915 Q 400 906 800 915 T 1610 912" />
+        <path d="M 71 564 V 915" />
+        <path d="M 1529 564 V 915" />
+      </g>
+
+      {/* Kesiksiz doğal teker izleri ve yol çakılları (tüm yollarda aynı devamlılıkta) */}
+      <g stroke="#b68750" strokeWidth="4" opacity="0.33" fill="none">
+        <path d="M -10 551 Q 400 541 800 551 T 1610 548" />
+        <path d="M -10 577 Q 400 567 800 577 T 1610 574" />
+        <path d="M -10 902 Q 400 892 800 902 T 1610 899" />
+        <path d="M -10 928 Q 400 919 800 928 T 1610 925" />
         {/* Sol dikey bağlantı yolu kıvrımlı teker izleri */}
-        <path d="M122 578 Q 85 578 85 620 V 858 Q 85 902 122 902" />
-        <path d="M22 578 Q 57 578 57 620 V 858 Q 57 902 22 902" />
+        <path d="M 10 577 Q 57 577 57 624 V 854 Q 57 902 10 902" />
+        <path d="M 124 577 Q 85 577 85 624 V 854 Q 85 902 124 902" />
         {/* Sağ dikey bağlantı yolu kıvrımlı teker izleri */}
-        <path d="M1478 578 Q 1515 578 1515 620 V 858 Q 1515 902 1478 902" />
-        <path d="M1578 578 Q 1543 578 1543 620 V 858 Q 1543 902 1578 902" />
+        <path d="M 1476 577 Q 1515 577 1515 624 V 854 Q 1515 902 1476 902" />
+        <path d="M 1590 577 Q 1543 577 1543 624 V 854 Q 1543 902 1590 902" />
       </g>
       <g fill="#ba8d56" opacity="0.45">
         <ellipse cx="260" cy="564" rx="7" ry="3.5" />
