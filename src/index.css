@@ -3266,160 +3266,79 @@ ul {
   color: var(--ink-soft);
 }
 
-/* Tarla Sahnesi */
-/* Tarla Sahnesi: zeminle bütünleşik küçük bostanlar ve traktör yolları */
+/* Tarla Sahnesi: zeminle bütünleşik bostanlar ve traktör yolları */
 .orchard-scene {
   position: relative;
   border-radius: 28px;
   overflow: hidden;
-  min-height: 390px;
-  padding: 2.3rem 0.95rem 3.2rem;
-  background: linear-gradient(180deg, #cbe9fb 0%, #e5f5ff 34%, #8fd072 34%, #76bc5a 100%);
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 400px;
   box-shadow: var(--shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #a9ddf7;
 }
 
-.orchard-sky {
+.orchard-terrain {
   position: absolute;
-  inset: 0 0 66% 0;
-  pointer-events: none;
-}
-
-.orchard-sun {
-  position: absolute;
-  top: 12px;
-  right: 22px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff3a1 0%, #ffd55a 70%);
-  box-shadow: 0 0 22px rgba(255, 213, 90, 0.7);
-}
-
-.orchard-cloud {
-  position: absolute;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 999px;
-  height: 16px;
-}
-
-.orchard-cloud--a {
-  top: 20px;
-  left: 12%;
-  width: 64px;
-}
-
-.orchard-cloud--b {
-  top: 34px;
-  left: 55%;
-  width: 50px;
-  opacity: 0.75;
-}
-
-.orchard-hills {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 18%;
+  inset: 0;
   width: 100%;
-  height: 82px;
+  height: 100%;
+  display: block;
   pointer-events: none;
 }
 
-.orchard-fence {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 30%;
-  height: 13px;
-  background: repeating-linear-gradient(
-    90deg,
-    #d6a066 0 10px,
-    transparent 10px 30px
-  );
-  border-top: 3px solid #b57b42;
-  opacity: 0.85;
-  pointer-events: none;
-}
-
-/* Bostan sıraları + aralarında traktör yolu */
+/* Bostan sıraları zemin çayırının içine tam oturur (çit ve gökyüzünün altında) */
 .orchard-field-grid {
-  position: relative;
+  position: absolute;
+  left: 9%;
+  right: 4%;
+  top: 25%;
+  bottom: 13%;
   z-index: 2;
-  width: 100%;
-  max-width: 720px;
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin-top: 2rem;
+  justify-content: space-between;
+  pointer-events: none;
 }
 
 .orchard-bostan-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.8rem;
-  padding: 0 0.5rem;
+  gap: 0.9rem;
+  align-items: end;
+  pointer-events: auto;
 }
 
-/* Zeminle kaynaşmış küçük bostanlar */
+.orchard-bostan-row--top {
+  height: 42%;
+}
+
+.orchard-bostan-row--bottom {
+  height: 42%;
+}
+
+/* Şeffaf bostan kapsayıcı — tüm görsel 2.5D BostanBedArt SVG ile zemine oturur */
 .orchard-bostan {
   position: relative;
-  border-radius: 42% 42% 38% 38% / 28% 28% 24% 24%;
-  padding: 0.35rem 0.35rem 0.4rem;
-  background: radial-gradient(ellipse at 50% 42%, #9f6a40 0%, #865530 74%, #684021 100%);
+  padding: 0;
+  background: transparent;
   border: none;
-  box-shadow:
-    0 0 0 4px #64a84c,
-    0 4px 0 3px rgba(58, 102, 42, 0.45),
-    inset 0 4px 8px rgba(45, 22, 6, 0.25);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  min-height: 98px;
-  transition: transform var(--motion), box-shadow var(--motion), filter var(--motion);
+  justify-content: flex-end;
+  height: 100%;
+  transition: transform var(--motion), filter var(--motion);
 }
 
-.orchard-bostan.is-damp {
-  background: radial-gradient(ellipse at 50% 42%, #7d4e2a 0%, #683e1f 74%, #522e14 100%);
-}
-
-.orchard-bostan.is-selected {
-  box-shadow:
-    0 0 0 4px #fff3a1,
-    0 4px 0 4px rgba(58, 102, 42, 0.45),
-    inset 0 4px 8px rgba(45, 22, 6, 0.25);
+.orchard-bostan:hover {
   transform: translateY(-2px);
 }
 
-.orchard-bostan.needs-water {
-  box-shadow:
-    0 0 0 3px #85cdf8,
-    0 0 0 6px #64a84c,
-    inset 0 4px 8px rgba(45, 22, 6, 0.25);
-}
-
-.orchard-bostan.stage-4 {
-  box-shadow:
-    0 0 0 4px #ffe57f,
-    0 0 14px rgba(255, 229, 127, 0.7),
-    inset 0 4px 8px rgba(45, 22, 6, 0.25);
-}
-
-.orchard-bostan.is-water-target {
-  transform: scale(1.06);
-  box-shadow:
-    0 0 0 5px #3ea8f4,
-    0 8px 18px rgba(62, 168, 244, 0.45);
-}
-
+.orchard-bostan.is-water-target,
 .orchard-bostan.is-harvest-target {
   transform: scale(1.06);
-  box-shadow:
-    0 0 0 5px #f4a259,
-    0 8px 18px rgba(244, 162, 89, 0.55);
+  filter: drop-shadow(0 6px 12px rgba(61, 58, 53, 0.22));
 }
 
 .orchard-bostan.is-harvesting {
@@ -3435,118 +3354,57 @@ ul {
   }
 }
 
-.orchard-bostan__bed {
+.orchard-bed-wrap {
+  position: relative;
   width: 100%;
-  height: 58px;
+  max-width: 185px;
+  aspect-ratio: 180 / 112;
   display: grid;
   place-items: center;
 }
 
-.orchard-crop__svg {
-  width: 74px;
-  height: 56px;
+.orchard-bed__svg {
+  width: 100%;
+  height: 100%;
   display: block;
 }
 
-.orchard-crop__ripe {
-  position: relative;
-  width: 62px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-}
-
-.orchard-crop__foliage {
+.orchard-bed__produce {
   position: absolute;
-  bottom: 2px;
-  width: 50px;
-  height: 20px;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(1.85rem, 4vw, 2.55rem);
+  line-height: 1;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.18));
   pointer-events: none;
 }
 
-.orchard-crop__leaf {
-  position: absolute;
-  bottom: 0;
-  width: 24px;
-  height: 14px;
-  background: #53b848;
-  border: 2px solid #2e7a28;
-  border-radius: 16px 0 16px 0;
-}
-
-.orchard-crop__leaf--l {
-  left: 2px;
-  transform: rotate(-18deg);
-}
-
-.orchard-crop__leaf--r {
-  right: 2px;
-  transform: scaleX(-1) rotate(-18deg);
-}
-
-.orchard-crop__produce {
-  position: relative;
-  z-index: 1;
-  font-size: 2.2rem;
-  line-height: 1;
-  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.16));
-}
-
 .orchard-bostan__tag {
-  background: rgba(255, 250, 240, 0.94);
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 250, 238, 0.96);
+  border: 1.5px solid #c99a63;
   color: var(--ink);
   border-radius: 999px;
-  padding: 0.08rem 0.5rem;
-  font-size: 0.74rem;
-  max-width: 100%;
+  padding: 0.05rem 0.48rem;
+  font-size: 0.72rem;
+  max-width: 92%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.orchard-bostan__tag--empty {
-  background: rgba(255, 245, 225, 0.24);
-  color: #fff6e8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
 }
 
 .orchard-drops {
   position: absolute;
-  top: -8px;
+  top: 2px;
   left: 50%;
   transform: translateX(-50%);
   font-size: 1.2rem;
   pointer-events: none;
-}
-
-/* Bostanların Arasındaki ve Altındaki Traktör Yolları */
-.orchard-lane {
-  position: relative;
-  background: linear-gradient(180deg, #e5c496 0%, #d4ad79 100%);
-  border-top: 2px dashed rgba(155, 112, 62, 0.45);
-  border-bottom: 2px dashed rgba(155, 112, 62, 0.45);
-  overflow: hidden;
-}
-
-.orchard-lane--middle {
-  height: 44px;
-  margin: 0.55rem -4rem;
-  box-shadow: inset 0 4px 8px rgba(130, 90, 42, 0.15);
-}
-
-.orchard-lane--bottom {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 42px;
-  z-index: 1;
-}
-
-.orchard-lane__ruts {
-  position: absolute;
-  inset: 11px 0;
-  border-top: 2px solid rgba(150, 108, 56, 0.25);
-  border-bottom: 2px solid rgba(150, 108, 56, 0.25);
 }
 
 /* Çiftçi Karakteri ve Koşu Bacak Animasyonu */
@@ -3629,11 +3487,11 @@ ul {
 }
 
 .orchard-tractor-wrap.is-middle-lane {
-  top: 41%;
+  top: 46%;
 }
 
 .orchard-tractor-wrap.is-bottom-lane {
-  bottom: 4px;
+  bottom: 2%;
 }
 
 .orchard-tractor {
@@ -3912,22 +3770,29 @@ ul {
 }
 
 @media (max-width: 600px) {
-  .orchard-bostan-row {
-    gap: 0.45rem;
-    padding: 0 0.15rem;
+  .orchard-scene {
+    aspect-ratio: auto;
+    min-height: 310px;
   }
 
-  .orchard-bostan {
-    min-height: 86px;
+  .orchard-field-grid {
+    left: 10%;
+    right: 2%;
+    top: 24%;
+    bottom: 11%;
+  }
+
+  .orchard-bostan-row {
+    gap: 0.35rem;
   }
 
   .orchard-farmer {
-    width: 50px;
-    height: 62px;
+    width: 46px;
+    height: 58px;
   }
 
   .orchard-tractor {
-    width: 140px;
+    width: 132px;
   }
 
   .orchard-tools {

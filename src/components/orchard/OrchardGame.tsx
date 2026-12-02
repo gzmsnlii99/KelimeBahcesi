@@ -31,8 +31,9 @@ import { BigButton } from '../BigButton';
 import { ConfettiBurst } from '../ConfettiBurst';
 import { WordArt } from '../WordArt';
 import {
-  OrchardCropArt,
+  BostanBedArt,
   OrchardFarmer,
+  OrchardTerrain,
   OrchardTractor,
   TractorToolSvg,
   WateringCanSvg,
@@ -48,13 +49,13 @@ type TractorPhase = 'idle' | 'entering' | 'loading' | 'departing';
 /** Çiftçi konumunu hedef bostana (4×2 düzen, arada traktör yolu) göre yüzdeye çevirir. */
 function getFarmerPosition(plotIndex: number | null): { left: string; top: string } {
   if (plotIndex === null) {
-    return { left: '5%', top: '50%' };
+    return { left: '5.5%', top: '57%' };
   }
   const col = plotIndex % 4;
   const row = Math.floor(plotIndex / 4);
   return {
-    left: `${17 + col * 22}%`,
-    top: row === 0 ? '26%' : '73%',
+    left: `${18 + col * 21.5}%`,
+    top: row === 0 ? '42%' : '74%',
   };
 }
 
@@ -150,6 +151,19 @@ function BostanCell({
     ? `${plot.index + 1}. bostan: ${word.text}, ${ORCHARD_STAGE_LABELS[plot.stage]}`
     : `${plot.index + 1}. bostan: ${ORCHARD_STAGE_LABELS[0]}`;
 
+  const damp = wateredInVisit && plot.stage >= 1 && plot.stage <= 3;
+  const highlight = isWaterTarget
+    ? 'water'
+    : isHarvestTarget
+      ? 'harvest'
+      : plot.stage === 4
+        ? 'ripe'
+        : isSelectedEmpty
+          ? 'selected'
+          : waterable
+            ? 'needsWater'
+            : 'none';
+
   return (
     <motion.button
       ref={setNodeRef}
@@ -158,7 +172,7 @@ function BostanCell({
         'orchard-bostan',
         `stage-${plot.stage}`,
         waterable ? 'needs-water' : '',
-        wateredInVisit && plot.stage >= 1 && plot.stage <= 3 ? 'is-damp' : '',
+        damp ? 'is-damp' : '',
         isSelectedEmpty ? 'is-selected' : '',
         isWatering ? 'is-watering' : '',
         isHarvesting ? 'is-harvesting' : '',
@@ -171,18 +185,19 @@ function BostanCell({
       aria-label={ariaLabel}
       whileTap={simpleMode ? undefined : { scale: 0.96 }}
     >
-      <div className="orchard-bostan__bed">
-        <OrchardCropArt stage={plot.stage} word={word} />
-      </div>
+      <BostanBedArt
+        stage={plot.stage}
+        word={word}
+        damp={damp}
+        highlight={highlight}
+      />
 
       {plot.stage >= 1 && word ? (
         <span className="orchard-bostan__tag">
           {word.text}
           {waterable ? ' 💧' : ''}
         </span>
-      ) : (
-        <span className="orchard-bostan__tag orchard-bostan__tag--empty">Bostan</span>
-      )}
+      ) : null}
 
       {isWatering && !simpleMode ? (
         <motion.span
@@ -426,11 +441,12 @@ export function OrchardGame() {
       setTractorPhase('loading');
       setConfettiPos({
         key: Date.now(),
-        x: 17 + col * 22,
-        y: row === 0 ? 25 : 70,
+        x: 18 + col * 21.5,
+        y: row === 0 ? 41 : 73,
       });
       if (settings.soundEnabled) playApplause(settings.volume);
       harvestOrchardPlots(profile.id, [plot.index]);
+      setWateredInVisit((prev) => prev.filter((i) => i !== plot.index));
       setNote(`📦 ${word.text} traktörün kasasına yüklendi!`);
     }, enterMs);
 
@@ -534,27 +550,11 @@ export function OrchardGame() {
 
         {/* Zeminle Bütünleşik Bostanlar ve Traktör Yolları Sahnesi */}
         <div className="orchard-scene" role="region" aria-label="Bostan tarlası">
-          <div className="orchard-sky" aria-hidden="true">
-            <span className="orchard-sun" />
-            <span className="orchard-cloud orchard-cloud--a" />
-            <span className="orchard-cloud orchard-cloud--b" />
-          </div>
+          <OrchardTerrain />
 
-          <svg
-            className="orchard-hills"
-            viewBox="0 0 800 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M0 64 Q170 16 360 58 T680 42 T800 62 L800 100 L0 100 Z" fill="#B7E4A6" />
-            <path d="M0 80 Q240 44 470 76 T800 68 L800 100 L0 100 Z" fill="#95D47D" />
-          </svg>
-
-          <div className="orchard-fence" aria-hidden="true" />
-
-          {/* Bostan Alanı: 2 sıra bostan + aralarından ve altından geçen traktör yolları */}
+          {/* Bostan Alanı: zemin üzerindeki çayırda 2 sıra, arada ve altta traktör yolları */}
           <div className="orchard-field-grid">
-            <div className="orchard-bostan-row">
+            <div className="orchard-bostan-row orchard-bostan-row--top">
               {topRow.map((plot) => (
                 <BostanCell
                   key={plot.index}
@@ -572,12 +572,7 @@ export function OrchardGame() {
               ))}
             </div>
 
-            {/* Üst ve alt bostan sırası arasındaki ana traktör yolu */}
-            <div className="orchard-lane orchard-lane--middle" aria-hidden="true">
-              <span className="orchard-lane__ruts" />
-            </div>
-
-            <div className="orchard-bostan-row">
+            <div className="orchard-bostan-row orchard-bostan-row--bottom">
               {bottomRow.map((plot) => (
                 <BostanCell
                   key={plot.index}
@@ -594,11 +589,6 @@ export function OrchardGame() {
                 />
               ))}
             </div>
-          </div>
-
-          {/* Alt kenar traktör yolu */}
-          <div className="orchard-lane orchard-lane--bottom" aria-hidden="true">
-            <span className="orchard-lane__ruts" />
           </div>
 
           {/* Bostanlara koşarak gidip dönen bacak animasyonlu çiftçi */}
