@@ -52,12 +52,13 @@ export function Match() {
     const isProgressiveGroup =
       current.category === 'hayvanlar' ||
       currentSub === 'meyveler' ||
-      currentSub === 'sebzeler';
+      currentSub === 'sebzeler' ||
+      currentSub === 'yemekler';
     const baseDistractors = isProgressiveGroup ? 1 : 2;
     const distractorCount = getDistractorCount(perfectRuns, baseDistractors);
     const visiblePool = wildUnlocked ? words : words.filter((w) => !w.wild);
 
-    // Hayvanlar, meyveler ve sebzelerde 2 seçenekle başlar; çeldiricileri kendi grubundan seçer.
+    // Hayvanlar, meyveler, sebzeler ve yemeklerde 2 seçenekle başlar; çeldiricileri kendi grubundan seçer.
     if (current.category === 'hayvanlar') {
       const animals = visiblePool.filter((w) => w.category === 'hayvanlar');
       const picked = pickDistractors(current, animals, distractorCount, true);
@@ -67,7 +68,11 @@ export function Match() {
           : pickDistractors(current, visiblePool, distractorCount, false);
       return shuffle([current, ...distractors]);
     }
-    if (currentSub === 'meyveler' || currentSub === 'sebzeler') {
+    if (
+      currentSub === 'meyveler' ||
+      currentSub === 'sebzeler' ||
+      currentSub === 'yemekler'
+    ) {
       const sameSub = visiblePool.filter((w) => getWordSubCategory(w) === currentSub);
       const picked = pickDistractors(current, sameSub, distractorCount, true);
       const distractors =

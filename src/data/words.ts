@@ -38,6 +38,7 @@ type RawWord = [
   level: WordLevel,
   wild?: boolean,
   subCategory?: FoodSubcategoryId,
+  idOverride?: string,
 ];
 
 const RAW: RawWord[] = [
@@ -132,11 +133,36 @@ const RAW: RawWord[] = [
   ['balkabağı', '🎃', 'yiyecekler', 3, false, 'sebzeler'],
   ['bamya', '🫛', 'yiyecekler', 3, false, 'sebzeler'],
   ['maydanoz', '🌿', 'yiyecekler', 3, false, 'sebzeler'],
-  // yemekler ve içecekler (kullanıcı listesiyle netleştirilecek)
+  // yiyecekler — yemekler (24 yemek: basitten zora — seviye 1 → 2 → 3)
+  // Seviye 1 (9 temel günlük yemek)
   ['ekmek', '🍞', 'yiyecekler', 1, false, 'yemekler'],
-  ['süt', '🥛', 'yiyecekler', 1, false, 'icecekler'],
   ['yumurta', '🥚', 'yiyecekler', 1, false, 'yemekler'],
+  ['çorba', '🍲', 'yiyecekler', 1, false, 'yemekler'],
+  ['makarna', '🍝', 'yiyecekler', 1, false, 'yemekler'],
+  ['pilav', '🍚', 'yiyecekler', 1, false, 'yemekler'],
+  ['köfte', '🧆', 'yiyecekler', 1, false, 'yemekler'],
+  ['tavuk', '🍗', 'yiyecekler', 1, false, 'yemekler', 'tavuk-yemek'],
+  ['pizza', '🍕', 'yiyecekler', 1, false, 'yemekler'],
+  ['tost', '🥪', 'yiyecekler', 1, false, 'yemekler'],
+  // Seviye 2 (8 orta yemek)
   ['peynir', '🧀', 'yiyecekler', 2, false, 'yemekler'],
+  ['balık', '🐟', 'yiyecekler', 2, false, 'yemekler', 'balik-yemek'],
+  ['pide', '🫓', 'yiyecekler', 2, false, 'yemekler'],
+  ['börek', '🥐', 'yiyecekler', 2, false, 'yemekler'],
+  ['sandviç', '🥪', 'yiyecekler', 2, false, 'yemekler'],
+  ['hamburger', '🍔', 'yiyecekler', 2, false, 'yemekler'],
+  ['patates kızartması', '🍟', 'yiyecekler', 2, false, 'yemekler'],
+  ['haşlanmış yumurta', '🥚', 'yiyecekler', 2, false, 'yemekler'],
+  // Seviye 3 (7 ileri / geleneksel yemek)
+  ['menemen', '🍳', 'yiyecekler', 3, false, 'yemekler'],
+  ['mantı', '🥟', 'yiyecekler', 3, false, 'yemekler'],
+  ['kuru fasulye', '🫘', 'yiyecekler', 3, false, 'yemekler'],
+  ['nohut', '🫘', 'yiyecekler', 3, false, 'yemekler'],
+  ['biber dolması', '🫑', 'yiyecekler', 3, false, 'yemekler'],
+  ['yaprak sarması', '🌿', 'yiyecekler', 3, false, 'yemekler'],
+  ['bezelye yemeği', '🫛', 'yiyecekler', 3, false, 'yemekler'],
+  // yiyecekler — içecekler
+  ['süt', '🥛', 'yiyecekler', 1, false, 'icecekler'],
   // tasitlar
   ['araba', '🚗', 'tasitlar', 1],
   ['otobüs', '🚌', 'tasitlar', 1],
@@ -184,8 +210,8 @@ const RAW: RawWord[] = [
 ];
 
 export const DEFAULT_WORDS: Word[] = RAW.map(
-  ([text, emoji, category, level, wild, subCategory]) => ({
-    id: toWordId(text),
+  ([text, emoji, category, level, wild, subCategory, idOverride]) => ({
+    id: idOverride ?? toWordId(text),
     text,
     emoji,
     category,

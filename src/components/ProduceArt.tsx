@@ -1,9 +1,10 @@
 import type { SVGProps } from 'react';
+import { MEAL_ART } from './MealArt';
 
 type ArtProps = SVGProps<SVGSVGElement>;
 
-/** Emoji karşılığı olmayan veya karışabilecek meyve/sebzeler için özgün SVG çizimler. */
-export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement> = {
+/** Emoji karşılığı olmayan veya karışabilecek meyve/sebze/yemekler için özgün SVG çizimler. */
+const BASE_PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement> = {
   biber: (p) => (
     <svg viewBox="0 0 64 64" {...p}>
       {/* Arkadaki çarliston biber */}
@@ -66,7 +67,7 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
     </svg>
   ),
   salatalik: (p) => {
-    const SeedCore = ({ cx, cy, r = 1 }: { cx: number; cy: number; r?: number }) => (
+    const renderSeedCore = (cx: number, cy: number, r = 1) => (
       <g transform={`translate(${cx} ${cy}) scale(${r})`}>
         <ellipse cx="0" cy="-2.2" rx="1.3" ry="2.2" fill="#BBD89B" />
         <ellipse cx="1.9" cy="1.2" rx="1.3" ry="2.2" fill="#BBD89B" transform="rotate(120 1.9 1.2)" />
@@ -119,7 +120,7 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
           strokeWidth="1.4"
           transform="rotate(-12 33.5 27)"
         />
-        <SeedCore cx={33.5} cy={27} r={1} />
+        {renderSeedCore(33.5, 27, 1)}
 
         {/* Sağ üstteki dilim */}
         <ellipse cx="49" cy="30" rx="10" ry="9" fill="#1A4F17" />
@@ -132,7 +133,7 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
           stroke="#3E862B"
           strokeWidth="1.4"
         />
-        <SeedCore cx={48.5} cy={27.5} r={0.95} />
+        {renderSeedCore(48.5, 27.5, 0.95)}
 
         {/* Orta öndeki dilim */}
         <ellipse cx="36.5" cy="43.5" rx="9.8" ry="8.8" fill="#1A4F17" />
@@ -145,7 +146,7 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
           stroke="#3E862B"
           strokeWidth="1.4"
         />
-        <SeedCore cx={36.5} cy={40.8} r={0.95} />
+        {renderSeedCore(36.5, 40.8, 0.95)}
 
         {/* Sağ alttaki ön dilim */}
         <ellipse cx="48.8" cy="48.2" rx="9.6" ry="8.8" fill="#1A4F17" />
@@ -158,7 +159,7 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
           stroke="#3E862B"
           strokeWidth="1.4"
         />
-        <SeedCore cx={48.2} cy={45.6} r={0.92} />
+        {renderSeedCore(48.2, 45.6, 0.92)}
       </svg>
     );
   },
@@ -812,4 +813,9 @@ export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement
       <path d="M32 23V11M32 22l-6-4M32 22l6-4" stroke="#D7F3A0" strokeWidth="1.2" strokeLinecap="round" fill="none" />
     </svg>
   ),
+};
+
+export const PRODUCE_ART: Record<string, (props: ArtProps) => React.ReactElement> = {
+  ...BASE_PRODUCE_ART,
+  ...MEAL_ART,
 };
