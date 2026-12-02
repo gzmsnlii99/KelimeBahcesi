@@ -169,7 +169,8 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 15;
+const SCHEMA_VERSION = 16;
+const RETIRED_WORD_IDS = new Set(['enginar', 'yumurta']);
 
 const defaultSettings = (): Settings => ({
   volume: theme.defaultVolume,
@@ -557,7 +558,7 @@ export const useAppStore = create<AppState>()(
           ...emptyPersisted(),
           ...data,
           words: mergeDefaultWords(data.words),
-          wordStats: data.wordStats.filter((st) => st.wordId !== 'enginar'),
+          wordStats: data.wordStats.filter((st) => !RETIRED_WORD_IDS.has(st.wordId)),
           orchards: data.orchards ?? {},
           therapistUnlocked: false,
         });
@@ -596,7 +597,7 @@ export const useAppStore = create<AppState>()(
           ...data,
           version: SCHEMA_VERSION,
           words: mergeDefaultWords(data.words),
-          wordStats: (data.wordStats ?? []).filter((st) => st.wordId !== 'enginar'),
+          wordStats: (data.wordStats ?? []).filter((st) => !RETIRED_WORD_IDS.has(st.wordId)),
           settings: mergedSettings,
           orchards: data.orchards ?? {},
           perfectActivityRuns: data.perfectActivityRuns ?? {},
@@ -612,11 +613,11 @@ export const useAppStore = create<AppState>()(
   const merged = mergeDefaultWords(live.words);
   const wordsChanged =
     merged.length !== live.words.length || merged.some((w, i) => w !== live.words[i]);
-  const hasRemovedStat = live.wordStats.some((st) => st.wordId === 'enginar');
+  const hasRemovedStat = live.wordStats.some((st) => RETIRED_WORD_IDS.has(st.wordId));
   if (wordsChanged || hasRemovedStat) {
     useAppStore.setState({
       words: merged,
-      wordStats: live.wordStats.filter((st) => st.wordId !== 'enginar'),
+      wordStats: live.wordStats.filter((st) => !RETIRED_WORD_IDS.has(st.wordId)),
     });
   }
 }

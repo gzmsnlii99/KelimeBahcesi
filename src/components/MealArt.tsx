@@ -24,6 +24,15 @@ const MEAL_IDS = [
   'yaprak-sarmasi',
   'bezelye-yemegi',
   'hamburger',
+  'bal',
+  'tereyagi',
+  'recel',
+  'sosis',
+  'gevrek',
+  'pankek',
+  'pogaca',
+  'simit',
+  'omlet',
 ] as const;
 
 function createMealArt(id: string): (props: ArtProps) => React.ReactElement {

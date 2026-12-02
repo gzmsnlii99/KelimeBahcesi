@@ -133,10 +133,10 @@ const RAW: RawWord[] = [
   ['balkabağı', '🎃', 'yiyecekler', 3, false, 'sebzeler'],
   ['bamya', '🫛', 'yiyecekler', 3, false, 'sebzeler'],
   ['maydanoz', '🌿', 'yiyecekler', 3, false, 'sebzeler'],
-  // yiyecekler — yemekler (24 yemek: basitten zora — seviye 1 → 2 → 3)
-  // Seviye 1 (9 temel günlük yemek)
+  // yiyecekler — yemekler (32 yemek: basitten zora — seviye 1 → 2 → 3)
+  // Seviye 1 (12 temel günlük yemek)
   ['ekmek', '🍞', 'yiyecekler', 1, false, 'yemekler'],
-  ['yumurta', '🥚', 'yiyecekler', 1, false, 'yemekler'],
+  ['haşlanmış yumurta', '🥚', 'yiyecekler', 1, false, 'yemekler'],
   ['çorba', '🍲', 'yiyecekler', 1, false, 'yemekler'],
   ['makarna', '🍝', 'yiyecekler', 1, false, 'yemekler'],
   ['pilav', '🍚', 'yiyecekler', 1, false, 'yemekler'],
@@ -144,7 +144,10 @@ const RAW: RawWord[] = [
   ['tavuk', '🍗', 'yiyecekler', 1, false, 'yemekler', 'tavuk-yemek'],
   ['pizza', '🍕', 'yiyecekler', 1, false, 'yemekler'],
   ['tost', '🥪', 'yiyecekler', 1, false, 'yemekler'],
-  // Seviye 2 (8 orta yemek)
+  ['bal', '🍯', 'yiyecekler', 1, false, 'yemekler'],
+  ['simit', '🥨', 'yiyecekler', 1, false, 'yemekler'],
+  ['poğaça', '🥯', 'yiyecekler', 1, false, 'yemekler'],
+  // Seviye 2 (11 orta yemek)
   ['peynir', '🧀', 'yiyecekler', 2, false, 'yemekler'],
   ['balık', '🐟', 'yiyecekler', 2, false, 'yemekler', 'balik-yemek'],
   ['pide', '🫓', 'yiyecekler', 2, false, 'yemekler'],
@@ -152,8 +155,11 @@ const RAW: RawWord[] = [
   ['sandviç', '🥪', 'yiyecekler', 2, false, 'yemekler'],
   ['hamburger', '🍔', 'yiyecekler', 2, false, 'yemekler'],
   ['patates kızartması', '🍟', 'yiyecekler', 2, false, 'yemekler'],
-  ['haşlanmış yumurta', '🥚', 'yiyecekler', 2, false, 'yemekler'],
-  // Seviye 3 (7 ileri / geleneksel yemek)
+  ['tereyağı', '🧈', 'yiyecekler', 2, false, 'yemekler'],
+  ['reçel', '🍓', 'yiyecekler', 2, false, 'yemekler'],
+  ['sosis', '🌭', 'yiyecekler', 2, false, 'yemekler'],
+  ['pankek', '🥞', 'yiyecekler', 2, false, 'yemekler'],
+  // Seviye 3 (9 ileri / geleneksel yemek)
   ['menemen', '🍳', 'yiyecekler', 3, false, 'yemekler'],
   ['mantı', '🥟', 'yiyecekler', 3, false, 'yemekler'],
   ['kuru fasulye', '🫘', 'yiyecekler', 3, false, 'yemekler'],
@@ -161,6 +167,8 @@ const RAW: RawWord[] = [
   ['biber dolması', '🫑', 'yiyecekler', 3, false, 'yemekler'],
   ['yaprak sarması', '🌿', 'yiyecekler', 3, false, 'yemekler'],
   ['bezelye yemeği', '🫛', 'yiyecekler', 3, false, 'yemekler'],
+  ['gevrek', '🥣', 'yiyecekler', 3, false, 'yemekler'],
+  ['omlet', '🍳', 'yiyecekler', 3, false, 'yemekler'],
   // yiyecekler — içecekler
   ['süt', '🥛', 'yiyecekler', 1, false, 'icecekler'],
   // tasitlar
