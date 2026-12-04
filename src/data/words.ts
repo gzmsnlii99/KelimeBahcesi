@@ -9,6 +9,8 @@ export interface Word {
   category: CategoryId;
   subCategory?: FoodSubcategoryId;
   level: WordLevel;
+  /** Söyle etkinliğinde kelimeye ek olarak kabul edilen alternatif cevaplar. */
+  acceptedAnswers?: string[];
   /** Varsayılan kelimeler gizlenebilir, silinmez. */
   isCustom?: boolean;
   hidden?: boolean;
@@ -39,6 +41,7 @@ type RawWord = [
   wild?: boolean,
   subCategory?: FoodSubcategoryId,
   idOverride?: string,
+  acceptedAnswers?: string[],
 ];
 
 const RAW: RawWord[] = [
@@ -173,7 +176,7 @@ const RAW: RawWord[] = [
   ['su', '💧', 'yiyecekler', 1, false, 'icecekler'],
   ['süt', '🥛', 'yiyecekler', 1, false, 'icecekler'],
   ['ayran', '🥛', 'yiyecekler', 1, false, 'icecekler'],
-  ['meyve suyu', '🧃', 'yiyecekler', 1, false, 'icecekler'],
+  ['meyve suyu', '🧃', 'yiyecekler', 1, false, 'icecekler', undefined, ['portakal suyu']],
   ['limonata', '🍋', 'yiyecekler', 2, false, 'icecekler'],
   ['çay', '☕', 'yiyecekler', 2, false, 'icecekler'],
   ['ıhlamur', '🍵', 'yiyecekler', 3, false, 'icecekler'],
@@ -224,13 +227,14 @@ const RAW: RawWord[] = [
 ];
 
 export const DEFAULT_WORDS: Word[] = RAW.map(
-  ([text, emoji, category, level, wild, subCategory, idOverride]) => ({
+  ([text, emoji, category, level, wild, subCategory, idOverride, acceptedAnswers]) => ({
     id: idOverride ?? toWordId(text),
     text,
     emoji,
     category,
     ...(subCategory ? { subCategory } : {}),
     level,
+    ...(acceptedAnswers?.length ? { acceptedAnswers } : {}),
     isCustom: false,
     hidden: false,
     ...(wild ? { wild: true } : {}),
@@ -244,9 +248,19 @@ const DEFAULT_SUBCATEGORY_BY_ID = new Map<string, FoodSubcategoryId>(
   DEFAULT_WORDS.filter((w) => w.subCategory).map((w) => [w.id, w.subCategory!]),
 );
 
+const DEFAULT_ACCEPTED_BY_ID = new Map<string, string[]>(
+  DEFAULT_WORDS.filter((w) => w.acceptedAnswers?.length).map((w) => [w.id, w.acceptedAnswers!]),
+);
+
 /** Kayıtlı kelimede henüz yoksa varsayılan kelimeden alt kategoriyi çözer. */
 export function getWordSubCategory(word: Word): FoodSubcategoryId | undefined {
   return word.subCategory ?? DEFAULT_SUBCATEGORY_BY_ID.get(word.id);
+}
+
+/** Söyle etkinliğinde kelime için kabul edilen tüm geçerli cevapları döndürür. */
+export function getAcceptedWordTexts(word: Word): string[] {
+  const extras = word.acceptedAnswers ?? DEFAULT_ACCEPTED_BY_ID.get(word.id) ?? [];
+  return Array.from(new Set([word.text, ...extras]));
 }
 
 /** Meyveler ve Sebzeler ayrımını döndürür. */

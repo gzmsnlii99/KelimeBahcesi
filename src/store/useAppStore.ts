@@ -169,7 +169,7 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 17;
+const SCHEMA_VERSION = 18;
 const RETIRED_WORD_IDS = new Set(['enginar', 'yumurta']);
 
 const defaultSettings = (): Settings => ({
@@ -216,8 +216,17 @@ function mergeDefaultWords(existing: Word[] | undefined): Word[] {
       if (w.isCustom) return w;
       const def = DEFAULT_WORD_BY_ID.get(w.id);
       if (!def) return w;
-      if (def.subCategory && (w.subCategory !== def.subCategory || w.level !== def.level)) {
-        return { ...w, subCategory: def.subCategory, level: def.level };
+      const nextSub = def.subCategory ?? w.subCategory;
+      const nextAccepted = def.acceptedAnswers?.length ? def.acceptedAnswers : w.acceptedAnswers;
+      const acceptedChanged =
+        (nextAccepted?.join('|') ?? '') !== (w.acceptedAnswers?.join('|') ?? '');
+      if (nextSub !== w.subCategory || w.level !== def.level || acceptedChanged) {
+        return {
+          ...w,
+          ...(nextSub ? { subCategory: nextSub } : {}),
+          level: def.level,
+          ...(nextAccepted?.length ? { acceptedAnswers: nextAccepted } : {}),
+        };
       }
       return w;
     });

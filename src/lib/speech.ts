@@ -363,6 +363,11 @@ export function spokenMatches(heard: string, target: string): boolean {
   });
 }
 
+/** Çocuğun söylediği cümle kabul edilen hedeflerden biriyle eşleşiyor mu? */
+export function spokenMatchesAny(heard: string, targets: readonly string[]): boolean {
+  return targets.some((target) => spokenMatches(heard, target));
+}
+
 /** Geriye dönük uyumluluk için eski ad. */
 export function fuzzyMatchWord(heard: string, target: string): boolean {
   return spokenMatches(heard, target);

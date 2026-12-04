@@ -6,10 +6,11 @@ import { BigButton } from '../components/BigButton';
 import { PlayScene } from '../components/PlayScene';
 import { SoftPetals } from '../components/SoftPetals';
 import { WordArt } from '../components/WordArt';
+import { getAcceptedWordTexts } from '../data/words';
 import {
   getSpeechRecognitionCtor,
   isSpeechRecognitionSupported,
-  spokenMatches,
+  spokenMatchesAny,
   stopSpeaking,
   type SpeechRecognitionEventLike,
   type SpeechRecognitionLike,
@@ -176,8 +177,9 @@ export function Say() {
       ),
     );
 
+    const acceptedTexts = current ? getAcceptedWordTexts(current) : [];
     const matched = current
-      ? candidates.find((t) => spokenMatches(t, current.text))
+      ? candidates.find((t) => spokenMatchesAny(t, acceptedTexts))
       : undefined;
 
     // Eşleşen söyleyişi göster (ilk seçenek yanlış olabilir).
@@ -282,7 +284,8 @@ export function Say() {
         );
         setHeard(finalTextsRef.current[0]);
         // Kesin sonuç hedefe uyuyorsa beklemeden bitir.
-        if (finalTextsRef.current.some((t) => spokenMatches(t, current.text))) {
+        const acceptedTexts = getAcceptedWordTexts(current);
+        if (finalTextsRef.current.some((t) => spokenMatchesAny(t, acceptedTexts))) {
           settleListening(finalTextsRef.current);
           return;
         }
