@@ -77,6 +77,7 @@ const DRINK_WORD_IDS = new Set([
   'kahve',
   'meyve-suyu',
   'limonata',
+  'ihlamur',
 ]);
 
 interface CategoryFeedbackRule {

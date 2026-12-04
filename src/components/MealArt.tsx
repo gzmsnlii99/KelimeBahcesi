@@ -33,6 +33,13 @@ const MEAL_IDS = [
   'pogaca',
   'simit',
   'omlet',
+  'su',
+  'sut',
+  'ayran',
+  'meyve-suyu',
+  'limonata',
+  'ihlamur',
+  'cay',
 ] as const;
 
 function createMealArt(id: string): (props: ArtProps) => React.ReactElement {

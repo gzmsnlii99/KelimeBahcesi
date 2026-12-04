@@ -169,8 +169,14 @@ const RAW: RawWord[] = [
   ['bezelye yemeği', '🫛', 'yiyecekler', 3, false, 'yemekler'],
   ['gevrek', '🥣', 'yiyecekler', 3, false, 'yemekler'],
   ['omlet', '🍳', 'yiyecekler', 3, false, 'yemekler'],
-  // yiyecekler — içecekler
+  // yiyecekler — içecekler (7 içecek: basitten zora — seviye 1 → 2 → 3)
+  ['su', '💧', 'yiyecekler', 1, false, 'icecekler'],
   ['süt', '🥛', 'yiyecekler', 1, false, 'icecekler'],
+  ['ayran', '🥛', 'yiyecekler', 1, false, 'icecekler'],
+  ['meyve suyu', '🧃', 'yiyecekler', 1, false, 'icecekler'],
+  ['limonata', '🍋', 'yiyecekler', 2, false, 'icecekler'],
+  ['çay', '☕', 'yiyecekler', 2, false, 'icecekler'],
+  ['ıhlamur', '🍵', 'yiyecekler', 3, false, 'icecekler'],
   // tasitlar
   ['araba', '🚗', 'tasitlar', 1],
   ['otobüs', '🚌', 'tasitlar', 1],

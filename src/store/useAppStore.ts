@@ -169,7 +169,7 @@ export type PersistedSlice = Pick<
   | 'perfectActivityRuns'
 >;
 
-const SCHEMA_VERSION = 16;
+const SCHEMA_VERSION = 17;
 const RETIRED_WORD_IDS = new Set(['enginar', 'yumurta']);
 
 const defaultSettings = (): Settings => ({
