@@ -34,7 +34,6 @@ import {
   stopSpeaking,
 } from '../../lib/speech';
 import { useAppStore } from '../../store/useAppStore';
-import { BigButton } from '../BigButton';
 import { ConfettiBurst } from '../ConfettiBurst';
 import { WordArt } from '../WordArt';
 import {
@@ -604,14 +603,13 @@ export function RestaurantGame() {
               Servis: {totalServed} / {totalWanted}
             </span>
           </div>
-          <BigButton
-            size="md"
-            variant="surface"
-            icon="👤"
+          <button
+            type="button"
+            className="rest-switch-btn"
             onClick={handleBackToCharacters}
           >
-            Karakter Değiştir
-          </BigButton>
+            <span aria-hidden="true">👤</span> Karakter Değiştir
+          </button>
         </div>
 
         <section
