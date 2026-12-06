@@ -566,7 +566,7 @@ export function RestaurantGame() {
       return;
     }
 
-    // Tüm sipariş tamamlandı: mutlu ol, ye, yeme efekti & yeme sesi!
+    // Tüm sipariş tamamlandı: önce yemek yeme + içecek içme sesleri, ardından övgü!
     clearTimers();
     const praise =
       HAPPY_PRAISES[(order.orderNumber - 1) % HAPPY_PRAISES.length];
@@ -576,18 +576,18 @@ export function RestaurantGame() {
 
     if (settings.soundEnabled) {
       playEatingSound(settings.volume);
-      scheduleTimer(() => playApplause(settings.volume * 0.8), 950);
+      scheduleTimer(() => playApplause(settings.volume * 0.75), 2250);
     }
     scheduleTimer(() => {
       void speakLine(praise);
-    }, 1150);
+    }, 2400);
 
     const nextCompleted = completedOrders + 1;
     const nextOrderNumber = order.orderNumber + 1;
     scheduleTimer(() => {
       setCompletedOrders(nextCompleted);
       startNextOrder(nextOrderNumber, nextCompleted);
-    }, settings.simpleMode ? 2200 : 3200);
+    }, settings.simpleMode ? 3000 : 4200);
   };
 
   const onDragStart = (event: DragStartEvent) => {

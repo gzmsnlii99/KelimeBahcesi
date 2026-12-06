@@ -484,88 +484,128 @@ export function playApplause(volume = 0.6): void {
   }
 }
 
-/** Restoran oyununda yeme & içme efekti için neşeli çiğneme ve yudum sesi (~1.3 sn). */
-export function playEatingSound(volume = 0.65): void {
+/**
+ * Restoran oyununda belirgin yemek yeme (çiğneme/kıtırtı) + içecek içme (hüpürdetme/lıkır lıkır)
+ * seslerini tek kullanıcı etkileşimi içinde art arda üretir (~2.3 sn).
+ */
+export function playEatingSound(volume = 0.7): void {
   try {
     const ctx = openAudioContext();
     if (!ctx) return;
+    if (ctx.state === 'suspended') void ctx.resume();
     const now = ctx.currentTime;
-    const vol = Math.max(0, Math.min(1, volume));
+    const vol = Math.max(0.1, Math.min(1, volume));
 
-    // Kısa gürültü tamponu ile 3 ritmik "kıtır-nyam" ısırığı
-    const crunchLen = Math.floor(ctx.sampleRate * 0.075);
-    const buffer = ctx.createBuffer(1, crunchLen, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
+    // 1) YEMEK YEME SESİ (0.00 – 1.12 sn): 4 belirgin kıtırtılı çiğneme ısırığı ("ham-kıtır")
+    const crunchLen = Math.floor(ctx.sampleRate * 0.12);
+    const crunchBuf = ctx.createBuffer(1, crunchLen, ctx.sampleRate);
+    const crunchData = crunchBuf.getChannelData(0);
     for (let i = 0; i < crunchLen; i += 1) {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / crunchLen);
+      const env = Math.pow(1 - i / crunchLen, 0.7);
+      // Kıtır tanecikli doku
+      const grain = i % 24 < 6 ? 1 : 0.45;
+      crunchData[i] = (Math.random() * 2 - 1) * env * grain;
     }
 
-    const biteTimes = [0.02, 0.27, 0.52];
-    biteTimes.forEach((offset, idx) => {
+    const biteOffsets = [0.02, 0.3, 0.58, 0.86];
+    biteOffsets.forEach((offset, idx) => {
       const start = now + offset;
       const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1050 + idx * 140, start);
-      filter.Q.value = 1.6;
+      noise.buffer = crunchBuf;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime(950 + idx * 110, start);
+      bandpass.frequency.exponentialRampToValueAtTime(620, start + 0.11);
+      bandpass.Q.value = 1.2;
+
       const nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(Math.max(0.0002, vol * 0.28), start);
-      nGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.075);
-      noise.connect(filter);
-      filter.connect(nGain);
+      nGain.gain.setValueAtTime(0.0002, start);
+      nGain.gain.linearRampToValueAtTime(vol * 0.48, start + 0.015);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.12);
+
+      noise.connect(bandpass);
+      bandpass.connect(nGain);
       nGain.connect(ctx.destination);
       noise.start(start);
 
-      // Yumuşak "nyam" tonu
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(220 + idx * 25, start);
-      osc.frequency.exponentialRampToValueAtTime(340 + idx * 25, start + 0.08);
-      g.gain.setValueAtTime(0.0001, start);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.2), start + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + 0.12);
+      // Ağız kapama / çiğneme "ham" rezonansı
+      const chewOsc = ctx.createOscillator();
+      const chewFilter = ctx.createBiquadFilter();
+      const chewGain = ctx.createGain();
+      chewOsc.type = 'triangle';
+      chewOsc.frequency.setValueAtTime(175 + idx * 14, start);
+      chewOsc.frequency.exponentialRampToValueAtTime(280 + idx * 12, start + 0.055);
+      chewOsc.frequency.exponentialRampToValueAtTime(145, start + 0.15);
+
+      chewFilter.type = 'lowpass';
+      chewFilter.frequency.setValueAtTime(750, start);
+
+      chewGain.gain.setValueAtTime(0.0001, start);
+      chewGain.gain.exponentialRampToValueAtTime(vol * 0.3, start + 0.02);
+      chewGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+
+      chewOsc.connect(chewFilter);
+      chewFilter.connect(chewGain);
+      chewGain.connect(ctx.destination);
+      chewOsc.start(start);
+      chewOsc.stop(start + 0.17);
     });
 
-    // İçecek yudumlama ("hüp" + neşeli nota)
-    const sipStart = now + 0.8;
-    const sipOsc = ctx.createOscillator();
-    const sipGain = ctx.createGain();
-    sipOsc.type = 'sine';
-    sipOsc.frequency.setValueAtTime(360, sipStart);
-    sipOsc.frequency.exponentialRampToValueAtTime(760, sipStart + 0.18);
-    sipGain.gain.setValueAtTime(0.0001, sipStart);
-    sipGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.16), sipStart + 0.03);
-    sipGain.gain.exponentialRampToValueAtTime(0.0001, sipStart + 0.22);
-    sipOsc.connect(sipGain);
-    sipGain.connect(ctx.destination);
-    sipOsc.start(sipStart);
-    sipOsc.stop(sipStart + 0.24);
+    // 2) İÇECEK İÇME SESİ (1.20 – 2.22 sn): Pipetle çekme ("hüüp") + 2 yudum ("lıkır lıkır")
+    const sipStart = now + 1.2;
+    const slurpLen = Math.floor(ctx.sampleRate * 0.44);
+    const slurpBuf = ctx.createBuffer(1, slurpLen, ctx.sampleRate);
+    const slurpData = slurpBuf.getChannelData(0);
+    for (let i = 0; i < slurpLen; i += 1) {
+      const t = i / ctx.sampleRate;
+      const flutter = 0.55 + 0.45 * Math.sin(2 * Math.PI * 24 * t);
+      const fade = Math.min(1, t / 0.04) * Math.min(1, (0.44 - t) / 0.08);
+      slurpData[i] = (Math.random() * 2 - 1) * flutter * fade;
+    }
 
-    // Mutlu bitiş parıltısı
+    const slurpSrc = ctx.createBufferSource();
+    slurpSrc.buffer = slurpBuf;
+    const slurpFilter = ctx.createBiquadFilter();
+    slurpFilter.type = 'bandpass';
+    slurpFilter.Q.value = 3.2;
+    slurpFilter.frequency.setValueAtTime(850, sipStart);
+    slurpFilter.frequency.exponentialRampToValueAtTime(2200, sipStart + 0.24);
+    slurpFilter.frequency.exponentialRampToValueAtTime(1350, sipStart + 0.43);
+
+    const slurpGain = ctx.createGain();
+    slurpGain.gain.setValueAtTime(Math.max(0.0002, vol * 0.42), sipStart);
+    slurpGain.gain.exponentialRampToValueAtTime(0.0001, sipStart + 0.44);
+
+    slurpSrc.connect(slurpFilter);
+    slurpFilter.connect(slurpGain);
+    slurpGain.connect(ctx.destination);
+    slurpSrc.start(sipStart);
+
+    // İki belirgin yudum ("lıkır — lıkır")
     [
-      { freq: 659.25, offset: 1.0, dur: 0.14 },
-      { freq: 987.77, offset: 1.09, dur: 0.22 },
-    ].forEach(({ freq, offset, dur }) => {
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + offset);
-      g.gain.setValueAtTime(0.0001, now + offset);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.14), now + offset + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
-      osc.connect(g);
-      g.connect(ctx.destination);
-      osc.start(now + offset);
-      osc.stop(now + offset + dur + 0.02);
+      { offset: 1.66, fStart: 250, fPeak: 640, dur: 0.18 },
+      { offset: 1.9, fStart: 280, fPeak: 720, dur: 0.2 },
+    ].forEach(({ offset, fStart, fPeak, dur }) => {
+      const gStart = now + offset;
+      const gOsc = ctx.createOscillator();
+      const gGain = ctx.createGain();
+      gOsc.type = 'sine';
+      gOsc.frequency.setValueAtTime(fStart, gStart);
+      gOsc.frequency.exponentialRampToValueAtTime(fPeak, gStart + dur * 0.72);
+      gOsc.frequency.exponentialRampToValueAtTime(fStart * 1.15, gStart + dur);
+
+      gGain.gain.setValueAtTime(0.0001, gStart);
+      gGain.gain.exponentialRampToValueAtTime(vol * 0.34, gStart + 0.035);
+      gGain.gain.exponentialRampToValueAtTime(0.0001, gStart + dur);
+
+      gOsc.connect(gGain);
+      gGain.connect(ctx.destination);
+      gOsc.start(gStart);
+      gOsc.stop(gStart + dur + 0.02);
     });
 
-    window.setTimeout(() => void ctx.close(), 1500);
+    window.setTimeout(() => void ctx.close(), 2700);
   } catch {
     // Ses yoksa sessizce yoksay
   }
