@@ -484,9 +484,151 @@ export function playApplause(volume = 0.6): void {
   }
 }
 
+let sharedMealCtx: AudioContext | null = null;
+const mealBuffers: { eat?: AudioBuffer; drink?: AudioBuffer } = {};
+let mealLoadPromise: Promise<void> | null = null;
+let stopActiveMealPlayback: (() => void) | null = null;
+
+function getSharedAudioContext(): AudioContext | null {
+  if (sharedMealCtx && sharedMealCtx.state !== 'closed') return sharedMealCtx;
+  sharedMealCtx = openAudioContext();
+  return sharedMealCtx;
+}
+
+function getMealSoundUrl(kind: 'eat' | 'drink'): string {
+  return `${import.meta.env.BASE_URL}sounds/${kind}.mp3`;
+}
+
+/** Restoran oyunundaki gerçek yeme (eat.mp3) ve içme (drink.mp3) seslerini önceden yükler. */
+export function preloadRestaurantSounds(): void {
+  if (typeof window === 'undefined' || mealLoadPromise) return;
+  const ctx = getSharedAudioContext();
+  if (!ctx) return;
+
+  const loadOne = async (kind: 'eat' | 'drink') => {
+    try {
+      const res = await fetch(getMealSoundUrl(kind));
+      if (!res.ok) return;
+      const arr = await res.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(arr);
+      mealBuffers[kind] = decoded;
+    } catch {
+      // Yedek <audio> veya sentez kullanılacak
+    }
+  };
+
+  mealLoadPromise = Promise.all([loadOne('eat'), loadOne('drink')]).then(() => undefined);
+}
+
+/** Çalmakta olan restoran yeme/içme efektini durdurur. */
+export function stopMealAudio(): void {
+  stopActiveMealPlayback?.();
+  stopActiveMealPlayback = null;
+}
+
 /**
- * Restoran oyununda belirgin yemek yeme (çiğneme/kıtırtı) + içecek içme (hüpürdetme/lıkır lıkır)
- * seslerini tek kullanıcı etkileşimi içinde art arda üretir (~2.3 sn).
+ * Gerçek yemek yeme (eat.mp3) ve hemen ardından içecek içme (drink.mp3) seslerini çalar.
+ * Toplam tahmini süreyi (ms) döndürür.
+ */
+export function playRestaurantMealAudio(volume = 0.7): number {
+  stopMealAudio();
+  const vol = Math.max(0.25, Math.min(1, volume));
+  const ctx = getSharedAudioContext();
+
+  if (ctx && mealBuffers.eat && mealBuffers.drink) {
+    try {
+      if (ctx.state === 'suspended') void ctx.resume();
+      const now = ctx.currentTime;
+      const eatDur = mealBuffers.eat.duration;
+      const drinkDur = mealBuffers.drink.duration;
+      const gap = 0.08;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(Math.min(1.4, vol * 1.35), now);
+      gain.connect(ctx.destination);
+
+      const eatSrc = ctx.createBufferSource();
+      eatSrc.buffer = mealBuffers.eat;
+      eatSrc.connect(gain);
+      eatSrc.start(now + 0.02);
+
+      const drinkSrc = ctx.createBufferSource();
+      drinkSrc.buffer = mealBuffers.drink;
+      drinkSrc.connect(gain);
+      drinkSrc.start(now + 0.02 + eatDur + gap);
+
+      stopActiveMealPlayback = () => {
+        try {
+          eatSrc.stop();
+        } catch {
+          /* yoksay */
+        }
+        try {
+          drinkSrc.stop();
+        } catch {
+          /* yoksay */
+        }
+        try {
+          gain.disconnect();
+        } catch {
+          /* yoksay */
+        }
+      };
+
+      return Math.round((0.02 + eatDur + gap + drinkDur) * 1000);
+    } catch {
+      // <audio> yedeğine düş
+    }
+  }
+
+  // Ön yükleme tamamlanmadıysa HTML5 <audio> ile ardışık çal
+  try {
+    preloadRestaurantSounds();
+    const eatAudio = new Audio(getMealSoundUrl('eat'));
+    const drinkAudio = new Audio(getMealSoundUrl('drink'));
+    eatAudio.volume = vol;
+    drinkAudio.volume = vol;
+    drinkAudio.load();
+
+    let cancelled = false;
+    let fallbackTimer: number | null = null;
+
+    const startDrink = () => {
+      if (cancelled) return;
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+        fallbackTimer = null;
+      }
+      void drinkAudio.play().catch(() => {
+        /* yoksay */
+      });
+    };
+
+    eatAudio.onended = startDrink;
+    // Bazı tarayıcılarda onended gecikirse emniyet zamanlayıcısı
+    fallbackTimer = window.setTimeout(startDrink, 1550);
+
+    stopActiveMealPlayback = () => {
+      cancelled = true;
+      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      eatAudio.onended = null;
+      eatAudio.pause();
+      drinkAudio.pause();
+    };
+
+    void eatAudio.play().catch(() => {
+      if (!cancelled) playEatingSound(vol);
+    });
+    return 3500;
+  } catch {
+    playEatingSound(vol);
+    return 2300;
+  }
+}
+
+/**
+ * Restoran oyununda yedek olarak yemek yeme (çiğneme/kıtırtı) + içecek içme (hüpürdetme/lıkır lıkır)
+ * seslerini Web Audio ile üretir.
  */
 export function playEatingSound(volume = 0.7): void {
   try {

@@ -26,11 +26,12 @@ import {
 import { getWordSubCategory, type Word } from '../../data/words';
 import {
   playAngrySound,
-  playApplause,
-  playEatingSound,
+  playRestaurantMealAudio,
   playSoftTone,
   prefetchSpeech,
+  preloadRestaurantSounds,
   speak,
+  stopMealAudio,
   stopSpeaking,
 } from '../../lib/speech';
 import { useAppStore } from '../../store/useAppStore';
@@ -309,6 +310,29 @@ function DrinkDropZone({
           </span>
         )}
       </span>
+      {eating && (
+        <span className="rest-crumbs rest-crumbs--drink" aria-hidden="true">
+          {[
+            { id: 0, dx: -16, dy: -32, glyph: '💧' },
+            { id: 1, dx: 18, dy: -36, glyph: '✨' },
+          ].map((d) => (
+            <motion.span
+              key={d.id}
+              className="rest-crumb"
+              initial={{ opacity: 0, x: 0, y: 0, scale: 0.6 }}
+              animate={{
+                opacity: [0, 1, 0],
+                x: d.dx,
+                y: d.dy,
+                scale: [0.7, 1.15, 0.75],
+              }}
+              transition={{ duration: 1.0, delay: 1.55 + d.id * 0.18, ease: 'easeOut' }}
+            >
+              {d.glyph}
+            </motion.span>
+          ))}
+        </span>
+      )}
     </button>
   );
 }
@@ -356,10 +380,15 @@ export function RestaurantGame() {
     return id;
   }, []);
 
+  useEffect(() => {
+    preloadRestaurantSounds();
+  }, []);
+
   useEffect(
     () => () => {
       clearTimers();
       stopSpeaking();
+      stopMealAudio();
     },
     [clearTimers],
   );
@@ -440,6 +469,7 @@ export function RestaurantGame() {
   const handleBackToCharacters = () => {
     clearTimers();
     stopSpeaking();
+    stopMealAudio();
     setSelectedCharacter(null);
     setOrder(null);
     setMood('idle');
@@ -566,7 +596,7 @@ export function RestaurantGame() {
       return;
     }
 
-    // Tüm sipariş tamamlandı: önce yemek yeme + içecek içme sesleri, ardından övgü!
+    // Tüm sipariş tamamlandı: önce gerçek yemek yeme (eat.mp3) + içecek içme (drink.mp3), ardından övgü!
     clearTimers();
     const praise =
       HAPPY_PRAISES[(order.orderNumber - 1) % HAPPY_PRAISES.length];
@@ -574,20 +604,20 @@ export function RestaurantGame() {
     setBubbleText(`😋 ${praise}`);
     setConfettiKey((k) => k + 1);
 
-    if (settings.soundEnabled) {
-      playEatingSound(settings.volume);
-      scheduleTimer(() => playApplause(settings.volume * 0.75), 2250);
-    }
+    const mealMs = settings.soundEnabled ? playRestaurantMealAudio(settings.volume) : 1800;
+    const praiseDelay = settings.soundEnabled ? mealMs : 600;
+    const advanceDelay = settings.simpleMode ? praiseDelay + 1100 : praiseDelay + 1750;
+
     scheduleTimer(() => {
       void speakLine(praise);
-    }, 2400);
+    }, praiseDelay);
 
     const nextCompleted = completedOrders + 1;
     const nextOrderNumber = order.orderNumber + 1;
     scheduleTimer(() => {
       setCompletedOrders(nextCompleted);
       startNextOrder(nextOrderNumber, nextCompleted);
-    }, settings.simpleMode ? 3000 : 4200);
+    }, advanceDelay);
   };
 
   const onDragStart = (event: DragStartEvent) => {
