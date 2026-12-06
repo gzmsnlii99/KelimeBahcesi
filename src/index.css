@@ -4712,14 +4712,14 @@ ul {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
+  gap: 1.35rem;
 }
 
 .rest-plate-zone {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.45rem;
   background: transparent;
   padding: 0.2rem;
   border-radius: 999px;
@@ -4741,10 +4741,37 @@ ul {
   filter: drop-shadow(0 0 12px rgba(34, 197, 94, 0.85));
 }
 
+.rest-utensil-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
 .rest-utensil {
-  font-size: 1.45rem;
-  opacity: 0.88;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 108px;
   user-select: none;
+  filter: drop-shadow(0 2px 3px rgba(45, 22, 8, 0.34));
+}
+
+.rest-utensil--fork {
+  width: 27px;
+}
+
+.rest-utensil--knife {
+  width: 23px;
+}
+
+.rest-utensil--spoon {
+  width: 29px;
+}
+
+.rest-cutlery-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .rest-plate {
@@ -5144,15 +5171,35 @@ ul {
   }
 
   .rest-table__zones {
-    gap: 0.55rem;
+    gap: 0.45rem;
+  }
+
+  .rest-plate-zone {
+    gap: 0.25rem;
+  }
+
+  .rest-utensil-pair {
+    gap: 0.18rem;
   }
 
   .rest-utensil {
-    font-size: 1.05rem;
+    height: 82px;
+  }
+
+  .rest-utensil--fork {
+    width: 20px;
+  }
+
+  .rest-utensil--knife {
+    width: 18px;
+  }
+
+  .rest-utensil--spoon {
+    width: 22px;
   }
 
   .rest-plate {
-    width: 150px;
+    width: 142px;
     height: 84px;
     padding: 0.25rem 0.45rem;
   }

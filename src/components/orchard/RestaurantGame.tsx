@@ -118,6 +118,74 @@ function DraggableMenuCard({
   );
 }
 
+function ForkSvg() {
+  return (
+    <svg viewBox="0 0 28 112" className="rest-cutlery-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="rest-silver-fork" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#cbd5e1" />
+          <stop offset="45%" stopColor="#f8fafc" />
+          <stop offset="100%" stopColor="#94a3b8" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M6 6 C6 4, 8 4, 8 6 L8 31 L10.5 31 L10.5 6 C10.5 4, 12.5 4, 12.5 6 L12.5 31 L15.5 31 L15.5 6 C15.5 4, 17.5 4, 17.5 6 L17.5 31 L20 31 L20 6 C20 4, 22 4, 22 6 L22 33 C22 42, 16.5 46, 16 53 L17.2 101 C17.4 106, 15.8 109, 14 109 C12.2 109, 10.6 106, 10.8 101 L12 53 C11.5 46, 6 42, 6 33 Z"
+        fill="url(#rest-silver-fork)"
+        stroke="#64748b"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <line x1="14" y1="58" x2="14" y2="102" stroke="#ffffff" strokeWidth="1.2" opacity="0.65" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function KnifeSvg() {
+  return (
+    <svg viewBox="0 0 24 112" className="rest-cutlery-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="rest-silver-knife" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#f8fafc" />
+          <stop offset="55%" stopColor="#cbd5e1" />
+          <stop offset="100%" stopColor="#94a3b8" />
+        </linearGradient>
+      </defs>
+      {/* Kesici kenarı tabağa (sola) bakan yuvarlak uçlu yemek bıçağı */}
+      <path
+        d="M15 5 C9.5 6, 6.5 16, 6.5 34 C6.5 47, 9 54, 11 58 L10 101 C9.8 106, 11.4 109, 13.4 109 C15.4 109, 16.8 106, 16.5 101 L15.5 55 L16 8 C16 6, 15.6 5, 15 5 Z"
+        fill="url(#rest-silver-knife)"
+        stroke="#64748b"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <path d="M9.5 14 Q8 32 10.5 50" fill="none" stroke="#ffffff" strokeWidth="1.2" opacity="0.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function SpoonSvg() {
+  return (
+    <svg viewBox="0 0 30 112" className="rest-cutlery-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="rest-silver-spoon" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#cbd5e1" />
+          <stop offset="45%" stopColor="#f8fafc" />
+          <stop offset="100%" stopColor="#94a3b8" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M15 5 C21 5, 25 13, 25 24 C25 35, 20.2 42, 17 45 L18.2 101 C18.4 106, 16.8 109, 15 109 C13.2 109, 11.6 106, 11.8 101 L13 45 C9.8 42, 5 35, 5 24 C5 13, 9 5, 15 5 Z"
+        fill="url(#rest-silver-spoon)"
+        stroke="#64748b"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="15" cy="23.5" rx="6.2" ry="12.5" fill="#94a3b8" opacity="0.22" />
+      <path d="M11.5 13 Q9.5 22 11.5 32" fill="none" stroke="#ffffff" strokeWidth="1.4" opacity="0.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function PlateDropZone({
   foods,
   expectedCount,
@@ -144,7 +212,7 @@ function PlateDropZone({
       aria-label={`Tabak (${foods.length} / ${expectedCount} yemek)`}
     >
       <span className="rest-utensil rest-utensil--fork" aria-hidden="true">
-        🍴
+        <ForkSvg />
       </span>
       <span className="rest-plate">
         <span className="rest-plate__rim" aria-hidden="true" />
@@ -171,8 +239,13 @@ function PlateDropZone({
           )}
         </span>
       </span>
-      <span className="rest-utensil rest-utensil--knife" aria-hidden="true">
-        🔪
+      <span className="rest-utensil-pair" aria-hidden="true">
+        <span className="rest-utensil rest-utensil--knife">
+          <KnifeSvg />
+        </span>
+        <span className="rest-utensil rest-utensil--spoon">
+          <SpoonSvg />
+        </span>
       </span>
       {eating && (
         <span className="rest-crumbs" aria-hidden="true">
