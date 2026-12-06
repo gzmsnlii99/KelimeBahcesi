@@ -483,3 +483,126 @@ export function playApplause(volume = 0.6): void {
     // Ses yoksa sessizce yoksay
   }
 }
+
+/** Restoran oyununda yeme & içme efekti için neşeli çiğneme ve yudum sesi (~1.3 sn). */
+export function playEatingSound(volume = 0.65): void {
+  try {
+    const ctx = openAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = Math.max(0, Math.min(1, volume));
+
+    // Kısa gürültü tamponu ile 3 ritmik "kıtır-nyam" ısırığı
+    const crunchLen = Math.floor(ctx.sampleRate * 0.075);
+    const buffer = ctx.createBuffer(1, crunchLen, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < crunchLen; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / crunchLen);
+    }
+
+    const biteTimes = [0.02, 0.27, 0.52];
+    biteTimes.forEach((offset, idx) => {
+      const start = now + offset;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1050 + idx * 140, start);
+      filter.Q.value = 1.6;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(Math.max(0.0002, vol * 0.28), start);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.075);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(start);
+
+      // Yumuşak "nyam" tonu
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220 + idx * 25, start);
+      osc.frequency.exponentialRampToValueAtTime(340 + idx * 25, start + 0.08);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.2), start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.12);
+    });
+
+    // İçecek yudumlama ("hüp" + neşeli nota)
+    const sipStart = now + 0.8;
+    const sipOsc = ctx.createOscillator();
+    const sipGain = ctx.createGain();
+    sipOsc.type = 'sine';
+    sipOsc.frequency.setValueAtTime(360, sipStart);
+    sipOsc.frequency.exponentialRampToValueAtTime(760, sipStart + 0.18);
+    sipGain.gain.setValueAtTime(0.0001, sipStart);
+    sipGain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.16), sipStart + 0.03);
+    sipGain.gain.exponentialRampToValueAtTime(0.0001, sipStart + 0.22);
+    sipOsc.connect(sipGain);
+    sipGain.connect(ctx.destination);
+    sipOsc.start(sipStart);
+    sipOsc.stop(sipStart + 0.24);
+
+    // Mutlu bitiş parıltısı
+    [
+      { freq: 659.25, offset: 1.0, dur: 0.14 },
+      { freq: 987.77, offset: 1.09, dur: 0.22 },
+    ].forEach(({ freq, offset, dur }) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + offset);
+      g.gain.setValueAtTime(0.0001, now + offset);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.14), now + offset + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + dur + 0.02);
+    });
+
+    window.setTimeout(() => void ctx.close(), 1500);
+  } catch {
+    // Ses yoksa sessizce yoksay
+  }
+}
+
+/** Yanlış sipariş geldiğinde kısa, komik hoşnutsuzluk sesi. */
+export function playAngrySound(volume = 0.6): void {
+  try {
+    const ctx = openAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const vol = Math.max(0, Math.min(1, volume));
+
+    [
+      { start: 0, f1: 270, f2: 185, dur: 0.18 },
+      { start: 0.17, f1: 220, f2: 125, dur: 0.28 },
+    ].forEach(({ start, f1, f2, dur }) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 650;
+      osc.frequency.setValueAtTime(f1, now + start);
+      osc.frequency.exponentialRampToValueAtTime(f2, now + start + dur);
+      g.gain.setValueAtTime(0.0001, now + start);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.16), now + start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + start);
+      osc.stop(now + start + dur + 0.02);
+    });
+
+    window.setTimeout(() => void ctx.close(), 700);
+  } catch {
+    // Ses yoksa sessizce yoksay
+  }
+}

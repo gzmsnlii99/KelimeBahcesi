@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { BigButton } from '../components/BigButton';
 import { OrchardGame } from '../components/orchard/OrchardGame';
+import { RestaurantGame } from '../components/orchard/RestaurantGame';
 import { SoundToggle } from '../components/SoundToggle';
 import { WordArt } from '../components/WordArt';
 import { CATEGORY_BY_ID, type CategoryId } from '../data/categories';
@@ -68,26 +69,11 @@ export function GardenZone() {
             className={`orchard-game-tab ${orchardTab === 'game2' ? 'is-active' : ''}`}
             onClick={() => setOrchardTab('game2')}
           >
-            <span aria-hidden="true">🎮</span> 2. Oyun
+            <span aria-hidden="true">🍽️</span> 2. Oyun: Restoran
           </button>
         </div>
 
-        {orchardTab === 'game1' ? (
-          <OrchardGame />
-        ) : (
-          <section className="orchard-coming-soon" aria-label="İkinci Meyve Bahçesi oyunu">
-            <span className="orchard-coming-soon__icon" aria-hidden="true">
-              🍓🧺
-            </span>
-            <h2>2. Oyun Çok Yakında!</h2>
-            <p className="ink-soft">
-              Meyve Bahçesi&apos;nin ikinci oyunu hazırlandığında burada oynayabileceksin.
-            </p>
-            <BigButton size="md" icon="🌱" onClick={() => setOrchardTab('game1')}>
-              1. Oyuna dön
-            </BigButton>
-          </section>
-        )}
+        {orchardTab === 'game1' ? <OrchardGame /> : <RestaurantGame />}
       </div>
     );
   }
