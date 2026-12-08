@@ -521,8 +521,10 @@ export function playApplause(volume = 0.6): void {
   }
 }
 
+type MealSoundKind = 'eat' | 'drink' | 'mmm-female' | 'mmm-male';
+
 let sharedMealCtx: AudioContext | null = null;
-const mealBuffers: { eat?: AudioBuffer; drink?: AudioBuffer } = {};
+const mealBuffers: Partial<Record<MealSoundKind, AudioBuffer>> = {};
 let mealLoadPromise: Promise<void> | null = null;
 let stopActiveMealPlayback: (() => void) | null = null;
 
@@ -532,17 +534,17 @@ function getSharedAudioContext(): AudioContext | null {
   return sharedMealCtx;
 }
 
-function getMealSoundUrl(kind: 'eat' | 'drink'): string {
+function getMealSoundUrl(kind: MealSoundKind): string {
   return `${import.meta.env.BASE_URL}sounds/${kind}.mp3?v=2`;
 }
 
-/** Restoran oyunundaki gerçek yeme (eat.mp3) ve içme (drink.mp3) seslerini önceden yükler. */
+/** Restoran oyunundaki yeme, içme ve keyifli "Mmm!" seslerini önceden yükler. */
 export function preloadRestaurantSounds(): void {
   if (typeof window === 'undefined' || mealLoadPromise) return;
   const ctx = getSharedAudioContext();
   if (!ctx) return;
 
-  const loadOne = async (kind: 'eat' | 'drink') => {
+  const loadOne = async (kind: MealSoundKind) => {
     try {
       const res = await fetch(getMealSoundUrl(kind));
       if (!res.ok) return;
@@ -554,7 +556,12 @@ export function preloadRestaurantSounds(): void {
     }
   };
 
-  mealLoadPromise = Promise.all([loadOne('eat'), loadOne('drink')]).then(() => undefined);
+  mealLoadPromise = Promise.all([
+    loadOne('eat'),
+    loadOne('drink'),
+    loadOne('mmm-female'),
+    loadOne('mmm-male'),
+  ]).then(() => undefined);
 }
 
 /** Çalmakta olan restoran yeme/içme efektini durdurur. */
@@ -564,13 +571,17 @@ export function stopMealAudio(): void {
 }
 
 /**
- * Gerçek yemek yeme (eat.mp3) ve hemen ardından içecek içme (drink.mp3) seslerini çalar.
- * Toplam tahmini süreyi (ms) döndürür.
+ * Gerçek yemek yeme (eat.mp3), içecek içme (drink.mp3) ve karaktere uygun
+ * "Mmm!" beğenme sesini ardışık çalar. Toplam tahmini süreyi (ms) döndürür.
  */
-export function playRestaurantMealAudio(volume = 0.7): number {
+export function playRestaurantMealAudio(
+  volume = 0.7,
+  gender: SpeechVoiceGender = 'female',
+): number {
   stopMealAudio();
   const vol = Math.max(0.25, Math.min(1, volume));
   const ctx = getSharedAudioContext();
+  const mmmKind: MealSoundKind = gender === 'male' ? 'mmm-male' : 'mmm-female';
 
   if (ctx && mealBuffers.eat && mealBuffers.drink) {
     try {
@@ -578,33 +589,39 @@ export function playRestaurantMealAudio(volume = 0.7): number {
       const now = ctx.currentTime;
       const eatDur = mealBuffers.eat.duration;
       const drinkDur = mealBuffers.drink.duration;
+      const mmmBuf = mealBuffers[mmmKind];
+      const mmmDur = mmmBuf?.duration ?? 0;
       const gap = 0.08;
 
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(Math.min(1.4, vol * 1.35), now);
       gain.connect(ctx.destination);
 
-      const eatSrc = ctx.createBufferSource();
-      eatSrc.buffer = mealBuffers.eat;
-      eatSrc.connect(gain);
-      eatSrc.start(now + 0.02);
+      const sources: AudioBufferSourceNode[] = [];
+      const scheduleClip = (buf: AudioBuffer, offsetSec: number) => {
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(gain);
+        src.start(now + offsetSec);
+        sources.push(src);
+      };
 
-      const drinkSrc = ctx.createBufferSource();
-      drinkSrc.buffer = mealBuffers.drink;
-      drinkSrc.connect(gain);
-      drinkSrc.start(now + 0.02 + eatDur + gap);
+      const eatAt = 0.02;
+      const drinkAt = eatAt + eatDur + gap;
+      const mmmAt = drinkAt + drinkDur + gap;
+
+      scheduleClip(mealBuffers.eat, eatAt);
+      scheduleClip(mealBuffers.drink, drinkAt);
+      if (mmmBuf) scheduleClip(mmmBuf, mmmAt);
 
       stopActiveMealPlayback = () => {
-        try {
-          eatSrc.stop();
-        } catch {
-          /* yoksay */
-        }
-        try {
-          drinkSrc.stop();
-        } catch {
-          /* yoksay */
-        }
+        sources.forEach((src) => {
+          try {
+            src.stop();
+          } catch {
+            /* yoksay */
+          }
+        });
         try {
           gain.disconnect();
         } catch {
@@ -612,7 +629,8 @@ export function playRestaurantMealAudio(volume = 0.7): number {
         }
       };
 
-      return Math.round((0.02 + eatDur + gap + drinkDur) * 1000);
+      const totalSec = mmmBuf ? mmmAt + mmmDur : drinkAt + drinkDur;
+      return Math.round(totalSec * 1000);
     } catch {
       // <audio> yedeğine düş
     }
@@ -623,40 +641,59 @@ export function playRestaurantMealAudio(volume = 0.7): number {
     preloadRestaurantSounds();
     const eatAudio = new Audio(getMealSoundUrl('eat'));
     const drinkAudio = new Audio(getMealSoundUrl('drink'));
+    const mmmAudio = new Audio(getMealSoundUrl(mmmKind));
     eatAudio.volume = vol;
     drinkAudio.volume = vol;
+    mmmAudio.volume = vol;
     drinkAudio.load();
+    mmmAudio.load();
 
     let cancelled = false;
-    let fallbackTimer: number | null = null;
+    let fallbackDrinkTimer: number | null = null;
+    let fallbackMmmTimer: number | null = null;
+
+    const startMmm = () => {
+      if (cancelled) return;
+      if (fallbackMmmTimer !== null) {
+        window.clearTimeout(fallbackMmmTimer);
+        fallbackMmmTimer = null;
+      }
+      void mmmAudio.play().catch(() => {
+        /* yoksay */
+      });
+    };
 
     const startDrink = () => {
       if (cancelled) return;
-      if (fallbackTimer !== null) {
-        window.clearTimeout(fallbackTimer);
-        fallbackTimer = null;
+      if (fallbackDrinkTimer !== null) {
+        window.clearTimeout(fallbackDrinkTimer);
+        fallbackDrinkTimer = null;
       }
+      drinkAudio.onended = startMmm;
+      fallbackMmmTimer = window.setTimeout(startMmm, 2000);
       void drinkAudio.play().catch(() => {
         /* yoksay */
       });
     };
 
     eatAudio.onended = startDrink;
-    // Bazı tarayıcılarda onended gecikirse emniyet zamanlayıcısı
-    fallbackTimer = window.setTimeout(startDrink, 2500);
+    fallbackDrinkTimer = window.setTimeout(startDrink, 2500);
 
     stopActiveMealPlayback = () => {
       cancelled = true;
-      if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+      if (fallbackDrinkTimer !== null) window.clearTimeout(fallbackDrinkTimer);
+      if (fallbackMmmTimer !== null) window.clearTimeout(fallbackMmmTimer);
       eatAudio.onended = null;
+      drinkAudio.onended = null;
       eatAudio.pause();
       drinkAudio.pause();
+      mmmAudio.pause();
     };
 
     void eatAudio.play().catch(() => {
       if (!cancelled) playEatingSound(vol);
     });
-    return 4400;
+    return 5200;
   } catch {
     playEatingSound(vol);
     return 2300;

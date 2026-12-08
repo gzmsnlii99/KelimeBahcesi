@@ -44,7 +44,7 @@ import {
 } from './RestaurantCharacterArt';
 
 const HAPPY_PRAISES = [
-  'Mmmm, çok lezzetli! Ellerinize sağlık!',
+  'Çok lezzetli! Ellerinize sağlık!',
   'Harika! Tam istediğim gibi, çok teşekkürler!',
   'Nefis olmuş! Bayıldım, teşekkür ederim!',
 ];
@@ -620,12 +620,15 @@ export function RestaurantGame() {
     setBubbleText(`😋 ${praise}`);
     setConfettiKey((k) => k + 1);
 
-    const mealMs = settings.soundEnabled ? playRestaurantMealAudio(settings.volume) : 1800;
+    const voiceGender = selectedCharacter?.gender ?? 'female';
+    const mealMs = settings.soundEnabled
+      ? playRestaurantMealAudio(settings.volume, voiceGender)
+      : 1800;
     const praiseDelay = settings.soundEnabled ? mealMs : 600;
     const advanceDelay = settings.simpleMode ? praiseDelay + 1100 : praiseDelay + 1750;
 
     scheduleTimer(() => {
-      void speakLine(praise);
+      void speakLine(praise, voiceGender);
     }, praiseDelay);
 
     const nextCompleted = completedOrders + 1;
