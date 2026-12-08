@@ -327,7 +327,7 @@ function DrinkDropZone({
                 y: d.dy,
                 scale: [0.7, 1.15, 0.75],
               }}
-              transition={{ duration: 1.0, delay: 1.55 + d.id * 0.18, ease: 'easeOut' }}
+              transition={{ duration: 1.0, delay: 2.25 + d.id * 0.18, ease: 'easeOut' }}
             >
               {d.glyph}
             </motion.span>
@@ -400,14 +400,24 @@ export function RestaurantGame() {
   );
 
   const speakLine = useCallback(
-    (text: string, genderOverride?: RestaurantCharacter['gender']) => {
+    (
+      text: string,
+      genderOverride?: RestaurantCharacter['gender'],
+      ageOverride?: RestaurantCharacter['ageGroup'],
+    ) => {
       return speak(text, {
         volume: settings.volume,
         enabled: settings.soundEnabled,
         voiceGender: genderOverride ?? selectedCharacter?.gender ?? 'female',
+        voiceAge: ageOverride ?? selectedCharacter?.ageGroup,
       });
     },
-    [selectedCharacter?.gender, settings.soundEnabled, settings.volume],
+    [
+      selectedCharacter?.ageGroup,
+      selectedCharacter?.gender,
+      settings.soundEnabled,
+      settings.volume,
+    ],
   );
 
   const startNextOrder = useCallback(
@@ -415,6 +425,7 @@ export function RestaurantGame() {
       nextOrderNumber: number,
       nextCompleted: number,
       genderOverride?: RestaurantCharacter['gender'],
+      ageOverride?: RestaurantCharacter['ageGroup'],
     ) => {
       clearTimers();
       stopSpeaking();
@@ -439,6 +450,7 @@ export function RestaurantGame() {
       ].slice(-36);
 
       const voiceGender = genderOverride ?? selectedCharacter?.gender ?? 'female';
+      const voiceAge = ageOverride ?? selectedCharacter?.ageGroup;
       setOrder(next);
       setServedFoodIds([]);
       setServedDrinkId(null);
@@ -451,10 +463,11 @@ export function RestaurantGame() {
       prefetchSpeech([next.speechText, ...HAPPY_PRAISES], {
         enabled: settings.soundEnabled,
         voiceGender,
+        voiceAge,
       });
 
       scheduleTimer(() => {
-        void speakLine(next.speechText, voiceGender);
+        void speakLine(next.speechText, voiceGender, voiceAge);
       }, 180);
 
       scheduleTimer(() => {
@@ -466,6 +479,7 @@ export function RestaurantGame() {
     [
       clearTimers,
       scheduleTimer,
+      selectedCharacter?.ageGroup,
       selectedCharacter?.gender,
       settings.soundEnabled,
       speakLine,
@@ -478,7 +492,7 @@ export function RestaurantGame() {
     setCompletedOrders(0);
     recentOrderIdsRef.current = [];
     recentTrayIdsRef.current = [];
-    startNextOrder(1, 0, char.gender);
+    startNextOrder(1, 0, char.gender, char.ageGroup);
   };
 
   const handleBackToCharacters = () => {
@@ -621,14 +635,15 @@ export function RestaurantGame() {
     setConfettiKey((k) => k + 1);
 
     const voiceGender = selectedCharacter?.gender ?? 'female';
+    const voiceAge = selectedCharacter?.ageGroup;
     const mealMs = settings.soundEnabled
-      ? playRestaurantMealAudio(settings.volume, voiceGender)
+      ? playRestaurantMealAudio(settings.volume, voiceGender, voiceAge)
       : 1800;
     const praiseDelay = settings.soundEnabled ? mealMs : 600;
     const advanceDelay = settings.simpleMode ? praiseDelay + 1100 : praiseDelay + 1750;
 
     scheduleTimer(() => {
-      void speakLine(praise, voiceGender);
+      void speakLine(praise, voiceGender, voiceAge);
     }, praiseDelay);
 
     const nextCompleted = completedOrders + 1;

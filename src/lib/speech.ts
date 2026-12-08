@@ -10,16 +10,58 @@ const CACHE_LIMIT = 80;
 const NEURAL_SPEAK_TIMEOUT_MS = 1200;
 
 export type SpeechVoiceGender = 'female' | 'male';
+export type SpeechAgeGroup = 'child' | 'teen' | 'young' | 'adult' | 'senior';
 
 const FEMALE_NEURAL_VOICE = 'tr-TR-EmelNeural';
 const MALE_NEURAL_VOICE = 'tr-TR-AhmetNeural';
 
-function resolveNeuralVoice(gender: SpeechVoiceGender = 'female'): string {
-  return gender === 'male' ? MALE_NEURAL_VOICE : FEMALE_NEURAL_VOICE;
+interface VoiceProfile {
+  voice: string;
+  pitch?: string;
+  rate: number;
+  browserPitch: number;
+  mmmRate: number;
 }
 
-function cacheKey(text: string, rate: number, voice: string): string {
-  return `${voice}|${rate.toFixed(2)}|${text.trim()}`;
+/** Karakterin yaş grubu ve cinsiyetine göre en doğal konuşma ve "Mmm" ses profilini döndürür. */
+function resolveVoiceProfile(
+  gender: SpeechVoiceGender = 'female',
+  ageGroup?: SpeechAgeGroup,
+  customRate?: number,
+): VoiceProfile {
+  const voice = gender === 'male' ? MALE_NEURAL_VOICE : FEMALE_NEURAL_VOICE;
+  const group = ageGroup ?? 'adult';
+
+  if (group === 'child') {
+    return gender === 'male'
+      ? { voice, pitch: '+42%', rate: customRate ?? 0.92, browserPitch: 1.48, mmmRate: 1.38 }
+      : { voice, pitch: '+24%', rate: customRate ?? 0.92, browserPitch: 1.38, mmmRate: 1.08 };
+  }
+  if (group === 'teen') {
+    return gender === 'male'
+      ? { voice, pitch: '+18%', rate: customRate ?? 0.89, browserPitch: 1.2, mmmRate: 1.15 }
+      : { voice, pitch: '+10%', rate: customRate ?? 0.89, browserPitch: 1.15, mmmRate: 1.03 };
+  }
+  if (group === 'young') {
+    return gender === 'male'
+      ? { voice, pitch: '+6%', rate: customRate ?? 0.87, browserPitch: 1.05, mmmRate: 1.04 }
+      : { voice, pitch: '+4%', rate: customRate ?? 0.87, browserPitch: 1.05, mmmRate: 1.0 };
+  }
+  if (group === 'senior') {
+    return gender === 'male'
+      ? { voice, pitch: '-12%', rate: customRate ?? 0.8, browserPitch: 0.82, mmmRate: 0.9 }
+      : { voice, pitch: '-10%', rate: customRate ?? 0.8, browserPitch: 0.86, mmmRate: 0.9 };
+  }
+  return {
+    voice,
+    rate: customRate ?? 0.85,
+    browserPitch: gender === 'male' ? 0.98 : 1.0,
+    mmmRate: 1.0,
+  };
+}
+
+function cacheKey(text: string, rate: number, voice: string, pitch = ''): string {
+  return `${voice}|${pitch}|${rate.toFixed(2)}|${text.trim()}`;
 }
 
 function rememberUrl(key: string, url: string): void {
@@ -61,7 +103,12 @@ function pickTurkishVoice(gender: SpeechVoiceGender = 'female'): SpeechSynthesis
 
 function speakBrowser(
   text: string,
-  options: { volume?: number; rate?: number; voiceGender?: SpeechVoiceGender },
+  options: {
+    volume?: number;
+    rate?: number;
+    pitch?: number;
+    voiceGender?: SpeechVoiceGender;
+  },
 ): void {
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
   const voice = pickTurkishVoice(options.voiceGender);
@@ -71,6 +118,7 @@ function speakBrowser(
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = 'tr-TR';
   utter.rate = options.rate ?? 0.85;
+  utter.pitch = options.pitch ?? 1.0;
   utter.volume = Math.max(0, Math.min(1, options.volume ?? 0.6));
   utter.voice = voice;
   window.speechSynthesis.speak(utter);
@@ -80,9 +128,10 @@ async function fetchNeuralUrl(
   text: string,
   rate: number,
   voice = FEMALE_NEURAL_VOICE,
+  pitch?: string,
 ): Promise<string> {
   if (neuralApiDisabled) throw new Error('Statik yayında /api/tts yok');
-  const key = cacheKey(text, rate, voice);
+  const key = cacheKey(text, rate, voice, pitch ?? '');
   const hit = urlCache.get(key);
   if (hit) return hit;
 
@@ -94,6 +143,7 @@ async function fetchNeuralUrl(
       text,
       rate: String(rate),
       voice,
+      ...(pitch ? { pitch } : {}),
     });
     const res = await fetch(`/api/tts?${params.toString()}`);
     if (!res.ok) {
@@ -117,10 +167,11 @@ function fetchNeuralWithTimeout(
   text: string,
   rate: number,
   voice: string,
+  pitch: string | undefined,
   timeoutMs: number,
 ): Promise<string> {
-  const fetchPromise = fetchNeuralUrl(text, rate, voice);
-  if (urlCache.has(cacheKey(text, rate, voice))) return fetchPromise;
+  const fetchPromise = fetchNeuralUrl(text, rate, voice, pitch);
+  if (urlCache.has(cacheKey(text, rate, voice, pitch ?? ''))) return fetchPromise;
   return new Promise<string>((resolve, reject) => {
     const timer = window.setTimeout(() => {
       reject(new Error('TTS timeout'));
@@ -198,6 +249,7 @@ export async function speak(
     enabled?: boolean;
     rate?: number;
     voiceGender?: SpeechVoiceGender;
+    voiceAge?: SpeechAgeGroup;
   } = {},
 ): Promise<void> {
   if (options.enabled === false) return;
@@ -205,9 +257,8 @@ export async function speak(
   if (!trimmed) return;
 
   const volume = options.volume ?? 0.6;
-  const rate = options.rate ?? 0.85;
   const voiceGender = options.voiceGender ?? 'female';
-  const voice = resolveNeuralVoice(voiceGender);
+  const profile = resolveVoiceProfile(voiceGender, options.voiceAge, options.rate);
 
   // Yeni cümle: önceki sesi anında kes, bekleyen istekleri geçersiz kıl.
   const token = ++speakToken;
@@ -219,15 +270,21 @@ export async function speak(
   try {
     const url = await fetchNeuralWithTimeout(
       trimmed,
-      rate,
-      voice,
+      profile.rate,
+      profile.voice,
+      profile.pitch,
       NEURAL_SPEAK_TIMEOUT_MS,
     );
     if (token !== speakToken) return;
     await playUrl(url, volume, token);
   } catch {
     if (token !== speakToken) return;
-    speakBrowser(trimmed, { volume, rate, voiceGender });
+    speakBrowser(trimmed, {
+      volume,
+      rate: profile.rate,
+      pitch: profile.browserPitch,
+      voiceGender,
+    });
   }
 }
 
@@ -242,15 +299,23 @@ export function stopSpeaking(): void {
 /** Sesleri önceden yükle (etkinlik kartları için). */
 export function prefetchSpeech(
   texts: string[],
-  options: { rate?: number; enabled?: boolean; voiceGender?: SpeechVoiceGender } = {},
+  options: {
+    rate?: number;
+    enabled?: boolean;
+    voiceGender?: SpeechVoiceGender;
+    voiceAge?: SpeechAgeGroup;
+  } = {},
 ): void {
   if (options.enabled === false) return;
-  const rate = options.rate ?? 0.85;
-  const voice = resolveNeuralVoice(options.voiceGender ?? 'female');
+  const profile = resolveVoiceProfile(
+    options.voiceGender ?? 'female',
+    options.voiceAge,
+    options.rate,
+  );
   for (const t of texts) {
     const trimmed = t.trim();
     if (!trimmed) continue;
-    void fetchNeuralUrl(trimmed, rate, voice).catch(() => {
+    void fetchNeuralUrl(trimmed, profile.rate, profile.voice, profile.pitch).catch(() => {
       /* sessizce yoksay */
     });
   }
@@ -535,7 +600,7 @@ function getSharedAudioContext(): AudioContext | null {
 }
 
 function getMealSoundUrl(kind: MealSoundKind): string {
-  return `${import.meta.env.BASE_URL}sounds/${kind}.mp3?v=2`;
+  return `${import.meta.env.BASE_URL}sounds/${kind}.mp3?v=3`;
 }
 
 /** Restoran oyunundaki yeme, içme ve keyifli "Mmm!" seslerini önceden yükler. */
@@ -571,26 +636,29 @@ export function stopMealAudio(): void {
 }
 
 /**
- * Gerçek yemek yeme (eat.mp3), içecek içme (drink.mp3) ve karaktere uygun
- * "Mmm!" beğenme sesini ardışık çalar. Toplam tahmini süreyi (ms) döndürür.
+ * Gerçek yemek yeme (eat.mp3 ilk ~2.15 sn temiz çiğneme), tek içecek içme (drink.mp3)
+ * ve karaktere uygun yaş/cinsiyet "Mmm!" beğenme sesini ardışık çalar.
+ * Toplam tahmini süreyi (ms) döndürür.
  */
 export function playRestaurantMealAudio(
   volume = 0.7,
   gender: SpeechVoiceGender = 'female',
+  ageGroup?: SpeechAgeGroup,
 ): number {
   stopMealAudio();
   const vol = Math.max(0.25, Math.min(1, volume));
   const ctx = getSharedAudioContext();
   const mmmKind: MealSoundKind = gender === 'male' ? 'mmm-male' : 'mmm-female';
+  const profile = resolveVoiceProfile(gender, ageGroup);
 
   if (ctx && mealBuffers.eat && mealBuffers.drink) {
     try {
       if (ctx.state === 'suspended') void ctx.resume();
       const now = ctx.currentTime;
-      const eatDur = mealBuffers.eat.duration;
+      const eatDur = Math.min(2.15, mealBuffers.eat.duration);
       const drinkDur = mealBuffers.drink.duration;
       const mmmBuf = mealBuffers[mmmKind];
-      const mmmDur = mmmBuf?.duration ?? 0;
+      const mmmDur = mmmBuf ? mmmBuf.duration / profile.mmmRate : 0;
       const gap = 0.08;
 
       const gain = ctx.createGain();
@@ -598,21 +666,39 @@ export function playRestaurantMealAudio(
       gain.connect(ctx.destination);
 
       const sources: AudioBufferSourceNode[] = [];
-      const scheduleClip = (buf: AudioBuffer, offsetSec: number) => {
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        src.connect(gain);
-        src.start(now + offsetSec);
-        sources.push(src);
-      };
-
       const eatAt = 0.02;
       const drinkAt = eatAt + eatDur + gap;
       const mmmAt = drinkAt + drinkDur + gap;
 
-      scheduleClip(mealBuffers.eat, eatAt);
-      scheduleClip(mealBuffers.drink, drinkAt);
-      if (mmmBuf) scheduleClip(mmmBuf, mmmAt);
+      // Yemek çiğneme kesitini sonda yumuşak sönümleyerek çal
+      const eatGain = ctx.createGain();
+      eatGain.gain.setValueAtTime(1, now + eatAt);
+      eatGain.gain.setValueAtTime(1, now + eatAt + Math.max(0.1, eatDur - 0.18));
+      eatGain.gain.linearRampToValueAtTime(0.0001, now + eatAt + eatDur);
+      eatGain.connect(gain);
+
+      const eatSrc = ctx.createBufferSource();
+      eatSrc.buffer = mealBuffers.eat;
+      eatSrc.connect(eatGain);
+      eatSrc.start(now + eatAt, 0, eatDur);
+      sources.push(eatSrc);
+
+      // Tek içecek içme sesi
+      const drinkSrc = ctx.createBufferSource();
+      drinkSrc.buffer = mealBuffers.drink;
+      drinkSrc.connect(gain);
+      drinkSrc.start(now + drinkAt);
+      sources.push(drinkSrc);
+
+      // Yaşa ve cinsiyete göre ayarlı doğal "Mmm!" sesi
+      if (mmmBuf) {
+        const mmmSrc = ctx.createBufferSource();
+        mmmSrc.buffer = mmmBuf;
+        mmmSrc.playbackRate.value = profile.mmmRate;
+        mmmSrc.connect(gain);
+        mmmSrc.start(now + mmmAt);
+        sources.push(mmmSrc);
+      }
 
       stopActiveMealPlayback = () => {
         sources.forEach((src) => {
@@ -623,6 +709,7 @@ export function playRestaurantMealAudio(
           }
         });
         try {
+          eatGain.disconnect();
           gain.disconnect();
         } catch {
           /* yoksay */
@@ -645,6 +732,7 @@ export function playRestaurantMealAudio(
     eatAudio.volume = vol;
     drinkAudio.volume = vol;
     mmmAudio.volume = vol;
+    mmmAudio.playbackRate = profile.mmmRate;
     drinkAudio.load();
     mmmAudio.load();
 
@@ -669,15 +757,16 @@ export function playRestaurantMealAudio(
         window.clearTimeout(fallbackDrinkTimer);
         fallbackDrinkTimer = null;
       }
+      eatAudio.pause();
       drinkAudio.onended = startMmm;
-      fallbackMmmTimer = window.setTimeout(startMmm, 2000);
+      fallbackMmmTimer = window.setTimeout(startMmm, 2100);
       void drinkAudio.play().catch(() => {
         /* yoksay */
       });
     };
 
     eatAudio.onended = startDrink;
-    fallbackDrinkTimer = window.setTimeout(startDrink, 2500);
+    fallbackDrinkTimer = window.setTimeout(startDrink, 2200);
 
     stopActiveMealPlayback = () => {
       cancelled = true;

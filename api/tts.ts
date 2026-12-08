@@ -4,19 +4,26 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 const DEFAULT_VOICE = 'tr-TR-EmelNeural';
 const MAX_CHARS = 120;
 
+function sanitizePitch(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  return /^[+-]?\d{1,2}%$/.test(trimmed) ? trimmed : undefined;
+}
+
 async function synthesizeTurkishMp3(
   rawText: string,
-  options: { rate?: number; voice?: string } = {},
+  options: { rate?: number; voice?: string; pitch?: string } = {},
 ): Promise<Buffer> {
   const text = rawText.trim().slice(0, MAX_CHARS);
   if (!text) throw new Error('Metin boş');
 
   const voice = options.voice || DEFAULT_VOICE;
   const rate = options.rate ?? 0.85;
+  const pitch = sanitizePitch(options.pitch);
 
   const tts = new MsEdgeTTS();
   await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-  const { audioStream } = tts.toStream(text, { rate });
+  const { audioStream } = tts.toStream(text, pitch ? { rate, pitch } : { rate });
 
   const chunks: Buffer[] = [];
   for await (const chunk of audioStream) {
@@ -42,9 +49,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const rateRaw = Number(req.query.rate ?? 0.85);
   const rate = Number.isFinite(rateRaw) ? Math.min(1.2, Math.max(0.6, rateRaw)) : 0.85;
   const voice = String(req.query.voice ?? DEFAULT_VOICE);
+  const pitch = typeof req.query.pitch === 'string' ? req.query.pitch : undefined;
 
   try {
-    const buf = await synthesizeTurkishMp3(text, { rate, voice });
+    const buf = await synthesizeTurkishMp3(text, { rate, voice, pitch });
     res.setHeader('Content-Type', 'audio/mpeg');
     res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
     res.setHeader('Access-Control-Allow-Origin', '*');

@@ -14,10 +14,12 @@ function ttsDevApi(): Plugin {
           const text = url.searchParams.get('text') ?? ''
           const rate = Number(url.searchParams.get('rate') ?? 0.85)
           const voice = url.searchParams.get('voice') ?? 'tr-TR-EmelNeural'
+          const pitch = url.searchParams.get('pitch') ?? undefined
           const { synthesizeTurkishMp3 } = await import('./api/_lib/synthesize.ts')
           const buf = await synthesizeTurkishMp3(text, {
             rate: Number.isFinite(rate) ? rate : 0.85,
             voice,
+            pitch,
           })
           res.statusCode = 200
           res.setHeader('Content-Type', 'audio/mpeg')
