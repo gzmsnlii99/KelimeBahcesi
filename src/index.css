@@ -4916,7 +4916,7 @@ ul {
 }
 
 .rest-served-drink.is-sipping {
-  animation: restDrinkSip 1.5s ease-in-out 1.45s forwards;
+  animation: restDrinkSip 1.5s ease-in-out 2.05s forwards;
 }
 
 .rest-crumbs {

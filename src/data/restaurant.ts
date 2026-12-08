@@ -499,21 +499,34 @@ function pickRotating(
   return [...fresh, ...fallback].slice(0, count);
 }
 
-/** Sipariş kalemlerinden doğal Türkçe sipariş cümlesi üretir. */
-export function buildOrderSpeechText(foods: Word[], drink: Word): string {
-  const items = [...foods.map((f) => f.text), drink.text];
-  if (items.length === 1) return `${items[0]} istiyorum.`;
-  const head = items.slice(0, -1).join(', ');
-  const tail = items[items.length - 1];
-  return `${head} ve ${tail} istiyorum.`;
+/** Türkçe yazım kuralına göre cümlenin ilk harfini büyük yapar. */
+export function capitalizeSentenceTr(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return '';
+  return trimmed.slice(0, 1).toLocaleUpperCase('tr-TR') + trimmed.slice(1);
 }
 
-/** Sadece henüz teslim edilmeyen ürünlerin listesini üretir. */
+/** Sipariş kalemlerinden yazım kurallarına uygun, doğal Türkçe sipariş cümlesi üretir. */
+export function buildOrderSpeechText(foods: Word[], drink: Word): string {
+  const items = [...foods.map((f) => f.text), drink.text];
+  if (items.length === 1) return capitalizeSentenceTr(`${items[0]} istiyorum.`);
+  const head = items.slice(0, -1).join(', ');
+  const tail = items[items.length - 1];
+  return capitalizeSentenceTr(`${head} ve ${tail} istiyorum.`);
+}
+
+/** Sadece henüz teslim edilmeyen ürünlerin listesini üretir (küçük harf liste). */
 export function buildRemainingSpeechText(foods: Word[], drink: Word | null): string {
   const parts = [...foods.map((f) => f.text), ...(drink ? [drink.text] : [])];
   if (parts.length === 0) return '';
   if (parts.length === 1) return parts[0];
   return `${parts.slice(0, -1).join(', ')} ve ${parts[parts.length - 1]}`;
+}
+
+/** Kalan ürünler için baş harfi büyük hatırlatma cümlesi üretir. */
+export function buildOrderReminderText(foods: Word[], drink: Word | null): string {
+  const list = buildRemainingSpeechText(foods, drink);
+  return list ? capitalizeSentenceTr(`${list} istiyorum.`) : '';
 }
 
 /**

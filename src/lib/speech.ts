@@ -9,8 +9,17 @@ const inFlightCache = new Map<string, Promise<string>>();
 const CACHE_LIMIT = 80;
 const NEURAL_SPEAK_TIMEOUT_MS = 1200;
 
-function cacheKey(text: string, rate: number): string {
-  return `${rate.toFixed(2)}|${text.trim()}`;
+export type SpeechVoiceGender = 'female' | 'male';
+
+const FEMALE_NEURAL_VOICE = 'tr-TR-EmelNeural';
+const MALE_NEURAL_VOICE = 'tr-TR-AhmetNeural';
+
+function resolveNeuralVoice(gender: SpeechVoiceGender = 'female'): string {
+  return gender === 'male' ? MALE_NEURAL_VOICE : FEMALE_NEURAL_VOICE;
+}
+
+function cacheKey(text: string, rate: number, voice: string): string {
+  return `${voice}|${rate.toFixed(2)}|${text.trim()}`;
 }
 
 function rememberUrl(key: string, url: string): void {
@@ -31,11 +40,18 @@ function rememberUrl(key: string, url: string): void {
 const FEMALE_VOICE = /emel|filiz|yelda|seda|zeynep|female|kadın|google|neural|natural|online/i;
 const MALE_VOICE = /tolga|ahmet|mehmet|murat|erkek|male|adam/i;
 
-function pickTurkishVoice(): SpeechSynthesisVoice | null {
+function pickTurkishVoice(gender: SpeechVoiceGender = 'female'): SpeechSynthesisVoice | null {
   if (typeof window === 'undefined' || !window.speechSynthesis) return null;
   const voices = window.speechSynthesis.getVoices();
   const tr = voices.filter((v) => v.lang.toLowerCase().startsWith('tr'));
   if (tr.length === 0) return null;
+  if (gender === 'male') {
+    const male = tr.find(
+      (v) => MALE_VOICE.test(v.name) || MALE_VOICE.test(v.voiceURI),
+    );
+    if (male) return male;
+    return tr.find((v) => !FEMALE_VOICE.test(v.name) && !FEMALE_VOICE.test(v.voiceURI)) ?? tr[0];
+  }
   const female = tr.find(
     (v) => FEMALE_VOICE.test(v.name) || FEMALE_VOICE.test(v.voiceURI),
   );
@@ -45,11 +61,10 @@ function pickTurkishVoice(): SpeechSynthesisVoice | null {
 
 function speakBrowser(
   text: string,
-  options: { volume?: number; rate?: number },
+  options: { volume?: number; rate?: number; voiceGender?: SpeechVoiceGender },
 ): void {
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
-  const voice = pickTurkishVoice();
-  // Uygun kadın ses yoksa hiç konuşma (erkek ses / yabancı ses çıkmasın).
+  const voice = pickTurkishVoice(options.voiceGender);
   if (!voice) return;
   stopAudio();
   window.speechSynthesis.cancel();
@@ -61,9 +76,13 @@ function speakBrowser(
   window.speechSynthesis.speak(utter);
 }
 
-async function fetchNeuralUrl(text: string, rate: number): Promise<string> {
+async function fetchNeuralUrl(
+  text: string,
+  rate: number,
+  voice = FEMALE_NEURAL_VOICE,
+): Promise<string> {
   if (neuralApiDisabled) throw new Error('Statik yayında /api/tts yok');
-  const key = cacheKey(text, rate);
+  const key = cacheKey(text, rate, voice);
   const hit = urlCache.get(key);
   if (hit) return hit;
 
@@ -74,7 +93,7 @@ async function fetchNeuralUrl(text: string, rate: number): Promise<string> {
     const params = new URLSearchParams({
       text,
       rate: String(rate),
-      voice: 'tr-TR-EmelNeural',
+      voice,
     });
     const res = await fetch(`/api/tts?${params.toString()}`);
     if (!res.ok) {
@@ -94,9 +113,14 @@ async function fetchNeuralUrl(text: string, rate: number): Promise<string> {
   return request;
 }
 
-function fetchNeuralWithTimeout(text: string, rate: number, timeoutMs: number): Promise<string> {
-  const fetchPromise = fetchNeuralUrl(text, rate);
-  if (urlCache.has(cacheKey(text, rate))) return fetchPromise;
+function fetchNeuralWithTimeout(
+  text: string,
+  rate: number,
+  voice: string,
+  timeoutMs: number,
+): Promise<string> {
+  const fetchPromise = fetchNeuralUrl(text, rate, voice);
+  if (urlCache.has(cacheKey(text, rate, voice))) return fetchPromise;
   return new Promise<string>((resolve, reject) => {
     const timer = window.setTimeout(() => {
       reject(new Error('TTS timeout'));
@@ -169,7 +193,12 @@ function playUrl(url: string, volume: number, token: number): Promise<void> {
 
 export async function speak(
   text: string,
-  options: { volume?: number; enabled?: boolean; rate?: number } = {},
+  options: {
+    volume?: number;
+    enabled?: boolean;
+    rate?: number;
+    voiceGender?: SpeechVoiceGender;
+  } = {},
 ): Promise<void> {
   if (options.enabled === false) return;
   const trimmed = text.trim();
@@ -177,6 +206,8 @@ export async function speak(
 
   const volume = options.volume ?? 0.6;
   const rate = options.rate ?? 0.85;
+  const voiceGender = options.voiceGender ?? 'female';
+  const voice = resolveNeuralVoice(voiceGender);
 
   // Yeni cümle: önceki sesi anında kes, bekleyen istekleri geçersiz kıl.
   const token = ++speakToken;
@@ -186,12 +217,17 @@ export async function speak(
   }
 
   try {
-    const url = await fetchNeuralWithTimeout(trimmed, rate, NEURAL_SPEAK_TIMEOUT_MS);
+    const url = await fetchNeuralWithTimeout(
+      trimmed,
+      rate,
+      voice,
+      NEURAL_SPEAK_TIMEOUT_MS,
+    );
     if (token !== speakToken) return;
     await playUrl(url, volume, token);
   } catch {
     if (token !== speakToken) return;
-    speakBrowser(trimmed, { volume, rate });
+    speakBrowser(trimmed, { volume, rate, voiceGender });
   }
 }
 
@@ -206,14 +242,15 @@ export function stopSpeaking(): void {
 /** Sesleri önceden yükle (etkinlik kartları için). */
 export function prefetchSpeech(
   texts: string[],
-  options: { rate?: number; enabled?: boolean } = {},
+  options: { rate?: number; enabled?: boolean; voiceGender?: SpeechVoiceGender } = {},
 ): void {
   if (options.enabled === false) return;
   const rate = options.rate ?? 0.85;
+  const voice = resolveNeuralVoice(options.voiceGender ?? 'female');
   for (const t of texts) {
     const trimmed = t.trim();
     if (!trimmed) continue;
-    void fetchNeuralUrl(trimmed, rate).catch(() => {
+    void fetchNeuralUrl(trimmed, rate, voice).catch(() => {
       /* sessizce yoksay */
     });
   }
@@ -496,7 +533,7 @@ function getSharedAudioContext(): AudioContext | null {
 }
 
 function getMealSoundUrl(kind: 'eat' | 'drink'): string {
-  return `${import.meta.env.BASE_URL}sounds/${kind}.mp3`;
+  return `${import.meta.env.BASE_URL}sounds/${kind}.mp3?v=2`;
 }
 
 /** Restoran oyunundaki gerçek yeme (eat.mp3) ve içme (drink.mp3) seslerini önceden yükler. */
@@ -606,7 +643,7 @@ export function playRestaurantMealAudio(volume = 0.7): number {
 
     eatAudio.onended = startDrink;
     // Bazı tarayıcılarda onended gecikirse emniyet zamanlayıcısı
-    fallbackTimer = window.setTimeout(startDrink, 1550);
+    fallbackTimer = window.setTimeout(startDrink, 2500);
 
     stopActiveMealPlayback = () => {
       cancelled = true;
@@ -619,7 +656,7 @@ export function playRestaurantMealAudio(volume = 0.7): number {
     void eatAudio.play().catch(() => {
       if (!cancelled) playEatingSound(vol);
     });
-    return 3500;
+    return 4400;
   } catch {
     playEatingSound(vol);
     return 2300;

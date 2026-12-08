@@ -18,6 +18,7 @@ import { getEventCoordinates } from '@dnd-kit/utilities';
 import { motion } from 'framer-motion';
 import {
   RESTAURANT_CHARACTERS,
+  buildOrderReminderText,
   buildRemainingSpeechText,
   generateRestaurantOrder,
   type RestaurantCharacter,
@@ -399,17 +400,22 @@ export function RestaurantGame() {
   );
 
   const speakLine = useCallback(
-    (text: string) => {
+    (text: string, genderOverride?: RestaurantCharacter['gender']) => {
       return speak(text, {
         volume: settings.volume,
         enabled: settings.soundEnabled,
+        voiceGender: genderOverride ?? selectedCharacter?.gender ?? 'female',
       });
     },
-    [settings.soundEnabled, settings.volume],
+    [selectedCharacter?.gender, settings.soundEnabled, settings.volume],
   );
 
   const startNextOrder = useCallback(
-    (nextOrderNumber: number, nextCompleted: number) => {
+    (
+      nextOrderNumber: number,
+      nextCompleted: number,
+      genderOverride?: RestaurantCharacter['gender'],
+    ) => {
       clearTimers();
       stopSpeaking();
 
@@ -432,6 +438,7 @@ export function RestaurantGame() {
         ...next.trayItems.map((i) => i.id),
       ].slice(-36);
 
+      const voiceGender = genderOverride ?? selectedCharacter?.gender ?? 'female';
       setOrder(next);
       setServedFoodIds([]);
       setServedDrinkId(null);
@@ -443,10 +450,11 @@ export function RestaurantGame() {
 
       prefetchSpeech([next.speechText, ...HAPPY_PRAISES], {
         enabled: settings.soundEnabled,
+        voiceGender,
       });
 
       scheduleTimer(() => {
-        void speakLine(next.speechText);
+        void speakLine(next.speechText, voiceGender);
       }, 180);
 
       scheduleTimer(() => {
@@ -455,7 +463,14 @@ export function RestaurantGame() {
         }
       }, 2400);
     },
-    [clearTimers, scheduleTimer, settings.soundEnabled, speakLine, words],
+    [
+      clearTimers,
+      scheduleTimer,
+      selectedCharacter?.gender,
+      settings.soundEnabled,
+      speakLine,
+      words,
+    ],
   );
 
   const handleSelectCharacter = (char: RestaurantCharacter) => {
@@ -463,7 +478,7 @@ export function RestaurantGame() {
     setCompletedOrders(0);
     recentOrderIdsRef.current = [];
     recentTrayIdsRef.current = [];
-    startNextOrder(1, 0);
+    startNextOrder(1, 0, char.gender);
   };
 
   const handleBackToCharacters = () => {
@@ -501,7 +516,7 @@ export function RestaurantGame() {
     if (!order || mood === 'eating') return;
     const text =
       servedFoodIds.length || servedDrinkId
-        ? `${buildRemainingSpeechText(remainingFoods, remainingDrink)} istiyorum.`
+        ? buildOrderReminderText(remainingFoods, remainingDrink)
         : order.speechText;
     setMood('speaking');
     setBubbleText(text);
@@ -524,6 +539,7 @@ export function RestaurantGame() {
       // Yanlış sipariş -> karakter sinirlenir ve istediği siparişi söyler.
       clearTimers();
       const missingText = buildRemainingSpeechText(remainingFoods, remainingDrink);
+      const reminderText = buildOrderReminderText(remainingFoods, remainingDrink);
       const angryLine = `Hayır, bu istediğim sipariş değil! Ben ${missingText} istiyorum!`;
 
       setMood('angry');
@@ -551,7 +567,7 @@ export function RestaurantGame() {
           setMood('idle');
           setBubbleText(
             servedFoodIds.length || servedDrinkId
-              ? `${missingText} istiyorum.`
+              ? reminderText
               : order.speechText,
           );
         }
