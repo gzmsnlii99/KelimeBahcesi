@@ -34,12 +34,12 @@ function resolveVoiceProfile(
 
   if (group === 'child') {
     return gender === 'male'
-      ? { voice, pitch: '+42%', rate: customRate ?? 0.92, browserPitch: 1.48, eatRate: 1.24 }
+      ? { voice, pitch: '+28%', rate: customRate ?? 0.95, browserPitch: 1.32, eatRate: 1.15 }
       : { voice, pitch: '+16%', rate: customRate ?? 0.95, browserPitch: 1.26, eatRate: 1.18 };
   }
   if (group === 'teen') {
     return gender === 'male'
-      ? { voice, pitch: '+18%', rate: customRate ?? 0.89, browserPitch: 1.2, eatRate: 1.06 }
+      ? { voice, pitch: '+14%', rate: customRate ?? 0.9, browserPitch: 1.16, eatRate: 1.06 }
       : { voice, pitch: '+8%', rate: customRate ?? 0.9, browserPitch: 1.12, eatRate: 1.06 };
   }
   if (group === 'young') {
@@ -600,7 +600,7 @@ function getSharedAudioContext(): AudioContext | null {
 }
 
 function getMealSoundUrl(kind: MealSoundKind): string {
-  return `${import.meta.env.BASE_URL}sounds/${kind}.mp3?v=4`;
+  return `${import.meta.env.BASE_URL}sounds/${kind}.mp3?v=5`;
 }
 
 /** Restoran oyunundaki kadın/erkek ağız şapırdatmalı yeme ve içme seslerini önceden yükler. */
@@ -654,7 +654,7 @@ export function playRestaurantMealAudio(
     try {
       if (ctx.state === 'suspended') void ctx.resume();
       const now = ctx.currentTime;
-      const eatOffset = gender === 'male' ? 0.15 : 0.25;
+      const eatOffset = gender === 'male' ? 0.1 : 0.25;
       const rawClipLen = Math.min(2.4, Math.max(0.5, eatBuf.duration - eatOffset));
       const eatDur = rawClipLen / profile.eatRate;
       const drinkDur = mealBuffers.drink.duration;
@@ -678,7 +678,7 @@ export function playRestaurantMealAudio(
       const drinkAt = eatAt + eatDur + gap;
 
       // Yüksek ve belirgin ağız şapırdatmalı yemek yeme kesiti
-      const eatBoost = gender === 'female' ? 3.6 : 2.9;
+      const eatBoost = gender === 'female' ? 3.6 : 3.2;
       const eatGain = ctx.createGain();
       eatGain.gain.setValueAtTime(0.0001, now + eatAt);
       eatGain.gain.linearRampToValueAtTime(eatBoost, now + eatAt + 0.04);
