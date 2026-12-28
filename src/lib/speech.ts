@@ -20,10 +20,10 @@ interface VoiceProfile {
   pitch?: string;
   rate: number;
   browserPitch: number;
-  mmmRate: number;
+  eatRate: number;
 }
 
-/** Karakterin yaş grubu ve cinsiyetine göre en doğal konuşma ve "Mmm" ses profilini döndürür. */
+/** Karakterin yaş grubu ve cinsiyetine göre en doğal konuşma ve yeme ses profilini döndürür. */
 function resolveVoiceProfile(
   gender: SpeechVoiceGender = 'female',
   ageGroup?: SpeechAgeGroup,
@@ -34,29 +34,29 @@ function resolveVoiceProfile(
 
   if (group === 'child') {
     return gender === 'male'
-      ? { voice, pitch: '+42%', rate: customRate ?? 0.92, browserPitch: 1.48, mmmRate: 1.38 }
-      : { voice, pitch: '+24%', rate: customRate ?? 0.92, browserPitch: 1.38, mmmRate: 1.08 };
+      ? { voice, pitch: '+42%', rate: customRate ?? 0.92, browserPitch: 1.48, eatRate: 1.24 }
+      : { voice, pitch: '+24%', rate: customRate ?? 0.92, browserPitch: 1.38, eatRate: 1.18 };
   }
   if (group === 'teen') {
     return gender === 'male'
-      ? { voice, pitch: '+18%', rate: customRate ?? 0.89, browserPitch: 1.2, mmmRate: 1.15 }
-      : { voice, pitch: '+10%', rate: customRate ?? 0.89, browserPitch: 1.15, mmmRate: 1.03 };
+      ? { voice, pitch: '+18%', rate: customRate ?? 0.89, browserPitch: 1.2, eatRate: 1.06 }
+      : { voice, pitch: '+10%', rate: customRate ?? 0.89, browserPitch: 1.15, eatRate: 1.06 };
   }
   if (group === 'young') {
     return gender === 'male'
-      ? { voice, pitch: '+6%', rate: customRate ?? 0.87, browserPitch: 1.05, mmmRate: 1.04 }
-      : { voice, pitch: '+4%', rate: customRate ?? 0.87, browserPitch: 1.05, mmmRate: 1.0 };
+      ? { voice, pitch: '+6%', rate: customRate ?? 0.87, browserPitch: 1.05, eatRate: 1.02 }
+      : { voice, pitch: '+4%', rate: customRate ?? 0.87, browserPitch: 1.05, eatRate: 1.02 };
   }
   if (group === 'senior') {
     return gender === 'male'
-      ? { voice, pitch: '-12%', rate: customRate ?? 0.8, browserPitch: 0.82, mmmRate: 0.9 }
-      : { voice, pitch: '-10%', rate: customRate ?? 0.8, browserPitch: 0.86, mmmRate: 0.9 };
+      ? { voice, pitch: '-12%', rate: customRate ?? 0.8, browserPitch: 0.82, eatRate: 0.9 }
+      : { voice, pitch: '-10%', rate: customRate ?? 0.8, browserPitch: 0.86, eatRate: 0.92 };
   }
   return {
     voice,
     rate: customRate ?? 0.85,
     browserPitch: gender === 'male' ? 0.98 : 1.0,
-    mmmRate: 1.0,
+    eatRate: 1.0,
   };
 }
 
@@ -586,7 +586,7 @@ export function playApplause(volume = 0.6): void {
   }
 }
 
-type MealSoundKind = 'eat' | 'drink' | 'mmm-female' | 'mmm-male';
+type MealSoundKind = 'eat-female' | 'eat-male' | 'drink';
 
 let sharedMealCtx: AudioContext | null = null;
 const mealBuffers: Partial<Record<MealSoundKind, AudioBuffer>> = {};
@@ -600,10 +600,10 @@ function getSharedAudioContext(): AudioContext | null {
 }
 
 function getMealSoundUrl(kind: MealSoundKind): string {
-  return `${import.meta.env.BASE_URL}sounds/${kind}.mp3?v=3`;
+  return `${import.meta.env.BASE_URL}sounds/${kind}.mp3?v=4`;
 }
 
-/** Restoran oyunundaki yeme, içme ve keyifli "Mmm!" seslerini önceden yükler. */
+/** Restoran oyunundaki kadın/erkek ağız şapırdatmalı yeme ve içme seslerini önceden yükler. */
 export function preloadRestaurantSounds(): void {
   if (typeof window === 'undefined' || mealLoadPromise) return;
   const ctx = getSharedAudioContext();
@@ -622,10 +622,9 @@ export function preloadRestaurantSounds(): void {
   };
 
   mealLoadPromise = Promise.all([
-    loadOne('eat'),
+    loadOne('eat-female'),
+    loadOne('eat-male'),
     loadOne('drink'),
-    loadOne('mmm-female'),
-    loadOne('mmm-male'),
   ]).then(() => undefined);
 }
 
@@ -636,9 +635,8 @@ export function stopMealAudio(): void {
 }
 
 /**
- * Gerçek yemek yeme (eat.mp3 ilk ~2.15 sn temiz çiğneme), tek içecek içme (drink.mp3)
- * ve karaktere uygun yaş/cinsiyet "Mmm!" beğenme sesini ardışık çalar.
- * Toplam tahmini süreyi (ms) döndürür.
+ * Cinsiyet ve yaş grubuna göre ağız şapırdatmalı yemek yeme (eat-female / eat-male)
+ * ve tek içecek içme (drink.mp3) sesini ardışık çalar. Toplam süreyi (ms) döndürür.
  */
 export function playRestaurantMealAudio(
   volume = 0.7,
@@ -648,17 +646,18 @@ export function playRestaurantMealAudio(
   stopMealAudio();
   const vol = Math.max(0.25, Math.min(1, volume));
   const ctx = getSharedAudioContext();
-  const mmmKind: MealSoundKind = gender === 'male' ? 'mmm-male' : 'mmm-female';
+  const eatKind: MealSoundKind = gender === 'male' ? 'eat-male' : 'eat-female';
   const profile = resolveVoiceProfile(gender, ageGroup);
+  const eatBuf = mealBuffers[eatKind];
 
-  if (ctx && mealBuffers.eat && mealBuffers.drink) {
+  if (ctx && eatBuf && mealBuffers.drink) {
     try {
       if (ctx.state === 'suspended') void ctx.resume();
       const now = ctx.currentTime;
-      const eatDur = Math.min(2.15, mealBuffers.eat.duration);
+      const eatOffset = gender === 'male' ? 0.08 : 0.0;
+      const rawClipLen = Math.min(2.35, Math.max(0.5, eatBuf.duration - eatOffset));
+      const eatDur = rawClipLen / profile.eatRate;
       const drinkDur = mealBuffers.drink.duration;
-      const mmmBuf = mealBuffers[mmmKind];
-      const mmmDur = mmmBuf ? mmmBuf.duration / profile.mmmRate : 0;
       const gap = 0.08;
 
       const gain = ctx.createGain();
@@ -668,19 +667,20 @@ export function playRestaurantMealAudio(
       const sources: AudioBufferSourceNode[] = [];
       const eatAt = 0.02;
       const drinkAt = eatAt + eatDur + gap;
-      const mmmAt = drinkAt + drinkDur + gap;
 
-      // Yemek çiğneme kesitini sonda yumuşak sönümleyerek çal
+      // Ağız şapırdatmalı yemek yeme kesitini başta/sonda yumuşak geçişle çal
       const eatGain = ctx.createGain();
-      eatGain.gain.setValueAtTime(1, now + eatAt);
-      eatGain.gain.setValueAtTime(1, now + eatAt + Math.max(0.1, eatDur - 0.18));
+      eatGain.gain.setValueAtTime(0.0001, now + eatAt);
+      eatGain.gain.linearRampToValueAtTime(1, now + eatAt + 0.05);
+      eatGain.gain.setValueAtTime(1, now + eatAt + Math.max(0.1, eatDur - 0.2));
       eatGain.gain.linearRampToValueAtTime(0.0001, now + eatAt + eatDur);
       eatGain.connect(gain);
 
       const eatSrc = ctx.createBufferSource();
-      eatSrc.buffer = mealBuffers.eat;
+      eatSrc.buffer = eatBuf;
+      eatSrc.playbackRate.value = profile.eatRate;
       eatSrc.connect(eatGain);
-      eatSrc.start(now + eatAt, 0, eatDur);
+      eatSrc.start(now + eatAt, eatOffset, rawClipLen);
       sources.push(eatSrc);
 
       // Tek içecek içme sesi
@@ -689,16 +689,6 @@ export function playRestaurantMealAudio(
       drinkSrc.connect(gain);
       drinkSrc.start(now + drinkAt);
       sources.push(drinkSrc);
-
-      // Yaşa ve cinsiyete göre ayarlı doğal "Mmm!" sesi
-      if (mmmBuf) {
-        const mmmSrc = ctx.createBufferSource();
-        mmmSrc.buffer = mmmBuf;
-        mmmSrc.playbackRate.value = profile.mmmRate;
-        mmmSrc.connect(gain);
-        mmmSrc.start(now + mmmAt);
-        sources.push(mmmSrc);
-      }
 
       stopActiveMealPlayback = () => {
         sources.forEach((src) => {
@@ -716,7 +706,7 @@ export function playRestaurantMealAudio(
         }
       };
 
-      const totalSec = mmmBuf ? mmmAt + mmmDur : drinkAt + drinkDur;
+      const totalSec = drinkAt + drinkDur;
       return Math.round(totalSec * 1000);
     } catch {
       // <audio> yedeğine düş
@@ -726,30 +716,15 @@ export function playRestaurantMealAudio(
   // Ön yükleme tamamlanmadıysa HTML5 <audio> ile ardışık çal
   try {
     preloadRestaurantSounds();
-    const eatAudio = new Audio(getMealSoundUrl('eat'));
+    const eatAudio = new Audio(getMealSoundUrl(eatKind));
     const drinkAudio = new Audio(getMealSoundUrl('drink'));
-    const mmmAudio = new Audio(getMealSoundUrl(mmmKind));
     eatAudio.volume = vol;
+    eatAudio.playbackRate = profile.eatRate;
     drinkAudio.volume = vol;
-    mmmAudio.volume = vol;
-    mmmAudio.playbackRate = profile.mmmRate;
     drinkAudio.load();
-    mmmAudio.load();
 
     let cancelled = false;
     let fallbackDrinkTimer: number | null = null;
-    let fallbackMmmTimer: number | null = null;
-
-    const startMmm = () => {
-      if (cancelled) return;
-      if (fallbackMmmTimer !== null) {
-        window.clearTimeout(fallbackMmmTimer);
-        fallbackMmmTimer = null;
-      }
-      void mmmAudio.play().catch(() => {
-        /* yoksay */
-      });
-    };
 
     const startDrink = () => {
       if (cancelled) return;
@@ -758,8 +733,6 @@ export function playRestaurantMealAudio(
         fallbackDrinkTimer = null;
       }
       eatAudio.pause();
-      drinkAudio.onended = startMmm;
-      fallbackMmmTimer = window.setTimeout(startMmm, 2100);
       void drinkAudio.play().catch(() => {
         /* yoksay */
       });
@@ -771,18 +744,15 @@ export function playRestaurantMealAudio(
     stopActiveMealPlayback = () => {
       cancelled = true;
       if (fallbackDrinkTimer !== null) window.clearTimeout(fallbackDrinkTimer);
-      if (fallbackMmmTimer !== null) window.clearTimeout(fallbackMmmTimer);
       eatAudio.onended = null;
-      drinkAudio.onended = null;
       eatAudio.pause();
       drinkAudio.pause();
-      mmmAudio.pause();
     };
 
     void eatAudio.play().catch(() => {
       if (!cancelled) playEatingSound(vol);
     });
-    return 5200;
+    return 4300;
   } catch {
     playEatingSound(vol);
     return 2300;

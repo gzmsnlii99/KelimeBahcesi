@@ -44,9 +44,10 @@ import {
 } from './RestaurantCharacterArt';
 
 const HAPPY_PRAISES = [
-  'Çok lezzetli! Ellerinize sağlık!',
-  'Harika! Tam istediğim gibi, çok teşekkürler!',
-  'Nefis olmuş! Bayıldım, teşekkür ederim!',
+  'Lezzetli!',
+  'Teşekkür ederim!',
+  'Eline sağlık!',
+  'Leziz!',
 ];
 
 const CRUMB_PARTICLES = [
