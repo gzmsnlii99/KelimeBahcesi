@@ -35,12 +35,12 @@ function resolveVoiceProfile(
   if (group === 'child') {
     return gender === 'male'
       ? { voice, pitch: '+42%', rate: customRate ?? 0.92, browserPitch: 1.48, eatRate: 1.24 }
-      : { voice, pitch: '+24%', rate: customRate ?? 0.92, browserPitch: 1.38, eatRate: 1.18 };
+      : { voice, pitch: '+16%', rate: customRate ?? 0.95, browserPitch: 1.26, eatRate: 1.18 };
   }
   if (group === 'teen') {
     return gender === 'male'
       ? { voice, pitch: '+18%', rate: customRate ?? 0.89, browserPitch: 1.2, eatRate: 1.06 }
-      : { voice, pitch: '+10%', rate: customRate ?? 0.89, browserPitch: 1.15, eatRate: 1.06 };
+      : { voice, pitch: '+8%', rate: customRate ?? 0.9, browserPitch: 1.12, eatRate: 1.06 };
   }
   if (group === 'young') {
     return gender === 'male'
@@ -654,27 +654,37 @@ export function playRestaurantMealAudio(
     try {
       if (ctx.state === 'suspended') void ctx.resume();
       const now = ctx.currentTime;
-      const eatOffset = gender === 'male' ? 0.08 : 0.0;
-      const rawClipLen = Math.min(2.35, Math.max(0.5, eatBuf.duration - eatOffset));
+      const eatOffset = gender === 'male' ? 0.15 : 0.25;
+      const rawClipLen = Math.min(2.4, Math.max(0.5, eatBuf.duration - eatOffset));
       const eatDur = rawClipLen / profile.eatRate;
       const drinkDur = mealBuffers.drink.duration;
       const gap = 0.08;
 
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(Math.min(1.4, vol * 1.35), now);
+      gain.gain.setValueAtTime(Math.min(1.6, vol * 1.45), now);
       gain.connect(ctx.destination);
+
+      // Ağız şapırdatma sesini bozulma olmadan belirgin biçimde yükseltmek için kompresör
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-20, now);
+      compressor.knee.setValueAtTime(10, now);
+      compressor.ratio.setValueAtTime(6, now);
+      compressor.attack.setValueAtTime(0.003, now);
+      compressor.release.setValueAtTime(0.12, now);
+      compressor.connect(gain);
 
       const sources: AudioBufferSourceNode[] = [];
       const eatAt = 0.02;
       const drinkAt = eatAt + eatDur + gap;
 
-      // Ağız şapırdatmalı yemek yeme kesitini başta/sonda yumuşak geçişle çal
+      // Yüksek ve belirgin ağız şapırdatmalı yemek yeme kesiti
+      const eatBoost = gender === 'female' ? 3.6 : 2.9;
       const eatGain = ctx.createGain();
       eatGain.gain.setValueAtTime(0.0001, now + eatAt);
-      eatGain.gain.linearRampToValueAtTime(1, now + eatAt + 0.05);
-      eatGain.gain.setValueAtTime(1, now + eatAt + Math.max(0.1, eatDur - 0.2));
+      eatGain.gain.linearRampToValueAtTime(eatBoost, now + eatAt + 0.04);
+      eatGain.gain.setValueAtTime(eatBoost, now + eatAt + Math.max(0.1, eatDur - 0.18));
       eatGain.gain.linearRampToValueAtTime(0.0001, now + eatAt + eatDur);
-      eatGain.connect(gain);
+      eatGain.connect(compressor);
 
       const eatSrc = ctx.createBufferSource();
       eatSrc.buffer = eatBuf;
@@ -700,6 +710,7 @@ export function playRestaurantMealAudio(
         });
         try {
           eatGain.disconnect();
+          compressor.disconnect();
           gain.disconnect();
         } catch {
           /* yoksay */
@@ -718,7 +729,7 @@ export function playRestaurantMealAudio(
     preloadRestaurantSounds();
     const eatAudio = new Audio(getMealSoundUrl(eatKind));
     const drinkAudio = new Audio(getMealSoundUrl('drink'));
-    eatAudio.volume = vol;
+    eatAudio.volume = 1;
     eatAudio.playbackRate = profile.eatRate;
     drinkAudio.volume = vol;
     drinkAudio.load();
